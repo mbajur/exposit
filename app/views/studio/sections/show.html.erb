@@ -1,0 +1,13 @@
+<p style="color: green"><%= notice %></p>
+<% if alert %><p style="color: red" role="alert"><%= alert %></p><% end %>
+
+<%= render @section %>
+
+<div>
+  <%= link_to "New exhibit in this section", new_studio_exhibit_path(section_id: @section.id) %> |
+  <%= link_to "New sub-section", new_studio_section_path(parent_id: @section.id) %> |
+  <%= link_to "Edit this section", edit_studio_section_path(@section) %> |
+  <%= link_to "Back to sections", studio_sections_path %>
+
+  <%= button_to "Destroy this section", [:studio, @section], method: :delete %>
+</div>

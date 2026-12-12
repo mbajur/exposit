@@ -1,0 +1,5 @@
+<% content_for :title, "Page settings – #{@section.title}" %>
+
+<h2 class="mt0">Page settings</h2>
+
+<%= render "studio/page_settings/form", record: @section, url: studio_section_page_settings_path(@section) %>

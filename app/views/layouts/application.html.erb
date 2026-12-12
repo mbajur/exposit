@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Indexhibit" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Indexhibit">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= turbo_refresh_method_tag :morph %>
+    <%= turbo_refresh_scroll_tag :preserve %>
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <link rel="stylesheet" href="https://unpkg.com/tachyons@4.12.0/css/tachyons.min.css">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag "lexxy", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="sans-serif">
+    <div class="ph3 ph5-ns overflow-auto">
+      <%= yield :menu %>
+      <%# Nested layouts (e.g. layouts/studio/settings) wrap the page into :content. %>
+      <%= content_for?(:content) ? yield(:content) : yield %>
+    </div>
+
+    <%# Global modal: links with data-turbo-frame="modal" load into this frame and open the dialog. %>
+    <dialog class="modal" data-controller="modal"
+            data-action="turbo:frame-load->modal#open turbo:submit-end->modal#submitted sortable:moved->modal#changed close->modal#closed click->modal#clickOutside turbo:before-cache@document->modal#dismiss modal:close@document->modal#dismiss">
+      <turbo-frame id="modal" data-modal-target="frame"></turbo-frame>
+    </dialog>
+  </body>
+</html>

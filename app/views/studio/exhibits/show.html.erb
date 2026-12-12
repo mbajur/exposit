@@ -1,0 +1,22 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, @exhibit.title %>
+
+<h1><%= @exhibit.title %></h1>
+
+<% if @exhibit.section %>
+  <p>Section: <%= link_to @exhibit.section.title, [:studio, @exhibit.section] %></p>
+<% end %>
+
+<% if @exhibit.format_key %>
+  <p>Format: <%= @exhibit.format_key %></p>
+<% end %>
+
+<%= @exhibit.description %>
+
+<div>
+  <%= link_to "Edit this exhibit", edit_studio_exhibit_path(@exhibit) %> |
+  <%= link_to "Back to exhibits", studio_exhibits_path %>
+
+  <%= button_to "Destroy this exhibit", [:studio, @exhibit], method: :delete %>
+</div>

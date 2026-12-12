@@ -1,0 +1,23 @@
+<%# Square thumbnail of a Media file for grids. %>
+<% details = [
+     (media.width && media.height) ? "#{media.width}×#{media.height}" : nil,
+     media.duration ? ActiveSupport::Duration.build(media.duration.round).inspect : nil,
+     number_to_human_size(media.size)
+   ].compact.join(", ") %>
+<figure id="<%= dom_id media, :thumbnail %>" class="ma0 w4" title="<%= media.original_filename %> (<%= details %>)">
+  <div class="relative w4 h4 bg-near-white">
+    <% if media.image? %>
+      <%= image_tag media.file.download_url, alt: media.original_filename, loading: "lazy", draggable: false,
+            class: "db w4 h4 media-thumbnail" %>
+    <% elsif media.video? %>
+      <%# #t=0.1 makes browsers paint the first frame as a still. %>
+      <%= video_tag "#{media.file.download_url}#t=0.1", preload: "metadata", muted: true, playsinline: true,
+            class: "db w4 h4 media-thumbnail" %>
+      <span class="absolute bottom-0 right-0 ma1 ph1 f7 white bg-black-60 br1">
+        ▶ <%= ActiveSupport::Duration.build(media.duration.round).inspect if media.duration %>
+      </span>
+    <% end %>
+  </div>
+
+  <figcaption class="f7 mt1 truncate"><%= media.original_filename %></figcaption>
+</figure>

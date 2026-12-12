@@ -1,0 +1,50 @@
+<%= form_with(model: [:studio, section]) do |form| %>
+  <% if section.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(section.errors.count, "error") %> prohibited this section from being saved:</h2>
+
+      <ul>
+        <% section.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%# Main fields and a sidebar with publishing settings (like the exhibit form); side by side on large screens, stacked below. %>
+  <div class="flex-l items-start">
+    <div class="flex-auto">
+      <div>
+        <%= form.label :title, style: "display: block" %>
+        <%= form.text_field :title, class: "input-reset ba b--black-20 pa2 mb2 db w-100" %>
+      </div>
+
+      <div>
+        <%= form.label :parent_id, "Parent section", style: "display: block" %>
+        <%= form.select :parent_id, section_parent_options(section), include_blank: "None (top level)" %>
+      </div>
+
+      <div>
+        <%= form.label :description, style: "display: block" %>
+        <%= form.rich_textarea :description, attachments: "false" %>
+      </div>
+
+      <div>
+        <%= form.submit %>
+      </div>
+    </div>
+
+    <aside class="w5-l flex-none mt3 mt0-l ml4-l pa3 ba b--light-gray br2" aria-label="Section settings">
+      <div class="<%= section.persisted? ? "mb3" : "mb0" %>">
+        <%= form.checkbox :published %>
+        <%= form.label :published %>
+      </div>
+
+      <% if section.persisted? %>
+        <ul class="list pl0 ma0">
+          <li><%= link_to "Page settings", edit_studio_section_page_settings_path(section), data: { turbo_frame: "modal" } %></li>
+        </ul>
+      <% end %>
+    </aside>
+  </div>
+<% end %>

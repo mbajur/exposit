@@ -1,0 +1,41 @@
+<%= form_with(model: [:studio, template]) do |form| %>
+  <% if template.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(template.errors.count, "error") %> prohibited this template from being saved:</h2>
+
+      <ul>
+        <% template.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb3">
+    <%= form.label :name, class: "db mb1" %>
+    <%= form.text_field :name %>
+  </div>
+
+  <div class="mb3">
+    <%= form.label :layout, "Layout (Liquid)", class: "db mb1" %>
+    <%= form.textarea :layout, rows: 20, spellcheck: false, class: "w-100 code f6", data: { controller: "code-editor" } %>
+    <p class="f6 gray mt1">
+      Define exhibit formats at the top level with <code>{% format "name" %}…{% endformat %}</code>;
+      the format picked for an exhibit is rendered as <code>{{ content }}</code>, and a format named
+      <code><%= ::Template::DEFAULT_FORMAT %></code> is used for exhibits without one.
+      Inside a format, declare options with <code>{% option_text "caption", default: "…" %}</code>,
+      <code>{% option_enum "size", "sm", "lg" %}</code> or <code>{% option_bool "captions", default: "true" %}</code>
+      and use them as <code>{{ options.size }}</code> (yes/no options: <code>{% if options.captions %}</code>).
+      Site settings are available everywhere as <code>{{ settings.title }}</code>.
+    </p>
+  </div>
+
+  <div class="mb3">
+    <%= form.checkbox :active %>
+    <%= form.label :active, "Active (replaces the currently active template)" %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

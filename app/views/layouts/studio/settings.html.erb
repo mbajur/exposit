@@ -1,0 +1,20 @@
+<%# Studio settings pages: the Studio layout with the settings sub nav around the page
+    (side by side on large screens). Nested layout: fills :content, which the application
+    layout yields instead of the page. %>
+<% content_for :content do %>
+  <h1>Settings</h1>
+
+  <div class="flex-l items-start">
+    <nav id="settings-menu" class="w5-l flex-none mb3 mr4-l" aria-label="Settings">
+      <ul class="list pl0 ma0">
+        <li class="mb2"><%= settings_menu_link "General", studio_settings_general_path %></li>
+      </ul>
+    </nav>
+
+    <div class="flex-auto">
+      <%= yield %>
+    </div>
+  </div>
+<% end %>
+
+<%= render template: "layouts/studio" %>

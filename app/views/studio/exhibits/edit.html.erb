@@ -1,0 +1,14 @@
+<% content_for :title, "Editing exhibit" %>
+
+<h1>Editing exhibit</h1>
+
+<%= render "form", exhibit: @exhibit %>
+
+<%= render "media_list", exhibit: @exhibit %>
+
+<br>
+
+<div>
+  <%= link_to "Show this exhibit", [:studio, @exhibit] %> |
+  <%= link_to "Back to exhibits", studio_exhibits_path %>
+</div>

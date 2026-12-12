@@ -1,0 +1,15 @@
+<%# Studio pages: the application layout plus the Studio top menu. %>
+<% content_for :menu do %>
+  <nav id="studio-menu" class="flex items-center pv3 mb3 bb b--light-gray" aria-label="Studio">
+    <span class="b mr4">Exhibit.rb</span>
+    <%= studio_menu_link "Index", studio_sections_path, active: %w[sections exhibits item_media section_items page_settings options] %>
+    <%= studio_menu_link "Templates", studio_templates_path, active: %w[templates] %>
+    <%= studio_menu_link "Settings", studio_settings_path, active: %w[settings] %>
+    <%= studio_menu_link "Website", '/', active: %w[] %>
+    <span class="flex-auto"></span>
+    <span class="f6 gray"><%= current_user&.email %></span>
+    <%= button_to "Sign out", destroy_user_session_path, method: :delete, form_class: "dib ml3", class: "f6" %>
+  </nav>
+<% end %>
+
+<%= render template: "layouts/application" %>

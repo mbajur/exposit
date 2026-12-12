@@ -1,0 +1,5 @@
+<% content_for :title, "Page settings – #{@exhibit.title}" %>
+
+<h2 class="mt0">Page settings</h2>
+
+<%= render "studio/page_settings/form", record: @exhibit, url: studio_exhibit_page_settings_path(@exhibit) %>
