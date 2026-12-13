@@ -54,12 +54,14 @@ module Exposit::Front
         html.dup.insert(index, script)
       end
 
-      def liquid_assigns(page)
+      def liquid_assigns(node)
         nodes = navigation_tree
+        current = find_in_tree(nodes, node.id) || node.to_liquid
 
         {
           settings: setting.to_liquid,
-          page: find_in_tree(nodes, page.id) || page.to_liquid,
+          current: current,
+          page: current,
           nodes: nodes
         }
       end
