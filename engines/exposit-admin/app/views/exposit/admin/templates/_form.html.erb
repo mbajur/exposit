@@ -1,15 +1,7 @@
-<%= form_with(model: [template]) do |form| %>
-  <% if template.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(template.errors.count, "error") %> prohibited this template from being saved:</h2>
-
-      <ul>
-        <% template.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
+<%= form_with(model: [template], id: local_assigns[:id]) do |form| %>
+  <div id="template_errors">
+    <%= render "exposit/admin/templates/errors", template: template %>
+  </div>
 
   <div class="mb3">
     <%= form.label :name, class: "db mb1" %>
@@ -35,7 +27,9 @@
     <%= form.label :active, "Active (replaces the currently active template)" %>
   </div>
 
-  <div>
-    <%= form.submit %>
-  </div>
+  <% unless local_assigns[:external_submit] %>
+    <div>
+      <%= form.submit %>
+    </div>
+  <% end %>
 <% end %>

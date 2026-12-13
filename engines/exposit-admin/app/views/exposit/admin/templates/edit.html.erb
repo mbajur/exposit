@@ -1,12 +1,27 @@
 <% content_for :title, "Editing template" %>
 
-<h1>Editing template</h1>
+<div class="template-preview" data-controller="template-preview"
+     data-action="turbo:submit-end->template-preview#saved keydown@window->template-preview#saveShortcut resize@window->template-preview#keepInView">
+  <iframe class="template-preview__frame" title="Website preview"
+          src="<%= exposit_front.root_path(preview_template: @template.id) %>"
+          data-template-preview-target="frame" data-action="load->template-preview#frameLoaded"></iframe>
 
-<%= render "form", template: @template %>
+  <button type="button" class="template-preview__toggle" aria-controls="template_editor" aria-expanded="true"
+          data-template-preview-target="toggle" data-action="template-preview#toggle">Hide editor</button>
 
-<br>
+  <div id="template_editor" class="template-preview__panel" data-template-preview-target="panel">
+    <div class="template-preview__handle" title="Drag to move, double-click to reset"
+         data-action="pointerdown->template-preview#dragStart pointermove->template-preview#drag pointerup->template-preview#dragEnd pointercancel->template-preview#dragEnd dblclick->template-preview#resetPosition">
+      <h1 class="ma0 flex-auto f3">Editing template</h1>
+      <span class="f6 gray" role="status" data-template-preview-target="status"></span>
+      <%= submit_tag "Update template", form: "template_form" %>
+    </div>
 
-<div>
-  <%= link_to "Show this template", [@template] %> |
-  <%= link_to "Back to templates", templates_path %>
+    <%= render "form", template: @template, id: "template_form", external_submit: true %>
+
+    <div class="mt3">
+      <%= link_to "Show this template", [@template] %> |
+      <%= link_to "Back to templates", templates_path %>
+    </div>
+  </div>
 </div>

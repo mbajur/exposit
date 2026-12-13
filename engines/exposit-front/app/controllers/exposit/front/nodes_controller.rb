@@ -15,6 +15,11 @@ module Exposit::Front
         @setting ||= Setting.instance
       end
 
+      # Signed-in users can render the site with any template (the admin template preview).
+      def preview_template
+        Template.find_by(id: params[:preview_template]) if params[:preview_template] && user_signed_in?
+      end
+
       # 503 rather than a redirect to sign in, so the admin isn't revealed.
       def require_access_to_private_site
         return unless setting.private_site? && !user_signed_in?
@@ -24,7 +29,7 @@ module Exposit::Front
       end
 
       def render_node(node)
-        unless (template = Template.active)
+        unless (template = preview_template || Template.active)
           return render plain: "No active template.", status: :service_unavailable
         end
 

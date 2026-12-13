@@ -27,10 +27,20 @@ module Exposit::Admin
     end
 
     def update
-      if @template.update(template_params)
-        redirect_back fallback_location: @template, notice: "Template was successfully updated.", status: :see_other
-      else
-        render :edit, status: :unprocessable_content
+      saved = @template.update(template_params)
+
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update("template_errors", partial: "errors", locals: { template: @template }),
+                 status: saved ? :ok : :unprocessable_content
+        end
+        format.html do
+          if saved
+            redirect_back fallback_location: @template, notice: "Template was successfully updated.", status: :see_other
+          else
+            render :edit, status: :unprocessable_content
+          end
+        end
       end
     end
 
