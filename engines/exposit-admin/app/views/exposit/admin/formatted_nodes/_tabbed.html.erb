@@ -1,11 +1,13 @@
 <h1 class="mt0"><%= node.title %></h1>
 
-<nav class="node-tabs" aria-label="<%= node.model_name.human %> sections">
+<nav class="flex mb4 bb b--light-gray" aria-label="<%= node.model_name.human %> sections">
   <% [ [ "General", edit_polymorphic_path(node), :general ],
        [ "Media", polymorphic_path([ node, :media_index ]), :media ],
        [ "Page settings", edit_node_page_settings_path(node), :page_settings ],
        [ "Format settings", edit_polymorphic_path([ node, :options ]), :format_settings ] ].each do |label, path, key| %>
-    <%= link_to label, path, class: "node-tabs__tab", aria: { current: ("page" if key == tab) }, data: { turbo_frame: "node_panel" } %>
+    <% current = key == tab %>
+    <%= link_to label, path, class: [ "link pv2 mr4 bb bw1", current ? "black b b--black" : "blue dim b--transparent" ],
+          aria: { current: ("page" if current) }, data: { turbo_frame: "node_panel" } %>
   <% end %>
 </nav>
 
