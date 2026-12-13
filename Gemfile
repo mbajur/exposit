@@ -37,9 +37,6 @@ gem "kamal", require: false
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
 
-# Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
-
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
@@ -60,14 +57,6 @@ group :development do
   gem "bullet"
 end
 
-gem "lexxy", "~> 1.0"
-
-gem "shrine", "~> 3.12"
-
-gem "positioning", "~> 0.5.0"
-
-gem "liquid", "~> 5.14"
-
-gem "awesome_nested_set", "~> 3.9"
-
-gem "devise", "~> 5.0"
+gem "indexpo-core", path: "engines/indexpo-core"
+gem "indexpo-admin", path: "engines/indexpo-admin"
+gem "indexpo-front", path: "engines/indexpo-front"

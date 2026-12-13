@@ -1,0 +1,23 @@
+<% content_for :title, "Index" %>
+
+<p style="color: green"><%= notice %></p>
+
+<h1>Index</h1>
+
+<% if @nodes_by_parent.empty? %>
+  <p>No pages yet.</p>
+<% else %>
+  <div data-controller="contextmenu"
+       data-action="contextmenu->contextmenu#open click@window->contextmenu#closeOnClick keydown@window->contextmenu#closeOnEscape scroll@window->contextmenu#close resize@window->contextmenu#close turbo:frame-load->contextmenu#loaded">
+    <%= render "tree", nodes_by_parent: @nodes_by_parent, parent: nil %>
+
+    <div class="contextmenu" hidden data-contextmenu-target="menu">
+      <%= turbo_frame_tag "contextmenu", target: "_top", data: { contextmenu_target: "frame" } %>
+    </div>
+  </div>
+<% end %>
+
+<%= link_to new_node_path, class: "flex items-center" do %>
+  <svg xmlns="http://www.w3.org/2000/svg" style="width:16px" class="mr2" fill="currentColor" viewBox="0 0 24 24"><path d="M22 22H2V2h20v20ZM4 20h16V4H4v16Zm9-9h4v2h-4v4h-2v-4H7v-2h4V7h2v4Z" /></svg>
+  <strong class="mr2">New folder</strong>
+<% end %>

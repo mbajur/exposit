@@ -2,8 +2,8 @@
 # check=error=true
 
 # This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
-# docker build -t indexhibit .
-# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name indexhibit indexhibit
+# docker build -t indexpo .
+# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name indexpo indexpo
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
@@ -38,6 +38,7 @@ RUN apt-get update -qq && \
 # Install application gems
 COPY vendor/* ./vendor/
 COPY Gemfile Gemfile.lock ./
+COPY engines ./engines
 
 RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \

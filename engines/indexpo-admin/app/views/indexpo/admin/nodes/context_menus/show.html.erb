@@ -1,0 +1,9 @@
+<%= turbo_frame_tag "contextmenu", target: "_top" do %>
+  <ul class="list pa0 ma0" role="menu">
+    <li role="none"><%= link_to "Edit", edit_polymorphic_path(@node), role: "menuitem" %></li>
+    <% if @node.can_have_children? %>
+      <li role="none"><%= link_to "Add folder", new_node_path(parent_id: @node.id), role: "menuitem" %></li>
+    <% end %>
+    <li role="none"><%= link_to "Preview ↗", indexpo_front.node_path(@node.path.delete_prefix("/")), role: "menuitem", target: "_blank", rel: "noopener" %></li>
+  </ul>
+<% end %>

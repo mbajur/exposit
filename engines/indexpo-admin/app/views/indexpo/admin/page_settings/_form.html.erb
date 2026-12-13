@@ -1,0 +1,21 @@
+<%= form_with model: record, scope: :node, url: url, method: :patch do |form| %>
+  <% if record.errors.any? %>
+    <ul class="dark-red" role="alert">
+      <% record.errors.each do |error| %>
+        <li><%= error.full_message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="mb2">
+    <%= form.checkbox :home %>
+    <%= form.label :home, "Home page" %>
+  </div>
+
+  <div class="mb3">
+    <%= form.checkbox :hide_from_index %>
+    <%= form.label :hide_from_index %>
+  </div>
+
+  <%= form.submit "Update page settings" %>
+<% end %>

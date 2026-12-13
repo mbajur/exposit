@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_150000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -49,20 +49,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_100000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "exhibits", force: :cascade do |t|
-    t.string "title"
-    t.string "slug", null: false
-    t.boolean "published"
-    t.boolean "hide_from_index"
-    t.boolean "main"
-    t.string "password"
-    t.string "format_key"
-    t.json "format_options", default: {}, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["slug"], name: "index_exhibits_on_slug"
-  end
-
   create_table "item_media", force: :cascade do |t|
     t.integer "media_id", null: false
     t.string "item_type", null: false
@@ -75,41 +61,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_100000) do
   end
 
   create_table "media", force: :cascade do |t|
-    t.json "file_data", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
 
-  create_table "section_items", force: :cascade do |t|
-    t.integer "section_id", null: false
-    t.string "item_type", null: false
-    t.integer "item_id", null: false
-    t.integer "position", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "materialized_path", null: false
-    t.index ["item_type", "item_id"], name: "index_section_items_on_item"
-    t.index ["materialized_path"], name: "index_section_items_on_materialized_path", unique: true
-    t.index ["section_id", "position"], name: "index_section_items_on_section_id_and_position", unique: true
-  end
-
-  create_table "sections", force: :cascade do |t|
+  create_table "nodes", force: :cascade do |t|
+    t.string "type", null: false
     t.string "title"
     t.string "slug", null: false
-    t.boolean "published"
-    t.integer "position", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.boolean "main"
+    t.string "materialized_path", null: false
     t.integer "parent_id"
     t.integer "lft", null: false
     t.integer "rgt", null: false
+    t.integer "position", null: false
+    t.boolean "published"
     t.boolean "hide_from_index"
-    t.index ["lft"], name: "index_sections_on_lft"
-    t.index ["parent_id"], name: "index_sections_on_parent_id"
-    t.index ["position"], name: "index_sections_on_position", unique: true
-    t.index ["rgt"], name: "index_sections_on_rgt"
-    t.index ["slug"], name: "index_sections_on_slug", unique: true
+    t.string "password"
+    t.string "format_key"
+    t.json "format_options", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.json "custom_data", default: {}, null: false
+    t.integer "media_count", default: 0, null: false
+    t.index ["lft"], name: "index_nodes_on_lft"
+    t.index ["materialized_path"], name: "index_nodes_on_materialized_path", unique: true
+    t.index ["parent_id"], name: "index_nodes_on_parent_id"
+    t.index ["position"], name: "index_nodes_on_position", unique: true
+    t.index ["rgt"], name: "index_nodes_on_rgt"
+    t.index ["type"], name: "index_nodes_on_type"
   end
 
   create_table "settings", force: :cascade do |t|
@@ -146,5 +125,4 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_100000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "item_media", "media"
-  add_foreign_key "section_items", "sections"
 end

@@ -14,9 +14,3 @@
 # ActiveSupport::Inflector.inflections(:en) do |inflect|
 #   inflect.acronym "RESTful"
 # end
-
-ActiveSupport::Inflector.inflections(:en) do |inflect|
-  # The Media model/table uses "media" for both singular and plural. Only the bare
-  # word is affected; compounds follow the default rules (ItemMedium <-> item_media).
-  inflect.uncountable "media"
-end

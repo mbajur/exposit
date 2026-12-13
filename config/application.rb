@@ -18,7 +18,7 @@ require "action_cable/engine"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
-module Indexhibit
+module Indexpo
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
@@ -35,6 +35,9 @@ module Indexhibit
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Permanent, publicly cacheable URLs instead of redirects to expiring ones.
+    config.active_storage.resolve_model_to_route = :rails_storage_proxy
 
     # Don't generate system test files.
     config.generators.system_tests = nil
