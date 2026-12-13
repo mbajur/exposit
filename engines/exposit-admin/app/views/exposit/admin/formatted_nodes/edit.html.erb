@@ -1,19 +1,5 @@
 <% content_for :title, "Editing #{@node.title}" %>
 
-<p style="color: green"><%= notice %></p>
-<% if alert %><p style="color: red" role="alert"><%= alert %></p><% end %>
-
-<h1>Editing <%= @node.model_name.human.downcase %></h1>
-
-<%= render "form", node: @node %>
-
-<%= render "media_list", node: @node %>
-
-<div class="mv3">
-  <%= link_to "View page", @node.path %> |
-  <%= link_to "Add child", node_child_types_path(@node), data: { turbo_frame: "node_panel" } %> |
-  <%= link_to "Back to index", nodes_path, data: { turbo_frame: "node_panel" } %>
-
-  <%= button_to "Destroy this #{@node.model_name.human.downcase}", node_path(@node), method: :delete, form_class: "mt2",
-        data: { turbo_confirm: "Destroy #{@node.title}?" } %>
-</div>
+<%= render layout: "exposit/admin/formatted_nodes/tabbed", locals: { node: @node, tab: :general } do %>
+  <%= render "form", node: @node %>
+<% end %>

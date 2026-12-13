@@ -29,10 +29,5 @@
       <%= yield :menu %>
       <%= content_for?(:content) ? yield(:content) : yield %>
     </div>
-
-    <dialog class="modal" data-controller="modal"
-            data-action="turbo:frame-load->modal#open turbo:submit-end->modal#submitted sortable:moved->modal#changed close->modal#closed click->modal#clickOutside turbo:before-cache@document->modal#dismiss modal:close@document->modal#dismiss">
-      <turbo-frame id="modal" data-modal-target="frame"></turbo-frame>
-    </dialog>
   </body>
 </html>

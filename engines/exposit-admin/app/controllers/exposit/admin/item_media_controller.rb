@@ -1,9 +1,14 @@
 module Exposit::Admin
   class ItemMediaController < ApplicationController
+    include NodeTreeLayout
+
     ITEM_TYPES = { exhibit_id: Exhibit, link_id: Link }.freeze
 
     before_action :set_item
     before_action :set_item_medium, only: %i[ move destroy ]
+
+    def index
+    end
 
     def create
       media = Media.new(params.expect(media: [ :file ]))
@@ -47,7 +52,7 @@ module Exposit::Admin
       end
 
       def item_path
-        edit_polymorphic_path(@item)
+        polymorphic_path([ @item, :media_index ])
       end
   end
 end

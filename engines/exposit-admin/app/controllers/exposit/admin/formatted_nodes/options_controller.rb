@@ -21,10 +21,7 @@ module Exposit::Admin
         values = valid.to_h { |name, value| [ name, definitions[name].cast(value) ] }
 
         if @errors.empty? && @node.update(format_options: @node.format_options.merge(values))
-          respond_to do |format|
-            format.turbo_stream { render turbo_stream: turbo_stream.action(:close_modal, MODAL_FRAME_ID) }
-            format.html { redirect_to edit_polymorphic_path(@node), notice: "Format options were saved.", status: :see_other }
-          end
+          redirect_to edit_polymorphic_path([ @node, :options ]), notice: "Format settings were saved.", status: :see_other
         else
           @errors += @node.errors.full_messages
           @values = @format.option_values(@node.format_options.merge(values))
@@ -37,10 +34,9 @@ module Exposit::Admin
           @node = node_class.find(params.expect(:"#{node_class.model_name.param_key}_id"))
         end
 
-        # format_key comes from the edit form, so the modal follows an unsaved format change.
         def set_format
           @template = ::Template.active
-          @format_key = params.key?(:format_key) ? params[:format_key].presence : @node.format_key
+          @format_key = @node.format_key
           @format = @template&.format_for(@format_key)
         end
     end

@@ -11,7 +11,7 @@
     </div>
   <% end %>
 
-  <div class="flex-l items-start" data-controller="format-options-link">
+  <div class="flex-l items-start">
     <div class="flex-auto">
       <div>
         <%= form.label :title, style: "display: block" %>
@@ -35,8 +35,7 @@
       <div>
         <% template = ::Template.active %>
         <%= form.label :format_key, style: "display: block" %>
-        <%= form.select :format_key, node_format_options(node, template), { include_blank: "Template default" },
-              data: { format_options_link_target: "select", action: "format-options-link#update" } %>
+        <%= form.select :format_key, node_format_options(node, template), { include_blank: "Template default" } %>
         <% if (hint = node_format_hint(node, template)) %>
           <p class="f6 gray mt1 mb0"><%= hint %></p>
         <% end %>
@@ -48,16 +47,10 @@
     </div>
 
     <aside class="w5-l flex-none mt3 mt0-l ml4-l pa3 ba b--light-gray br2" aria-label="<%= node.model_name.human %> settings">
-      <div class="mb3">
+      <div>
         <%= form.checkbox :published %>
         <%= form.label :published %>
       </div>
-
-      <ul class="list pl0 ma0">
-        <li class="mb1"><%= link_to "Page settings", edit_node_page_settings_path(node), data: { turbo_frame: "modal" } %></li>
-        <li><%= link_to "Format options", edit_polymorphic_path([ node, :options ]),
-                  data: { turbo_frame: "modal", format_options_link_target: "link" } %></li>
-      </ul>
     </aside>
   </div>
 <% end %>

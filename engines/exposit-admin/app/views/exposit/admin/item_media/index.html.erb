@@ -1,0 +1,5 @@
+<% content_for :title, "Media – #{@item.title}" %>
+
+<%= render layout: "exposit/admin/formatted_nodes/tabbed", locals: { node: @item, tab: :media } do %>
+  <%= render "exposit/admin/formatted_nodes/media_list", node: @item %>
+<% end %>

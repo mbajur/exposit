@@ -5,7 +5,7 @@ Exposit::Admin::Engine.routes.draw do
   root to: redirect("nodes")
 
   concern :media_attachable do
-    resources :media, controller: "item_media", only: %i[ create destroy ] do
+    resources :media, controller: "item_media", only: %i[ index create destroy ] do
       patch :move, on: :member
     end
   end

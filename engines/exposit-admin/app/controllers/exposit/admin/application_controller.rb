@@ -8,11 +8,9 @@ module Exposit::Admin
     # Changes to the importmap will invalidate the etag for HTML responses
     stale_when_importmap_changes
 
-    MODAL_FRAME_ID = "modal".freeze
     PANEL_FRAME_ID = "node_panel".freeze
 
     layout :resolve_layout
-    helper_method :modal_request?
 
     private
       def after_sign_in_path_for(user)
@@ -23,15 +21,8 @@ module Exposit::Admin
         new_user_session_path
       end
 
-      # Any page can be opened in the modal and still works as a full page.
-      def modal_request?
-        turbo_frame_request_id == MODAL_FRAME_ID
-      end
-
       def resolve_layout
-        if modal_request?
-          "exposit/admin/modal"
-        elsif turbo_frame_request_id == PANEL_FRAME_ID
+        if turbo_frame_request_id == PANEL_FRAME_ID
           "exposit/admin/node_panel"
         elsif turbo_frame_request?
           "turbo_rails/frame"

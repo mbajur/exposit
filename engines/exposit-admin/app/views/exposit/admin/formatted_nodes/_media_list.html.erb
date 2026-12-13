@@ -1,10 +1,4 @@
 <section id="<%= dom_id node, :media %>">
-  <h2>Media</h2>
-
-  <% if flash[:alert] %>
-    <p class="dark-red" role="alert"><%= flash[:alert] %></p>
-  <% end %>
-
   <% item_media = node.item_media.includes(media: { file_attachment: :blob }) %>
   <% if item_media.any? %>
     <%= render "exposit/admin/item_media/sortable_list", item: node, item_media: item_media %>
