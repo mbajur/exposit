@@ -15,5 +15,5 @@ Gem::Specification.new do |spec|
   spec.add_dependency "liquid", "~> 5.14"
   spec.add_dependency "awesome_nested_set", "~> 3.9"
   spec.add_dependency "positioning", "~> 0.5.0"
-  spec.add_dependency "image_processing", "~> 1.2"
+  spec.add_dependency "image_processing", "~> 2.0.1"
 end
