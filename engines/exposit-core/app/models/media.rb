@@ -42,17 +42,7 @@ class Media < Exposit::Record
   end
 
   def to_liquid
-    {
-      "id" => id,
-      "url" => path,
-      "type" => image? ? "image" : "video",
-      "mime_type" => mime_type,
-      "filename" => original_filename,
-      "size" => size,
-      "width" => width,
-      "height" => height,
-      "duration" => duration
-    }
+    Media::Drop.new(self)
   end
 
   private

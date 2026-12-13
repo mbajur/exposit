@@ -2,6 +2,7 @@ class Template < Exposit::Record
   DEFAULT_FORMAT = "default".freeze
 
   LIQUID = Liquid::Environment.build do |env|
+    env.register_filter(Template::MediaFilters)
     env.register_tag("format", Template::FormatTag)
     env.register_tag("option_text", Template::OptionTextTag)
     env.register_tag("option_enum", Template::OptionEnumTag)
