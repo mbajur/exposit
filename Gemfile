@@ -57,6 +57,6 @@ group :development do
   gem "bullet"
 end
 
-gem "indexpo-core", path: "engines/indexpo-core"
-gem "indexpo-admin", path: "engines/indexpo-admin"
-gem "indexpo-front", path: "engines/indexpo-front"
+gem "exposit-core", path: "engines/exposit-core"
+gem "exposit-admin", path: "engines/exposit-admin"
+gem "exposit-front", path: "engines/exposit-front"

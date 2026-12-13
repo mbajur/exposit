@@ -1,0 +1,81 @@
+module Exposit::Front
+  class NodesController < ApplicationController
+    before_action :require_access_to_private_site
+
+    def home
+      render_node setting.home_resource || raise(ActiveRecord::RecordNotFound, "No home page set")
+    end
+
+    def show
+      render_node Node.find_by!(materialized_path: "/#{params.expect(:materialized_path)}")
+    end
+
+    private
+      def setting
+        @setting ||= Setting.instance
+      end
+
+      # 503 rather than a redirect to sign in, so the admin isn't revealed.
+      def require_access_to_private_site
+        return unless setting.private_site? && !user_signed_in?
+
+        response.headers["Retry-After"] = "3600"
+        render file: Rails.public_path.join("503.html"), layout: false, status: :service_unavailable
+      end
+
+      def render_node(node)
+        unless (template = Template.active)
+          return render plain: "No active template.", status: :service_unavailable
+        end
+
+        assigns = liquid_assigns(node)
+        html = if node.is_a?(Exhibit)
+          template.render(assigns, format: node.format_key, options: node.format_options)
+        else
+          template.render_layout(assigns)
+        end
+        render html: with_liquid_assigns_logged(html, assigns).html_safe
+      end
+
+      # uniform_notifier is only loaded in development (by Bullet).
+      def with_liquid_assigns_logged(html, assigns)
+        return html unless defined?(UniformNotifier::JavascriptConsole)
+
+        json = JSON.pretty_generate(assigns.as_json).gsub("</", "<\\/")
+        script = UniformNotifier::JavascriptConsole.inline_notify(title: "Liquid assigns for #{request.path}", body: json)
+        return html unless script
+
+        index = html.rindex(%r{</body>}i) || html.length
+        html.dup.insert(index, script)
+      end
+
+      def liquid_assigns(page)
+        nodes = navigation_tree
+
+        {
+          settings: setting.to_liquid,
+          page: find_in_tree(nodes, page.id) || page.to_liquid,
+          nodes: nodes
+        }
+      end
+
+      def navigation_tree
+        nodes = Node.published.order(:position).with_rich_text_description.to_a
+        ActiveRecord::Associations::Preloader.new(records: nodes.grep(Exhibit), associations: { media: { file_attachment: :blob } }).call
+        by_parent = nodes.group_by(&:parent_id)
+
+        build = ->(parent_id) do
+          by_parent.fetch(parent_id, []).map { |node| node.to_liquid.merge("children" => build.(node.id)) }
+        end
+        build.(nil)
+      end
+
+      def find_in_tree(nodes, id)
+        nodes.each do |node|
+          return node if node["id"] == id
+          found = find_in_tree(node["children"], id) and return found
+        end
+        nil
+      end
+  end
+end

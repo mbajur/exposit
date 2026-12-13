@@ -1,0 +1,22 @@
+<section id="<%= dom_id node, :media %>">
+  <h2>Media</h2>
+
+  <% if flash[:alert] %>
+    <p class="dark-red" role="alert"><%= flash[:alert] %></p>
+  <% end %>
+
+  <% item_media = node.item_media.includes(media: { file_attachment: :blob }) %>
+  <% if item_media.any? %>
+    <%= render "exposit/admin/item_media/sortable_list", item: node, item_media: item_media %>
+  <% else %>
+    <p>No media yet.</p>
+  <% end %>
+
+  <%= form_with scope: :media, url: polymorphic_path([ node, :media_index ]), class: "media-upload mb3",
+        data: { controller: "auto-submit", action: "turbo:submit-end->auto-submit#reset" } do |form| %>
+    <%= form.label :file, "Add media", class: "mr2" %>
+    <%= form.file_field :file, accept: (Media::IMAGE_TYPES + Media::VIDEO_TYPES).join(","),
+          data: { action: "auto-submit#submit" } %>
+    <span class="media-upload-status gray">Uploading…</span>
+  <% end %>
+</section>
