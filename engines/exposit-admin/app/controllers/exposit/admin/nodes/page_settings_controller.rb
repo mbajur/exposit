@@ -1,6 +1,8 @@
 module Exposit::Admin
   module Nodes
     class PageSettingsController < ApplicationController
+      include NodeTreeLayout
+
       before_action :set_node
 
       def edit

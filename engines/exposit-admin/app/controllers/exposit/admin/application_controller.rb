@@ -9,6 +9,7 @@ module Exposit::Admin
     stale_when_importmap_changes
 
     MODAL_FRAME_ID = "modal".freeze
+    PANEL_FRAME_ID = "node_panel".freeze
 
     layout :resolve_layout
     helper_method :modal_request?
@@ -30,6 +31,8 @@ module Exposit::Admin
       def resolve_layout
         if modal_request?
           "exposit/admin/modal"
+        elsif turbo_frame_request_id == PANEL_FRAME_ID
+          "exposit/admin/node_panel"
         elsif turbo_frame_request?
           "turbo_rails/frame"
         else

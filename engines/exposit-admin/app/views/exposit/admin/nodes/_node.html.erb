@@ -12,7 +12,7 @@
     <%= render "exposit/admin/nodes/icons/#{node.model_name.element}", node: node %>
   <% end %>
 
-  <strong class="mr2"><%= link_to node.title, edit_polymorphic_path(node) %></strong>
+  <strong class="mr2"><%= link_to node.title, edit_polymorphic_path(node), data: { turbo_frame: "node_panel" } %></strong>
 
   <div class="flex mr2" style="gap:0.3rem">
     <%= home_badge node %>

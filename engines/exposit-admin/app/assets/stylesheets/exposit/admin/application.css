@@ -134,3 +134,35 @@
 @media (prefers-reduced-motion: reduce) {
   .media-preview-placeholder { animation: none; }
 }
+
+body:has(.node-split) {
+  height: 100dvh;
+  overflow: hidden;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  #admin-menu {
+    flex: none;
+  }
+}
+
+.node-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.node-split__tree,
+.node-split__panel {
+  display: block;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 2rem;
+}

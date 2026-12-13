@@ -1,5 +1,7 @@
 module Exposit::Admin
   class FormattedNodesController < ApplicationController
+    include NodeTreeLayout
+
     class_attribute :node_class
 
     before_action :set_node

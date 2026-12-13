@@ -1,13 +1,15 @@
 module Exposit::Admin
   class NodesController < ApplicationController
+    include NodeTreeLayout
+
     before_action :set_node, only: %i[ move destroy ]
 
     def index
-      @nodes_by_parent = Node.order(:position).group_by(&:parent_id)
     end
 
     def new
-      @node = Node.new(parent_id: params[:parent_id], type: Node::TYPES.first)
+      type = Node::TYPES.include?(params[:type]) ? params[:type] : Node::TYPES.first
+      @node = Node.new(parent_id: params[:parent_id], type: type)
     end
 
     def create
