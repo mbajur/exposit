@@ -4,10 +4,10 @@
   <% if @template.nil? %>
     <p>There's no active template; options are declared by the formats of the active template.</p>
   <% elsif @format.nil? %>
-    <p>
+    <p class="lh-copy mid-gray f6">
       The active template "<%= @template.name %>" doesn't define
       <%= @format_key ? %(the "#{@format_key}" format, nor a "#{::Template::DEFAULT_FORMAT}" one) : %(a "#{::Template::DEFAULT_FORMAT}" format) %>,
-      so there are no options.
+      so there are no options available.
     </p>
   <% else %>
     <p class="f6 gray">

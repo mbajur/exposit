@@ -1,6 +1,14 @@
 <% content_for :title, "Index" %>
 
-<p style="color: green"><%= notice %></p>
+<% if notice %><p style="color: green"><%= notice %></p><% end %>
 <% if alert %><p style="color: red" role="alert"><%= alert %></p><% end %>
 
-<p class="gray">Select a page to edit it.</p>
+<div class="measure lh-copy mid-gray f6">
+  <h2 class="f3 mt0 black">Index</h2>
+
+  <p>The tree on the left is your whole site, arranged the way visitors will navigate it. Click any page title to open it here, where you can change its content, media, page settings and format settings without leaving the tree.</p>
+
+  <p>To change the order of pages, grab a page by its icon and drag it up or down. Pages can be reordered among their siblings, and the new order is saved as soon as you drop it. Media thumbnails shown under an exhibit can be dragged left or right in the same way to change the order they appear in.</p>
+
+  <p>Right-click a page for quick actions: edit it, add a child page beneath it, or preview it on the live site in a new tab. To add a page at the top level, use “Add node” below the tree.</p>
+</div>
