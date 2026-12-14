@@ -1,7 +1,7 @@
 module Exposit::Admin::MenuHelper
   def admin_menu_link(label, path, active:)
     current = active.include?(controller_name) || active.any? { |name| controller_path.start_with?("exposit/admin/#{name}/") }
-    link_to label, path, class: [ "mr3 link", current ? "b black" : "blue dim" ].join(" "),
+    link_to label, path, class: [ "ttl link", current ? "bb b--black black" : "gray" ].join(" "),
                          aria: { current: ("page" if current) }
   end
 
