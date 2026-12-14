@@ -10,12 +10,32 @@ class Exposit::Admin::FormBuilder < ActionView::Helpers::FormBuilder
   end
 
   def label(method, text = nil, options = {}, &block)
+    # Rails allows options in place of text: label(:title, class: "x")
+    text, options = nil, text if text.is_a?(Hash)
+    options = options.dup
     options[:class] = "f6 b db ttl #{options[:class]}"
     super(method, text, options, &block)
   end
 
+  def checkbox_label(method, text = nil, options = {}, &block)
+    text, options = nil, text if text.is_a?(Hash)
+    options = options.merge(class: "lh-copy ttl")
+    # Skip our label's default classes; same call as FormBuilder#label.
+    @template.label(@object_name, method, text, objectify_options(options), &block)
+  end
+
   def group(options = {}, &block)
     options[:class] = "mb3 #{options[:class]}"
+    @template.tag.div(**options, &block)
+  end
+
+  def hint(options = {}, &block)
+    options[:class] = "f6 lh-copy black-60 db #{options[:class]}"
+    @template.tag.small(**options, &block)
+  end
+
+  def checkbox_wrap(options = {}, &block)
+    options[:class] = "flex items-start #{options[:class]}"
     @template.tag.div(**options, &block)
   end
 

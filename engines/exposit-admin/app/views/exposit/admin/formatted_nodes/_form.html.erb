@@ -40,10 +40,15 @@
       <% end %>
     <% end %>
 
-    <div>
-      <%= form.checkbox :published %>
-      <%= form.label :published %>
-    </div>
+    <%= form.group do %>
+      <%= form.checkbox_wrap do %>
+        <%= form.checkbox :published, class: "mr2 mt1" %>
+
+        <div>
+          <%= form.checkbox_label :published %>
+        </div>
+      <% end %>
+    <% end %>
 
     <div>
       <%= form.submit %>

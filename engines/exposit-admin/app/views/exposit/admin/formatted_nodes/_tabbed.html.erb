@@ -19,12 +19,3 @@
 <% if alert %><p class="dark-red" role="alert"><%= alert %></p><% end %>
 
 <%= yield %>
-
-<div class="mt4 pt3 bt b--light-gray">
-  <%= link_to "View page", node.path %> |
-  <%= link_to "Add child", node_child_types_path(node), data: { turbo_frame: "node_panel" } %> |
-  <%= link_to "Back to index", nodes_path, data: { turbo_frame: "node_panel" } %>
-
-  <%= button_to "Destroy this #{node.model_name.human.downcase}", node_path(node), method: :delete, form_class: "mt2",
-        data: { turbo_confirm: "Destroy #{node.title}?" } %>
-</div>
