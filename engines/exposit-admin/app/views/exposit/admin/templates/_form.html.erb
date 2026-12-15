@@ -18,7 +18,7 @@
       Inside a format, declare options with <code>{% option_text "caption", default: "…" %}</code>,
       <code>{% option_enum "size", "sm", "lg" %}</code> or <code>{% option_bool "captions", default: "true" %}</code>
       and use them as <code>{{ options.size }}</code> (yes/no options: <code>{% if options.captions %}</code>).
-      Site settings are available everywhere as <code>{{ settings.title }}</code>.
+      Site data is available everywhere as <code>{{ site.title }}</code> and <code>{{ site.domain }}</code> (<code>settings</code> still works too).
     </p>
   </div>
 

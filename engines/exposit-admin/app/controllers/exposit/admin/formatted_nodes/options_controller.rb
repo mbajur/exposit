@@ -31,11 +31,11 @@ module Exposit::Admin
 
       private
         def set_node
-          @node = node_class.find(params.expect(:"#{node_class.model_name.param_key}_id"))
+          @node = node_class.where(site: Current.site).find(params.expect(:"#{node_class.model_name.param_key}_id"))
         end
 
         def set_format
-          @template = ::Template.active
+          @template = Current.site.templates.active
           @format_key = @node.format_key
           @format = @template&.format_for(@format_key)
         end

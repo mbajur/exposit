@@ -3,21 +3,21 @@ module Exposit::Admin
     before_action :set_template, only: %i[ show edit update destroy ]
 
     def index
-      @templates = Template.order(:name)
+      @templates = Current.site.templates.order(:name)
     end
 
     def show
     end
 
     def new
-      @template = Template.new
+      @template = Current.site.templates.new
     end
 
     def edit
     end
 
     def create
-      @template = Template.new(template_params)
+      @template = Current.site.templates.new(template_params)
 
       if @template.save
         redirect_to @template, notice: "Template was successfully created."
@@ -52,7 +52,7 @@ module Exposit::Admin
 
     private
       def set_template
-        @template = Template.find(params.expect(:id))
+        @template = Current.site.templates.find(params.expect(:id))
       end
 
       def template_params

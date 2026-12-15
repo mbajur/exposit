@@ -11,6 +11,6 @@ module Exposit::Admin::NodeTreeLayout
     end
 
     def nodes_by_parent
-      @nodes_by_parent ||= Node.order(:position).group_by(&:parent_id)
+      @nodes_by_parent ||= Current.site.nodes.order(:position).group_by(&:parent_id)
     end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -63,6 +63,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_150000) do
   create_table "media", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "site_id", null: false
+    t.index ["site_id"], name: "index_media_on_site_id"
   end
 
   create_table "nodes", force: :cascade do |t|
@@ -83,15 +85,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_150000) do
     t.datetime "updated_at", null: false
     t.json "custom_data", default: {}, null: false
     t.integer "media_count", default: 0, null: false
+    t.integer "site_id", null: false
     t.index ["lft"], name: "index_nodes_on_lft"
-    t.index ["materialized_path"], name: "index_nodes_on_materialized_path", unique: true
     t.index ["parent_id"], name: "index_nodes_on_parent_id"
-    t.index ["position"], name: "index_nodes_on_position", unique: true
     t.index ["rgt"], name: "index_nodes_on_rgt"
+    t.index ["site_id", "materialized_path"], name: "index_nodes_on_site_id_and_materialized_path", unique: true
+    t.index ["site_id", "position"], name: "index_nodes_on_site_id_and_position", unique: true
     t.index ["type"], name: "index_nodes_on_type"
   end
 
-  create_table "settings", force: :cascade do |t|
+  create_table "sites", force: :cascade do |t|
     t.string "title"
     t.json "custom", default: {}, null: false
     t.datetime "created_at", null: false
@@ -99,8 +102,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_150000) do
     t.string "home_resource_type"
     t.integer "home_resource_id"
     t.boolean "private_site", default: false, null: false
-    t.index ["home_resource_type", "home_resource_id"], name: "index_settings_on_home_resource"
-    t.check_constraint "id = 1", name: "settings_singleton"
+    t.string "domain", null: false
+    t.index ["domain"], name: "index_sites_on_domain", unique: true
+    t.index ["home_resource_type", "home_resource_id"], name: "index_sites_on_home_resource"
   end
 
   create_table "templates", force: :cascade do |t|
@@ -109,8 +113,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_150000) do
     t.boolean "active", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["active"], name: "index_templates_on_single_active", unique: true, where: "active"
-    t.index ["name"], name: "index_templates_on_name", unique: true
+    t.integer "site_id", null: false
+    t.index ["site_id", "name"], name: "index_templates_on_site_id_and_name", unique: true
+    t.index ["site_id"], name: "index_templates_on_single_active_per_site", unique: true, where: "active"
   end
 
   create_table "users", force: :cascade do |t|
@@ -119,10 +124,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_150000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "remember_created_at"
-    t.index ["email"], name: "index_users_on_email", unique: true
+    t.integer "site_id", null: false
+    t.index ["site_id", "email"], name: "index_users_on_site_id_and_email", unique: true
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "item_media", "media"
+  add_foreign_key "media", "sites"
+  add_foreign_key "nodes", "sites"
+  add_foreign_key "templates", "sites"
+  add_foreign_key "users", "sites"
 end

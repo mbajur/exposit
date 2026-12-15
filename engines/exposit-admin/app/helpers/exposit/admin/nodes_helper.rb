@@ -2,7 +2,7 @@ module Exposit::Admin::NodesHelper
   def node_parent_options(node)
     excluded = node.persisted? ? node.self_and_descendants.ids : []
 
-    Node.tree.filter_map do |candidate, depth|
+    Current.site.nodes.tree.filter_map do |candidate, depth|
       next if excluded.include?(candidate.id)
 
       [ "#{"— " * depth}#{candidate.title}", candidate.id ]
@@ -13,7 +13,7 @@ module Exposit::Admin::NodesHelper
     Node::TYPES.map { |type| [ type.constantize.model_name.human, type ] }
   end
 
-  def node_format_options(node, template = ::Template.active)
+  def node_format_options(node, template = Current.site.templates.active)
     keys = template&.format_keys || []
     options = keys.map { |key| [ key, key ] }
     if node.format_key && keys.exclude?(node.format_key)
@@ -23,7 +23,7 @@ module Exposit::Admin::NodesHelper
     options_for_select(options, node.format_key)
   end
 
-  def node_format_hint(node, template = ::Template.active)
+  def node_format_hint(node, template = Current.site.templates.active)
     if template.nil?
       "There's no active template; formats are defined in the active template."
     elsif node.format_key && template.format_keys.exclude?(node.format_key)

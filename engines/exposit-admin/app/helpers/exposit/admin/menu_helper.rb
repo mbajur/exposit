@@ -6,8 +6,7 @@ module Exposit::Admin::MenuHelper
   end
 
   def home_resource?(record)
-    @home_setting ||= Setting.instance
-    @home_setting.home_resource_type == record.class.polymorphic_name && @home_setting.home_resource_id == record.id
+    Current.site.home_resource_type == record.class.polymorphic_name && Current.site.home_resource_id == record.id
   end
 
   def hidden_resource?(record)

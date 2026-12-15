@@ -18,7 +18,7 @@ module Exposit::Admin
 
       private
         def set_node
-          @node = Node.find(params.expect(:node_id))
+          @node = Current.site.nodes.find(params.expect(:node_id))
         end
     end
   end

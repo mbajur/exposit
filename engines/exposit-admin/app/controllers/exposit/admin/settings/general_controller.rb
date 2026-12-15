@@ -1,13 +1,13 @@
 module Exposit::Admin
   module Settings
     class GeneralController < ApplicationController
-      before_action :set_setting
+      before_action :set_site
 
       def show
       end
 
       def update
-        if @setting.update(setting_params)
+        if @site.update(site_params)
           redirect_to settings_general_path, notice: "Settings were saved.", status: :see_other
         else
           render :show, status: :unprocessable_content
@@ -15,12 +15,12 @@ module Exposit::Admin
       end
 
       private
-        def set_setting
-          @setting = Setting.instance
+        def set_site
+          @site = Current.site
         end
 
-        def setting_params
-          params.expect(setting: [ :title, :private_site ])
+        def site_params
+          params.expect(site: [ :title, :domain, :private_site ])
         end
     end
   end

@@ -11,7 +11,7 @@ module Exposit::Admin
     end
 
     def create
-      media = Media.new(params.expect(media: [ :file ]))
+      media = Current.site.media.new(params.expect(media: [ :file ]))
 
       if media.valid?
         Media.transaction do
@@ -44,7 +44,7 @@ module Exposit::Admin
     private
       def set_item
         key, model = ITEM_TYPES.find { |key, _| params.key?(key) }
-        @item = model.find(params[key])
+        @item = model.where(site: Current.site).find(params[key])
       end
 
       def set_item_medium

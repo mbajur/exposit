@@ -9,9 +9,11 @@ class Template < Exposit::Record
     env.register_tag("option_bool", Template::OptionBoolTag)
   end
 
+  belongs_to :site, default: -> { Current.site }
+
   normalizes :name, with: ->(name) { name.strip }
 
-  validates :name, presence: true, uniqueness: true
+  validates :name, presence: true, uniqueness: { scope: :site_id }
   validates :layout, liquid: { environment: LIQUID }
   validate :formats_well_formed
 
@@ -56,7 +58,7 @@ class Template < Exposit::Record
 
   private
     def deactivate_others
-      Template.where(active: true).where.not(id: id).update_all(active: false, updated_at: Time.current)
+      Template.where(site_id: site_id, active: true).where.not(id: id).update_all(active: false, updated_at: Time.current)
     end
 
     # Option tags nested anywhere but directly in a format would be silently ignored.

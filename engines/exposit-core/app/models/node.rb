@@ -1,17 +1,21 @@
 class Node < Exposit::Record
   TYPES = %w[ Exhibit Link ].freeze
 
+  # Before Sluggable, so the site is assigned before the slug is generated.
+  belongs_to :site, default: -> { Current.site }
+
   include Sluggable
   include Homeable
 
-  acts_as_nested_set order_column: :position, dependent: :restrict_with_error
-  positioned
+  acts_as_nested_set scope: :site_id, order_column: :position, dependent: :restrict_with_error
+  positioned on: :site
 
   has_rich_text :description
 
   validates :title, presence: true
   validates :type, inclusion: { in: TYPES, message: "must be one of: #{TYPES.join(', ')}" }
   validate :parent_is_not_self_or_descendant
+  validate :parent_in_same_site
 
   # awesome_nested_set reloads the record after a move, clearing saved_changes, so whether
   # descendants need new paths is noted before saving.
@@ -74,7 +78,7 @@ class Node < Exposit::Record
 
   private
     def slug_scope
-      Node.where(parent_id: parent_id)
+      Node.where(site_id: site_id, parent_id: parent_id)
     end
 
     def assign_materialized_path
@@ -94,5 +98,9 @@ class Node < Exposit::Record
       return unless parent && persisted?
 
       errors.add(:parent_id, "can't be the node itself or one of its children") if parent == self || parent.is_descendant_of?(self)
+    end
+
+    def parent_in_same_site
+      errors.add(:parent_id, "must be a page of the same site") if parent && parent.site_id != site_id
     end
 end

@@ -3,33 +3,33 @@ module Exposit::Front
     before_action :require_access_to_private_site
 
     def home
-      render_node setting.home_resource || raise(ActiveRecord::RecordNotFound, "No home page set")
+      render_node site.home_resource || raise(ActiveRecord::RecordNotFound, "No home page set")
     end
 
     def show
-      render_node Node.find_by!(materialized_path: "/#{params.expect(:materialized_path)}")
+      render_node site.nodes.find_by!(materialized_path: "/#{params.expect(:materialized_path)}")
     end
 
     private
-      def setting
-        @setting ||= Setting.instance
+      def site
+        Current.site
       end
 
       # Signed-in users can render the site with any template (the admin template preview).
       def preview_template
-        Template.find_by(id: params[:preview_template]) if params[:preview_template] && user_signed_in?
+        site.templates.find_by(id: params[:preview_template]) if params[:preview_template] && user_signed_in?
       end
 
       # 503 rather than a redirect to sign in, so the admin isn't revealed.
       def require_access_to_private_site
-        return unless setting.private_site? && !user_signed_in?
+        return unless site.private_site? && !user_signed_in?
 
         response.headers["Retry-After"] = "3600"
         render file: Rails.public_path.join("503.html"), layout: false, status: :service_unavailable
       end
 
       def render_node(node)
-        unless (template = preview_template || Template.active)
+        unless (template = preview_template || site.templates.active)
           return render plain: "No active template.", status: :service_unavailable
         end
 
@@ -59,7 +59,8 @@ module Exposit::Front
         current = find_in_tree(nodes, node.id) || node.to_liquid
 
         {
-          settings: setting.to_liquid,
+          site: site.to_liquid,
+          settings: site.to_liquid,
           current: current,
           page: current,
           nodes: nodes
@@ -67,7 +68,7 @@ module Exposit::Front
       end
 
       def navigation_tree
-        nodes = Node.published.order(:position).with_rich_text_description.to_a
+        nodes = site.nodes.published.order(:position).with_rich_text_description.to_a
         ActiveRecord::Associations::Preloader.new(records: nodes.grep(Exhibit), associations: { media: { file_attachment: :blob } }).call
         by_parent = nodes.group_by(&:parent_id)
 

@@ -5,6 +5,8 @@ class Media < Exposit::Record
   MAX_IMAGE_SIZE = 50.megabytes
   MAX_VIDEO_SIZE = 1.gigabyte
 
+  belongs_to :site, default: -> { Current.site }
+
   has_one_attached :file do |attachable|
     attachable.variant :thumbnail, resize_to_limit: [ nil, 128 ], preprocessed: :image?
   end
