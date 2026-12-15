@@ -1,4 +1,4 @@
 <%= turbo_frame_tag dom_id(@node, :media_preview) do %>
-  <%= render "exposit/admin/nodes/media_previews/#{@node.model_name.element}", node: @node, item_media: @item_media,
-        more: @node.media_count - @item_media.size %>
+  <%= render "exposit/admin/nodes/media_previews/#{@node.model_name.element}", node: @node, blocks: @blocks,
+        more: @node.blocks_count - @blocks.size %>
 <% end %>

@@ -1,12 +1,7 @@
 <ul class="list pa0 ma0 flex flex-wrap items-center" style="gap:0.25rem">
-  <% item_media.each do |item_medium| %>
-    <% media = item_medium.media %>
-    <li class="w2 h2 bg-near-white" title="<%= media.original_filename %>">
-      <% if media.image? %>
-        <%= image_tag media.thumbnail_path, alt: media.original_filename, loading: "lazy", class: "db w2 h2 media-thumbnail" %>
-      <% else %>
-        <span class="flex items-center justify-center w2 h2 f7 gray" aria-label="Video: <%= media.original_filename %>">▶</span>
-      <% end %>
+  <% blocks.each do |block| %>
+    <li class="w2 h2 bg-near-white" title="<%= block_label(block) %>">
+      <%= render "exposit/admin/nodes/media_previews/#{block.blockable_name}", block: block %>
     </li>
   <% end %>
   <% if more > 0 %>

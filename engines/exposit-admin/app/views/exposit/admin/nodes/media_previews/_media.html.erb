@@ -1,0 +1,7 @@
+<% media = block.media %>
+<% if media.image? %>
+  <%= image_tag media.thumbnail_path, alt: media.original_filename, loading: "lazy", draggable: false,
+        class: "db w2 h2 media-thumbnail" %>
+<% else %>
+  <span class="flex items-center justify-center w2 h2 f7 gray" aria-label="Video: <%= media.original_filename %>">▶</span>
+<% end %>

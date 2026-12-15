@@ -1,15 +1,8 @@
 <%= sortable_list_tag axis: :x, class: "list pa0 ma0 flex flex-wrap items-center", style: "gap:0.25rem" do %>
-  <% item_media.each do |item_medium| %>
-    <% media = item_medium.media %>
-    <%= sortable_item_tag item_medium, url: polymorphic_path([ node, media ], action: :move),
-          class: "w2 h2 bg-near-white" do %>
-      <%= sortable_handle_tag class: "db w2 h2", title: "#{media.original_filename} (drag to reorder)" do %>
-        <% if media.image? %>
-          <%= image_tag media.thumbnail_path, alt: media.original_filename, loading: "lazy", draggable: false,
-                class: "db w2 h2 media-thumbnail" %>
-        <% else %>
-          <span class="flex items-center justify-center w2 h2 f7 gray" aria-label="Video: <%= media.original_filename %>">▶</span>
-        <% end %>
+  <% blocks.each do |block| %>
+    <%= sortable_item_tag block, url: polymorphic_path([ node, block ], action: :move), class: "w2 h2 bg-near-white" do %>
+      <%= sortable_handle_tag class: "db w2 h2", title: "#{block_label(block)} (drag to reorder)" do %>
+        <%= render "exposit/admin/nodes/media_previews/#{block.blockable_name}", block: block %>
       <% end %>
     <% end %>
   <% end %>

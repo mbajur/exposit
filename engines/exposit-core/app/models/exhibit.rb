@@ -1,15 +1,13 @@
 class Exhibit < Node
-  include HasMedia
+  include HasBlocks
 
   normalizes :format_key, with: ->(key) { key.strip.presence }
 
   def to_liquid
     super.merge(
       "password_protected" => password.present?,
-      "format" => format_key,
-      "media" => media.map(&:to_liquid),
-      "media_count" => media_count
-    )
+      "format" => format_key
+    ).merge(blocks_to_liquid)
   end
 
   def can_have_children?

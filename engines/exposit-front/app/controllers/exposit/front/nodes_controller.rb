@@ -69,7 +69,9 @@ module Exposit::Front
 
       def navigation_tree
         nodes = site.nodes.published.order(:position).with_rich_text_description.to_a
-        ActiveRecord::Associations::Preloader.new(records: nodes.grep(Exhibit), associations: { media: { file_attachment: :blob } }).call
+        with_blocks = nodes.select { _1.respond_to?(:blocks) }
+        ActiveRecord::Associations::Preloader.new(records: with_blocks, associations: :blocks).call
+        Block.preload_contents(with_blocks.flat_map(&:blocks))
         by_parent = nodes.group_by(&:parent_id)
 
         build = ->(parent_id) do

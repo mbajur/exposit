@@ -1,5 +1,5 @@
 <ul class="list pa0 ma0 flex flex-wrap items-center" style="gap:0.25rem" aria-busy="true" aria-label="Loading media">
-  <% [ node.media_count, Exposit::Admin::Nodes::MediaPreviewsController::LIMIT ].min.times do %>
+  <% [ node.blocks_count, Exposit::Admin::Nodes::MediaPreviewsController::LIMIT ].min.times do %>
     <li class="w2 h2 bg-near-white media-preview-placeholder"></li>
   <% end %>
 </ul>

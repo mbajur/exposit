@@ -5,9 +5,9 @@ module Exposit::Admin
 
       def show
         @node = Current.site.nodes.find(params.expect(:node_id))
-        raise ActiveRecord::RecordNotFound, "#{@node.model_name.human} has no media" unless @node.respond_to?(:item_media)
+        raise ActiveRecord::RecordNotFound, "#{@node.model_name.human} has no blocks" unless @node.respond_to?(:blocks)
 
-        @item_media = @node.item_media.includes(media: { file_attachment: :blob }).limit(LIMIT)
+        @blocks = Block.preload_contents(@node.blocks.limit(LIMIT))
       end
     end
   end

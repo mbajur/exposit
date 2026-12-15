@@ -1,5 +1,5 @@
 class Link < Node
-  include HasMedia
+  include HasBlocks
 
   custom_data :url
 
@@ -12,10 +12,8 @@ class Link < Node
     super.merge(
       "url" => url,
       "password_protected" => password.present?,
-      "format" => format_key,
-      "media" => media.map(&:to_liquid),
-      "media_count" => media_count
-    )
+      "format" => format_key
+    ).merge(blocks_to_liquid)
   end
 
   private

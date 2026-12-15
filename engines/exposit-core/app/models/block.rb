@@ -1,0 +1,32 @@
+# A piece of a node's content, in order. What it holds is its blockable (only Media for now).
+class Block < Exposit::Record
+  TYPES = %w[ Media ].freeze
+
+  belongs_to :node, counter_cache: true
+  delegated_type :blockable, types: TYPES, dependent: :destroy, autosave: true
+
+  positioned on: :node
+
+  before_validation -> { blockable.site ||= node.site }, if: -> { node && blockable }
+  validate :blockable_in_same_site
+
+  # Loads the blocks' content and whatever each content type needs to render. Returns the blocks.
+  def self.preload_contents(blocks)
+    blocks = blocks.to_a
+    ActiveRecord::Associations::Preloader.new(records: blocks, associations: :blockable).call
+    media = blocks.select(&:media?).map(&:media)
+    ActiveRecord::Associations::Preloader.new(records: media, associations: { file_attachment: :blob }).call
+    blocks
+  end
+
+  def to_liquid
+    { "id" => id, "type" => blockable_name, "position" => position, blockable_name => blockable.to_liquid }
+  end
+
+  private
+    def blockable_in_same_site
+      if node && blockable && blockable.site_id != node.site_id
+        errors.add(:blockable, "must belong to the same site as the page")
+      end
+    end
+end

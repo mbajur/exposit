@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -49,15 +49,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "item_media", force: :cascade do |t|
-    t.integer "media_id", null: false
-    t.string "item_type", null: false
-    t.integer "item_id", null: false
+  create_table "blocks", force: :cascade do |t|
+    t.integer "node_id", null: false
     t.integer "position", null: false
+    t.string "blockable_type", null: false
+    t.bigint "blockable_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["item_type", "item_id", "position"], name: "index_item_media_on_item_type_and_item_id_and_position", unique: true
-    t.index ["media_id", "item_type", "item_id"], name: "index_item_media_on_media_id_and_item_type_and_item_id", unique: true
+    t.index ["blockable_type", "blockable_id"], name: "index_blocks_on_blockable_type_and_blockable_id", unique: true
+    t.index ["node_id", "position"], name: "index_blocks_on_node_id_and_position", unique: true
   end
 
   create_table "media", force: :cascade do |t|
@@ -84,7 +84,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.json "custom_data", default: {}, null: false
-    t.integer "media_count", default: 0, null: false
+    t.integer "blocks_count", default: 0, null: false
     t.integer "site_id", null: false
     t.index ["lft"], name: "index_nodes_on_lft"
     t.index ["parent_id"], name: "index_nodes_on_parent_id"
@@ -130,7 +130,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "item_media", "media"
+  add_foreign_key "blocks", "nodes"
   add_foreign_key "media", "sites"
   add_foreign_key "nodes", "sites"
   add_foreign_key "templates", "sites"

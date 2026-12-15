@@ -10,7 +10,7 @@ class Media < Exposit::Record
   has_one_attached :file do |attachable|
     attachable.variant :thumbnail, resize_to_limit: [ nil, 128 ], preprocessed: :image?
   end
-  has_many :item_media, dependent: :destroy
+  include Blockable
 
   validates :file, presence: true
   validate :file_type_and_size, if: -> { file.attached? }

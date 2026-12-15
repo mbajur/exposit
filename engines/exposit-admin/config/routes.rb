@@ -4,8 +4,8 @@ Exposit::Admin::Engine.routes.draw do
 
   root to: redirect("nodes")
 
-  concern :media_attachable do
-    resources :media, controller: "item_media", only: %i[ index create destroy ] do
+  concern :blockable do
+    resources :blocks, only: %i[ index create destroy ] do
       patch :move, on: :member
     end
   end
@@ -18,10 +18,10 @@ Exposit::Admin::Engine.routes.draw do
     resources :types, only: :index, module: :nodes, as: :child_types
     resource :media_preview, only: :show, module: :nodes
   end
-  resources :exhibits, only: %i[ edit update ], concerns: :media_attachable do
+  resources :exhibits, only: %i[ edit update ], concerns: :blockable do
     resource :options, only: %i[ edit update ], module: :exhibits
   end
-  resources :links, only: %i[ edit update ], concerns: :media_attachable do
+  resources :links, only: %i[ edit update ], concerns: :blockable do
     resource :options, only: %i[ edit update ], module: :links
   end
   resources :templates
