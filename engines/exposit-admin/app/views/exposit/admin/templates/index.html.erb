@@ -5,26 +5,17 @@
 <h1 class="f3">Templates</h1>
 
 <% if @templates.any? %>
-  <ul id="templates">
+  <div class="flex">
     <% @templates.each do |template| %>
-      <li id="<%= dom_id template %>">
-        <%= link_to template.name, [template] %>
-        <% if template.active? %><span class="f6 green">active</span><% end %>
-      </li>
+      <%= link_to [template], class: "outline w-20 h4 pa3 mr2 no-underline" do %>
+        <p class="ma0 pa0"><%= template.name %></p>
+        <span class="gray f6">Updated <%= time_ago_in_words(template.updated_at) %> ago</span>
+        <% if template.active? %><span class="ba br-pill ph1 f6 ttl  dark-green">active</span><% end %>
+      <% end %>
     <% end %>
-  </ul>
+  </div>
 <% else %>
   <p>No templates yet.</p>
 <% end %>
-
-<div class="flex">
-  <% 2.times do %>
-    <div class="outline w-20 h4 pa3 mr2">
-      <p class="ma0 pa0">Default</p>
-      <span class="gray f6">Updated 2 days ago</span>
-      <span class="ba br-pill ph1 f6 ttl  dark-green">active</span>
-    </div>
-  <% end %>
-</div>
 
 <%= link_to "New template", new_template_path %>
