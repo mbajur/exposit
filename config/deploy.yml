@@ -22,7 +22,9 @@ servers:
 #
 proxy:
   ssl: false
-  host: exposit.mbajur.com
+  hosts:
+    - exposit.mbajur.com
+    - aw.mbajur.com
 
 # Where you keep your container images.
 registry:
