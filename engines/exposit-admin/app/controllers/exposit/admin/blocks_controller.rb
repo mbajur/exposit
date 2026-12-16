@@ -4,8 +4,11 @@ module Exposit::Admin
 
     NODE_TYPES = { exhibit_id: Exhibit, link_id: Link }.freeze
 
+    # What each blockable type's form (blocks/forms/_<blockable_name>) may change.
+    PERMITTED_ATTRIBUTES = { "Media" => %i[ title description file ] }.freeze
+
     before_action :set_node
-    before_action :set_block, only: %i[ move destroy ]
+    before_action :set_block, only: %i[ edit update move destroy ]
 
     def index
     end
@@ -18,6 +21,18 @@ module Exposit::Admin
         redirect_to blocks_path, notice: "Media was successfully added.", status: :see_other
       else
         redirect_to blocks_path, alert: block_errors(block), status: :see_other
+      end
+    end
+
+    def edit
+    end
+
+    def update
+      if @block.blockable.update(blockable_params)
+        redirect_to blocks_path, notice: "#{@block.blockable_type} was successfully updated.", status: :see_other
+      else
+        discard_rejected_file
+        render :edit, status: :unprocessable_content
       end
     end
 
@@ -41,6 +56,18 @@ module Exposit::Admin
 
       def set_block
         @block = @node.blocks.find(params.expect(:id))
+      end
+
+      def blockable_params
+        params.expect(@block.blockable_name => PERMITTED_ATTRIBUTES.fetch(@block.blockable_type))
+      end
+
+      # A rejected replacement upload was never stored, so the form previews the current file instead.
+      def discard_rejected_file
+        blockable = @block.blockable
+        if blockable.respond_to?(:file) && blockable.attachment_changes.delete("file")
+          blockable.association(:file_attachment).reload
+        end
       end
 
       def blocks_path

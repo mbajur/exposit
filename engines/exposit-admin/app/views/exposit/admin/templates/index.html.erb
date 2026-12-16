@@ -17,4 +17,14 @@
   <p>No templates yet.</p>
 <% end %>
 
+<div class="flex">
+  <% 2.times do %>
+    <div class="outline w-20 h4 pa3 mr2">
+      <p class="ma0 pa0">Default</p>
+      <span class="gray f6">Updated 2 days ago</span>
+      <span class="ba br-pill ph1 f6 ttl  dark-green">active</span>
+    </div>
+  <% end %>
+</div>
+
 <%= link_to "New template", new_template_path %>

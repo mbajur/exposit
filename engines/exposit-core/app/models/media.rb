@@ -12,6 +12,8 @@ class Media < Exposit::Record
   end
   include Blockable
 
+  has_rich_text :description
+
   validates :file, presence: true
   validate :file_type_and_size, if: -> { file.attached? }
 

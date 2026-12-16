@@ -5,7 +5,7 @@ Exposit::Admin::Engine.routes.draw do
   root to: redirect("nodes")
 
   concern :blockable do
-    resources :blocks, only: %i[ index create destroy ] do
+    resources :blocks, only: %i[ index create edit update destroy ] do
       patch :move, on: :member
     end
   end

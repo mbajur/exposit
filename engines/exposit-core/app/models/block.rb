@@ -15,7 +15,7 @@ class Block < Exposit::Record
     blocks = blocks.to_a
     ActiveRecord::Associations::Preloader.new(records: blocks, associations: :blockable).call
     media = blocks.select(&:media?).map(&:media)
-    ActiveRecord::Associations::Preloader.new(records: media, associations: { file_attachment: :blob }).call
+    ActiveRecord::Associations::Preloader.new(records: media, associations: [ :rich_text_description, { file_attachment: :blob } ]).call
     blocks
   end
 
