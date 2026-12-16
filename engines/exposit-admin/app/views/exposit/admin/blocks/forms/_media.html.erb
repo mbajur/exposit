@@ -1,0 +1,25 @@
+<div class="flex-ns items-start" style="gap:2rem">
+  <div class="flex-auto" style="min-width:0">
+    <%= form.group do %>
+      <%= form.label :title %>
+      <%= form.text_field :title %>
+    <% end %>
+
+    <%= form.group do %>
+      <%= form.label :description %>
+      <%= form.rich_textarea :description, attachments: "false" %>
+    <% end %>
+  </div>
+
+  <div class="flex-none w5-ns">
+    <div class="mb3">
+      <%= render "exposit/admin/media/thumbnail", media: block.media %>
+    </div>
+
+    <%= form.group do %>
+      <%= form.label :file, "Replace file" %>
+      <%= form.file_field :file, accept: (Media::IMAGE_TYPES + Media::VIDEO_TYPES).join(","), class: "mw-100" %>
+      <%= form.hint do %>Leave empty to keep the current file.<% end %>
+    <% end %>
+  </div>
+</div>
