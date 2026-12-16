@@ -1,22 +1,3 @@
-<%= sortable_list_tag axis: :x, class: "list pl0 flex flex-wrap" do %>
-  <% blocks.each do |block| %>
-    <%= sortable_item_tag block, url: polymorphic_path([ node, block ], action: :move),
-          class: "relative mr3 mb3" do %>
-      <%= sortable_handle_tag class: "absolute top-0 left-0 z-1 ma1 ph1 pv1 bg-white-80 br1" do %>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" style="width:12px;height:12px" class="db"><path d="M13 2h2v2h2v2h-4v5h5V7h2v2h2v2h2v2h-2v2h-2v2h-2v-4h-5v5h4v2h-2v2h-2v2h-2v-2H9v-2H7v-2h4v-5H6v4H4v-2H2v-2H0v-2h2V9h2V7h2v4h5V6H7V4h2V2h2V0h2v2Z" /></svg>
-      <% end %>
-      <div class="absolute top-0 right-0 z-1 ma1 flex items-stretch" style="gap:.25rem">
-        <%= link_to edit_polymorphic_path([ node, block ]), class: "flex items-center ph1 pv1 bg-white-80 br1 black",
-              title: "Edit #{block_label(block)}", draggable: false, data: { turbo_frame: "node_panel" } do %>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M18 2h-2v2h-2v2h-2v2h-2v2H8v2H6v2H4v2H2v6h6v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2V8h2V6h-2V4h-2V2zm0 8h-2v2h-2v2h-2v2h-2v2H8v-2H6v-2h2v-2h2v-2h2V8h2V6h2v2h2v2zM6 16H4v4h4v-2H6v-2z" /></svg>
-        <% end %>
-        <%= button_to polymorphic_path([ node, block ]), method: :delete,
-              class: "pointer bn ph1 bg-white-80 br1 flex items-center h-100", title: "Remove #{block_label(block)}",
-              form_class: "flex", form: { data: { turbo_confirm: "Remove this #{block.blockable_type.downcase}?" } } do %>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M18 20V8H6V20H18ZM9 6H15V4H9V6ZM20 22H4V8H2V6H7V2H17V6H22V8H20V22Z" /></svg>
-        <% end %>
-      </div>
-      <%= render "exposit/admin/blocks/#{block.blockable_name}", block: block %>
-    <% end %>
-  <% end %>
+<%= sortable_list_tag axis: :x, id: dom_id(node, :blocks), class: "list pl0 flex flex-wrap" do %>
+  <%= render partial: "exposit/admin/blocks/block", collection: blocks, locals: { node: node } %>
 <% end %>

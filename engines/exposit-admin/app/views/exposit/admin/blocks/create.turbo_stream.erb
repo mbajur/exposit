@@ -1,0 +1,8 @@
+<% if @block.persisted? %>
+  <%= turbo_stream.append dom_id(@node, :blocks), partial: "exposit/admin/blocks/block", locals: { node: @node, block: @block } %>
+  <%= turbo_stream.remove dom_id(@node, :blocks_empty) %>
+  <%= turbo_stream.remove @upload_id if @upload_id %>
+<% elsif @upload_id %>
+  <%= turbo_stream.replace @upload_id, partial: "exposit/admin/blocks/upload",
+        locals: { id: @upload_id, filename: @block.media.original_filename, state: "failed", message: block_errors(@block) } %>
+<% end %>

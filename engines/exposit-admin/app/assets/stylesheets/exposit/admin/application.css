@@ -41,6 +41,22 @@
 .media-upload[aria-busy="true"] .media-upload-status {
   display: inline;
 }
+.media-upload-item__status {
+  color: #777;
+}
+.media-upload-item[data-state="failed"] .media-upload-item__status {
+  color: #e7040f;
+}
+.media-upload-item__progress,
+.media-upload-item__dismiss {
+  display: none;
+}
+.media-upload-item[data-state="uploading"] .media-upload-item__progress {
+  display: inline-block;
+}
+.media-upload-item[data-state="failed"] .media-upload-item__dismiss {
+  display: inline;
+}
 
 /* Context menu */
 .contextmenu {

@@ -1,16 +1,21 @@
 <section id="<%= dom_id node, :media %>">
   <% blocks = Block.preload_contents(node.blocks) %>
-  <% if blocks.any? %>
-    <%= render "exposit/admin/blocks/sortable_list", node: node, blocks: blocks %>
-  <% else %>
-    <p>No media yet.</p>
+  <%= render "exposit/admin/blocks/sortable_list", node: node, blocks: blocks %>
+  <% if blocks.none? %>
+    <p id="<%= dom_id node, :blocks_empty %>">No media yet.</p>
   <% end %>
 
   <%= form_with scope: :media, url: polymorphic_path([ node, :blocks ]), class: "media-upload mb3",
-        data: { controller: "auto-submit", action: "turbo:submit-end->auto-submit#reset" } do |form| %>
+        data: { controller: "media-upload", media_upload_concurrency_value: 3 } do |form| %>
     <%= form.label :file, "Add media", class: "mr2" %>
-    <%= form.file_field :file, accept: (Media::IMAGE_TYPES + Media::VIDEO_TYPES).join(","),
-          data: { action: "auto-submit#submit" } %>
+    <%= form.file_field :file, multiple: true, accept: (Media::IMAGE_TYPES + Media::VIDEO_TYPES).join(","),
+          data: { media_upload_target: "input", action: "media-upload#add",
+                  direct_upload_url: main_app.rails_direct_uploads_url } %>
     <span class="media-upload-status gray">Uploading…</span>
+
+    <ul class="list pl0 mt2 mb0" data-media-upload-target="queue"></ul>
+    <template data-media-upload-target="template">
+      <%= render "exposit/admin/blocks/upload", id: nil, filename: nil, state: "queued", message: nil %>
+    </template>
   <% end %>
 </section>

@@ -7,20 +7,30 @@ module Exposit::Admin
     # What each blockable type's form (blocks/forms/_<blockable_name>) may change.
     PERMITTED_ATTRIBUTES = { "Media" => %i[ title description file ] }.freeze
 
+    helper_method :block_errors
+
     before_action :set_node
     before_action :set_block, only: %i[ edit update move destroy ]
 
     def index
     end
 
-    # Uploads arrive as media[file]; each becomes a Media inside a new block.
+    # One file per request, as media[file]: an upload or a direct-uploaded blob's signed id.
+    # media_upload_controller.js sends upload_id, the queue row the turbo stream answers to.
     def create
-      block = @node.blocks.new(blockable: Current.site.media.new(params.expect(media: [ :file ])))
+      @block = @node.blocks.new(blockable: Current.site.media.new(params.expect(media: [ :file ])))
+      @upload_id = params[:upload_id].presence if params[:upload_id].to_s.match?(/\Aupload_[\w-]+\z/)
+      saved = @block.save
 
-      if block.save
-        redirect_to blocks_path, notice: "Media was successfully added.", status: :see_other
-      else
-        redirect_to blocks_path, alert: block_errors(block), status: :see_other
+      respond_to do |format|
+        format.turbo_stream { render :create, status: saved ? :created : :unprocessable_content }
+        format.html do
+          if saved
+            redirect_to blocks_path, notice: "Media was successfully added.", status: :see_other
+          else
+            redirect_to blocks_path, alert: block_errors(@block), status: :see_other
+          end
+        end
       end
     end
 
