@@ -3,6 +3,7 @@ class Site < Exposit::Record
 
   has_many :nodes, dependent: :restrict_with_error
   has_many :media, dependent: :restrict_with_error
+  has_many :texts, dependent: :restrict_with_error
   has_many :templates, dependent: :restrict_with_error
   has_many :users, dependent: :restrict_with_error
 

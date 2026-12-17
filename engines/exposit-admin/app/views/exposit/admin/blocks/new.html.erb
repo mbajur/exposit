@@ -1,0 +1,5 @@
+<% content_for :title, "New #{@block.blockable.model_name.human.downcase} – #{@node.title}" %>
+
+<%= render layout: "exposit/admin/formatted_nodes/tabbed", locals: { node: @node, tab: :media } do %>
+  <%= render "exposit/admin/blocks/form", node: @node, block: @block %>
+<% end %>

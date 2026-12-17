@@ -1,20 +1,5 @@
-<% content_for :title, "Edit #{@block.blockable_type.downcase} – #{@node.title}" %>
+<% content_for :title, "Edit #{@block.blockable.model_name.human.downcase} – #{@node.title}" %>
 
 <%= render layout: "exposit/admin/formatted_nodes/tabbed", locals: { node: @node, tab: :media } do %>
-  <%= form_with model: @block.blockable, scope: @block.blockable_name, url: polymorphic_path([ @node, @block ]),
-        method: :patch, multipart: true, builder: Exposit::Admin::FormBuilder do |form| %>
-    <% if @block.blockable.errors.any? %>
-      <ul class="dark-red" role="alert">
-        <% @block.blockable.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
-    <% end %>
-
-    <%= render "exposit/admin/blocks/forms/#{@block.blockable_name}", form: form, block: @block %>
-
-    <%= form.submit "Update #{@block.blockable_type.downcase}" %>
-  <% end %>
-
-  <p><%= link_to "Back to media", polymorphic_path([ @node, :blocks ]), data: { turbo_frame: "node_panel" } %></p>
+  <%= render "exposit/admin/blocks/form", node: @node, block: @block %>
 <% end %>

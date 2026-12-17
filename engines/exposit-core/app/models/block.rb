@@ -1,6 +1,6 @@
-# A piece of a node's content, in order. What it holds is its blockable (only Media for now).
+# A piece of a node's content, in order. What it holds is its blockable: a Media or a Text.
 class Block < Exposit::Record
-  TYPES = %w[ Media ].freeze
+  TYPES = %w[ Media Text ].freeze
 
   belongs_to :node, counter_cache: true
   delegated_type :blockable, types: TYPES, dependent: :destroy, autosave: true
@@ -16,6 +16,8 @@ class Block < Exposit::Record
     ActiveRecord::Associations::Preloader.new(records: blocks, associations: :blockable).call
     media = blocks.select(&:media?).map(&:media)
     ActiveRecord::Associations::Preloader.new(records: media, associations: [ :rich_text_description, { file_attachment: :blob } ]).call
+    texts = blocks.select(&:text?).map(&:text)
+    ActiveRecord::Associations::Preloader.new(records: texts, associations: :rich_text_body).call
     blocks
   end
 

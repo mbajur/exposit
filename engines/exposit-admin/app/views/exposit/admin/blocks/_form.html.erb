@@ -1,0 +1,19 @@
+<%# Shell shared by new and edit; the fields come from forms/_<blockable_name>. %>
+<% blockable = block.blockable %>
+<%= form_with model: blockable, scope: block.blockable_name,
+      url: block.persisted? ? polymorphic_path([ node, block ]) : polymorphic_path([ node, :blocks ]),
+      method: block.persisted? ? :patch : :post, multipart: true, builder: Exposit::Admin::FormBuilder do |form| %>
+  <% if blockable.errors.any? %>
+    <ul class="dark-red" role="alert">
+      <% blockable.errors.each do |error| %>
+        <li><%= error.full_message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= render "exposit/admin/blocks/forms/#{block.blockable_name}", form: form, block: block %>
+
+  <%= form.submit "#{block.persisted? ? "Update" : "Add"} #{blockable.model_name.human.downcase}" %>
+<% end %>
+
+<p><%= link_to "Back to blocks", polymorphic_path([ node, :blocks ]), data: { turbo_frame: "node_panel" } %></p>

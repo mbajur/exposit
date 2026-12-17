@@ -4,8 +4,8 @@ module Exposit::Admin
 
     NODE_TYPES = { exhibit_id: Exhibit, link_id: Link }.freeze
 
-    # What each blockable type's form (blocks/forms/_<blockable_name>) may change.
-    PERMITTED_ATTRIBUTES = { "Media" => %i[ title description file ] }.freeze
+    # What each blockable type's form (blocks/forms/_<blockable_name>) may set.
+    PERMITTED_ATTRIBUTES = { "Media" => %i[ title description file ], "Text" => %i[ body ] }.freeze
 
     helper_method :block_errors
 
@@ -15,22 +15,29 @@ module Exposit::Admin
     def index
     end
 
-    # One file per request, as media[file]: an upload or a direct-uploaded blob's signed id.
-    # media_upload_controller.js sends upload_id, the queue row the turbo stream answers to.
+    # ?type=Text
+    def new
+      @block = @node.blocks.new(blockable: blockable_class(params[:type]).new)
+    end
+
+    # The type comes from the params' scope: media[…] or text[…].
+    # Media arrives one file per request, as media[file]: an upload or a direct-uploaded blob's signed id;
+    # media_upload_controller.js also sends upload_id, the queue row its turbo stream answers to.
     def create
-      @block = @node.blocks.new(blockable: Current.site.media.new(params.expect(media: [ :file ])))
+      klass = blockable_class(Block::TYPES.find { params.key?(it.constantize.model_name.param_key) })
+      @block = @node.blocks.new(blockable: klass.new(blockable_params(klass)))
       @upload_id = params[:upload_id].presence if params[:upload_id].to_s.match?(/\Aupload_[\w-]+\z/)
       saved = @block.save
 
-      respond_to do |format|
-        format.turbo_stream { render :create, status: saved ? :created : :unprocessable_content }
-        format.html do
-          if saved
-            redirect_to blocks_path, notice: "Media was successfully added.", status: :see_other
-          else
-            redirect_to blocks_path, alert: block_errors(@block), status: :see_other
-          end
-        end
+      if @upload_id
+        render :create, formats: :turbo_stream, status: saved ? :created : :unprocessable_content
+      elsif saved
+        redirect_to blocks_path, notice: "#{klass.model_name.human} was successfully added.", status: :see_other
+      elsif @block.media?
+        # A plain upload form has nothing to re-render.
+        redirect_to blocks_path, alert: block_errors(@block), status: :see_other
+      else
+        render :new, status: :unprocessable_content
       end
     end
 
@@ -38,7 +45,7 @@ module Exposit::Admin
     end
 
     def update
-      if @block.blockable.update(blockable_params)
+      if @block.blockable.update(blockable_params(@block.blockable_class))
         redirect_to blocks_path, notice: "#{@block.blockable_type} was successfully updated.", status: :see_other
       else
         discard_rejected_file
@@ -68,8 +75,12 @@ module Exposit::Admin
         @block = @node.blocks.find(params.expect(:id))
       end
 
-      def blockable_params
-        params.expect(@block.blockable_name => PERMITTED_ATTRIBUTES.fetch(@block.blockable_type))
+      def blockable_class(type)
+        type.presence_in(Block::TYPES)&.constantize or raise ActionController::BadRequest, "Unknown block type"
+      end
+
+      def blockable_params(klass)
+        params.expect(klass.model_name.param_key => PERMITTED_ATTRIBUTES.fetch(klass.name))
       end
 
       # A rejected replacement upload was never stored, so the form previews the current file instead.
