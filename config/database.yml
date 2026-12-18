@@ -1,4 +1,3 @@
-# SQLite in development and test, PostgreSQL in production.
 default: &default
   adapter: sqlite3
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
@@ -15,31 +14,19 @@ test:
   <<: *default
   database: storage/test.sqlite3
 
-# PostgreSQL, run as the "db" accessory in config/deploy.yml. The cache, queue and cable
-# databases live on the same server and are created by `db:prepare` on boot.
-postgres: &postgres
-  adapter: postgresql
-  encoding: unicode
-  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  host: <%= ENV.fetch("DB_HOST", "localhost") %>
-  port: <%= ENV.fetch("DB_PORT", 5432) %>
-  username: <%= ENV.fetch("POSTGRES_USER", "exposit") %>
-  password: <%= ENV["POSTGRES_PASSWORD"] %>
-
 production:
   primary:
-    <<: *postgres
-    database: <%= ENV.fetch("POSTGRES_DB", "exposit_production") %>
+    <<: *default
+    database: storage/production.sqlite3
   cache:
-    <<: *postgres
-    database: exposit_production_cache
+    <<: *default
+    database: storage/production_cache.sqlite3
     migrations_paths: db/cache_migrate
   queue:
-    <<: *postgres
-    database: exposit_production_queue
+    <<: *default
+    database: storage/production_queue.sqlite3
     migrations_paths: db/queue_migrate
   cable:
-    <<: *postgres
-    database: exposit_production_cable
+    <<: *default
+    database: storage/production_cable.sqlite3
     migrations_paths: db/cable_migrate
-

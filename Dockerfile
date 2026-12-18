@@ -4,6 +4,10 @@
 # This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
 # docker build -t exposit .
 # docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name exposit exposit
+#
+# The database is SQLite in /rails/storage unless DATABASE_URL says otherwise (see config/database.yml):
+#   docker run -d -p 80:80 -e RAILS_MASTER_KEY=... -v exposit_storage:/rails/storage --name exposit exposit
+#   docker run ... -e DATABASE_URL=postgres://user:pass@host/exposit_production ...
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
