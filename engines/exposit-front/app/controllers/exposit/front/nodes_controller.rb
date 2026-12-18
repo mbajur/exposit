@@ -56,7 +56,8 @@ module Exposit::Front
 
       def liquid_assigns(node)
         nodes = navigation_tree
-        current = find_in_tree(nodes, node.id) || node.to_liquid
+        # An unpublished page (shown to a signed-in user) isn't in the tree.
+        current = find_in_tree(nodes, node.id) || node_liquid(node)
 
         {
           site: site.to_liquid,
@@ -72,12 +73,19 @@ module Exposit::Front
         with_blocks = nodes.select { _1.respond_to?(:blocks) }
         ActiveRecord::Associations::Preloader.new(records: with_blocks, associations: :blocks).call
         Block.preload_contents(with_blocks.flat_map(&:blocks))
-        by_parent = nodes.group_by(&:parent_id)
+        @published_by_parent = nodes.group_by(&:parent_id)
+        children_liquid(nil)
+      end
 
-        build = ->(parent_id) do
-          by_parent.fetch(parent_id, []).map { |node| node.to_liquid.merge("children" => build.(node.id)) }
-        end
-        build.(nil)
+      # children and children_count cover published children only, so the count always matches
+      # what a template can loop over; both come from the tree already in memory.
+      def node_liquid(node)
+        children = children_liquid(node.id)
+        node.to_liquid.merge("children" => children, "children_count" => children.size)
+      end
+
+      def children_liquid(parent_id)
+        @published_by_parent.fetch(parent_id, []).map { node_liquid(it) }
       end
 
       def find_in_tree(nodes, id)
