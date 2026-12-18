@@ -1,14 +1,12 @@
 <section id="<%= dom_id node, :media %>">
   <% blocks = Block.preload_contents(node.blocks) %>
   <%= render "exposit/admin/blocks/sortable_list", node: node, blocks: blocks %>
-  <% if blocks.none? %>
-    <p id="<%= dom_id node, :blocks_empty %>">No blocks yet.</p>
-  <% end %>
 
-  <%= form_with scope: :media, url: polymorphic_path([ node, :blocks ]), class: "media-upload mb3",
-        data: { controller: "media-upload", media_upload_concurrency_value: 3 } do |form| %>
-    <%= form.label :file, "Add media", class: "mr2" %>
+  <%# Holds no visible control of its own: the "Add block" tile's Media choice is a label for its file input. %>
+  <%= form_with scope: :media, url: polymorphic_path([ node, :blocks ]), id: dom_id(node, :media_upload),
+        class: "media-upload mb3", data: { controller: "media-upload", media_upload_concurrency_value: 3 } do |form| %>
     <%= form.file_field :file, multiple: true, accept: (Media::IMAGE_TYPES + Media::VIDEO_TYPES).join(","),
+          id: dom_id(node, :media_upload_file), class: "clip", tabindex: -1,
           data: { media_upload_target: "input", action: "media-upload#add",
                   direct_upload_url: main_app.rails_direct_uploads_url } %>
     <span class="media-upload-status gray">Uploading…</span>
@@ -18,6 +16,4 @@
       <%= render "exposit/admin/blocks/upload", id: nil, filename: nil, state: "queued", message: nil %>
     </template>
   <% end %>
-
-  <p><%= link_to "Add text", new_polymorphic_path([ node, :block ], type: "Text"), data: { turbo_frame: "node_panel" } %></p>
 </section>
