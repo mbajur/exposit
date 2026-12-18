@@ -29,7 +29,8 @@ module Exposit::Admin
       @upload_id = params[:upload_id].presence if params[:upload_id].to_s.match?(/\Aupload_[\w-]+\z/)
       saved = @block.save
 
-      if @upload_id
+      # Turbo also asks for streams when it submits the Text form, so only media uploads get one.
+      if @block.media? && request.format.turbo_stream?
         render :create, formats: :turbo_stream, status: saved ? :created : :unprocessable_content
       elsif saved
         redirect_to blocks_path, notice: "#{klass.model_name.human} was successfully added.", status: :see_other
