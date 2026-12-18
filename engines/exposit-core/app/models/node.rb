@@ -87,6 +87,8 @@ class Node < Exposit::Record
 
     def refresh_descendant_paths
       @refresh_descendant_paths = false
+      # This copy's lft/rgt go stale when children are added through other objects, which would hide them.
+      reload_nested_set
       paths = { id => materialized_path }
       descendants.reorder(:lft).each do |node|
         paths[node.id] = "#{paths.fetch(node.parent_id)}/#{node.slug}"
