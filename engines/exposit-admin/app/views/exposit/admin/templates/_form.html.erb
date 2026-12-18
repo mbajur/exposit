@@ -8,9 +8,14 @@
     <%= form.text_field :name %>
   </div>
 
-  <div class="template-form__layout mb3">
-    <%= form.label :layout, "Layout (Liquid)", class: "db mb1" %>
-    <%= form.textarea :layout, rows: 20, spellcheck: false, class: "w-100 code f6", data: { controller: "code-editor" } %>
+  <div class="mb3">
+    <div class="code-fullscreen" data-controller="fullscreen" data-action="fullscreenchange@document->fullscreen#sync">
+      <div class="flex items-end justify-between mb1">
+        <%= form.label :layout, "Layout (Liquid)", class: "db" %>
+        <button type="button" aria-pressed="false" data-fullscreen-target="button" data-action="fullscreen#toggle">Full screen</button>
+      </div>
+      <%= form.textarea :layout, rows: 20, spellcheck: false, class: "w-100 code f6", data: { controller: "code-editor" } %>
+    </div>
     <p class="f6 gray mt1">
       Define exhibit formats at the top level with <code>{% format "name" %}…{% endformat %}</code>;
       the format picked for an exhibit is rendered as <code>{{ content }}</code>, and a format named

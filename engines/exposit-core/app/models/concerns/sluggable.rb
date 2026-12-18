@@ -8,7 +8,9 @@ module Sluggable
   FORMAT = /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/
 
   included do
-    before_validation :generate_slug, if: -> { slug.blank? }
+    # The slug follows the title (so a renamed node's path, and its descendants', change with it)
+    # unless a slug is given in the same save.
+    before_validation :generate_slug, if: -> { slug.blank? || (will_save_change_to_title? && !will_save_change_to_slug?) }
 
     validates :slug, presence: true, format: { with: FORMAT, allow_blank: true },
       exclusion: { in: RESERVED_WORDS, message: "is reserved" }

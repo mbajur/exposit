@@ -1,21 +1,19 @@
 import { Controller } from "@hotwired/stimulus"
 
 const POSITION_KEY = "template-editor-position"
-const EXPANDED_KEY = "template-editor-expanded"
 const MIN_VISIBLE = 80
 
 export default class extends Controller {
-  static targets = [ "frame", "panel", "toggle", "status", "expand" ]
+  static targets = [ "frame", "panel", "toggle", "status" ]
 
   connect() {
     const saved = JSON.parse(localStorage.getItem(POSITION_KEY) || "null")
     if (saved) this.#moveTo(saved.left, saved.top)
-    this.#setExpanded(localStorage.getItem(EXPANDED_KEY) === "true")
   }
 
   // Pointer capture keeps the drag going over the iframe, which would otherwise swallow the events.
   dragStart(event) {
-    if (event.button !== 0 || this.#expanded || event.target.closest("button, input, a")) return
+    if (event.button !== 0 || event.target.closest("button, input, a")) return
 
     const { left, top } = this.panelTarget.getBoundingClientRect()
     this.#drag = { x: event.clientX - left, y: event.clientY - top }
@@ -40,7 +38,7 @@ export default class extends Controller {
   }
 
   resetPosition(event) {
-    if (this.#expanded || event?.target.closest("button, input, a")) return
+    if (event?.target.closest("button, input, a")) return
 
     localStorage.removeItem(POSITION_KEY)
     this.panelTarget.style.left = this.panelTarget.style.top = ""
@@ -55,12 +53,6 @@ export default class extends Controller {
     this.panelTarget.hidden = hidden
     this.toggleTarget.textContent = hidden ? "Show editor" : "Hide editor"
     this.toggleTarget.setAttribute("aria-expanded", !hidden)
-  }
-
-  // Expanded, the panel covers the whole preview and the code editor takes all the height left.
-  toggleExpanded() {
-    this.#setExpanded(!this.#expanded)
-    localStorage.setItem(EXPANDED_KEY, this.#expanded)
   }
 
   saved(event) {
@@ -101,19 +93,6 @@ export default class extends Controller {
   }
 
   #drag = null
-
-  get #expanded() {
-    return this.panelTarget.classList.contains("template-preview__panel--expanded")
-  }
-
-  #setExpanded(expanded) {
-    this.panelTarget.classList.toggle("template-preview__panel--expanded", expanded)
-    if (this.hasExpandTarget) {
-      this.expandTarget.textContent = expanded ? "Collapse" : "Expand"
-      this.expandTarget.setAttribute("aria-pressed", expanded)
-      this.expandTarget.title = expanded ? "Back to a floating window" : "Fill the whole preview area"
-    }
-  }
 
   // Keeps at least the handle reachable.
   #moveTo(left, top) {
