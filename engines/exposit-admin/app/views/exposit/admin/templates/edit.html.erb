@@ -14,8 +14,6 @@
          data-action="pointerdown->template-preview#dragStart pointermove->template-preview#drag pointerup->template-preview#dragEnd pointercancel->template-preview#dragEnd dblclick->template-preview#resetPosition">
       <h1 class="ma0 flex-auto f3">Editing template</h1>
       <span class="f6 gray" role="status" data-template-preview-target="status"></span>
-      <button type="button" aria-controls="template_editor" aria-pressed="false" title="Fill the whole preview area"
-              data-template-preview-target="expand" data-action="template-preview#toggleExpanded">Expand</button>
       <%= submit_tag "Update template", form: "template_form" %>
     </div>
 

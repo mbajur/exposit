@@ -34,6 +34,23 @@
   max-height: 70vh;
 }
 
+/* The Liquid editor on its own, full screen (fullscreen_controller.js). */
+.code-fullscreen:fullscreen {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: #fff;
+
+  [data-code-editor-view] {
+    flex: 1;
+    min-height: 0;
+  }
+
+  [data-code-editor-view] .cm-scroller {
+    max-height: none;
+  }
+}
+
 /* Media upload */
 .media-upload-status {
   display: none;
@@ -222,49 +239,6 @@ body:has(.template-preview) {
 
   .template-preview__panel--dragging & {
     cursor: grabbing;
-  }
-}
-
-/* Fills the preview; inline left/top from dragging are kept for when it's collapsed again. */
-.template-preview__panel--expanded {
-  inset: 0 !important;
-  width: auto;
-  max-height: none;
-  display: flex;
-  flex-direction: column;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: #fff;
-
-  .template-preview__handle {
-    flex: none;
-    cursor: default;
-    /* Room for the "Hide editor" button, which sits over the top-right corner. */
-    padding-right: 9rem;
-  }
-
-  #template_form {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .template-form__layout {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 20rem;
-  }
-
-  [data-code-editor-view] {
-    flex: 1;
-    min-height: 0;
-  }
-
-  [data-code-editor-view] .cm-scroller {
-    max-height: none;
   }
 }
 
