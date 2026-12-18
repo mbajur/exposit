@@ -1,0 +1,4 @@
+<div id="<%= dom_id block.text, :preview %>" class="w4 h4 pa2 pt4 bg-near-white f7 lh-copy overflow-hidden"
+     title="<%= block_label(block) %>">
+  <%= truncate(block.text.body.to_plain_text, length: 160) %>
+</div>

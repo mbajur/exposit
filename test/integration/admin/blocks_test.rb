@@ -22,10 +22,15 @@ class AdminBlocksTest < ActionDispatch::IntegrationTest
     assert_select "form[data-controller=media-upload] input[type=file][multiple][data-direct-upload-url]"
   end
 
-  test "index says there are no blocks yet" do
+  test "index ends the block list with an add block tile offering media and text" do
+    create_media_block(@exhibit)
     get exposit_admin.exhibit_blocks_path(@exhibit)
 
-    assert_select "##{ActionView::RecordIdentifier.dom_id(@exhibit, :blocks_empty)}"
+    tile = ActionView::RecordIdentifier.dom_id(@exhibit, :add_block)
+    assert_select "##{ActionView::RecordIdentifier.dom_id(@exhibit, :blocks)} > li:last-child##{tile}"
+    assert_select "##{tile} label[for=?]", ActionView::RecordIdentifier.dom_id(@exhibit, :media_upload_file)
+    assert_select "input[type=file][multiple][id=?]", ActionView::RecordIdentifier.dom_id(@exhibit, :media_upload_file)
+    assert_select "##{tile} a[href=?]", exposit_admin.new_exhibit_block_path(@exhibit, type: "Text")
   end
 
   test "a direct-uploaded file becomes a block, answered with a turbo stream for its queue row" do
@@ -38,8 +43,7 @@ class AdminBlocksTest < ActionDispatch::IntegrationTest
 
     assert_response :created
     assert_equal "text/vnd.turbo-stream.html", response.media_type
-    assert_select "turbo-stream[action=append][target=?]", ActionView::RecordIdentifier.dom_id(@exhibit, :blocks)
-    assert_select "turbo-stream[action=remove][target=?]", ActionView::RecordIdentifier.dom_id(@exhibit, :blocks_empty)
+    assert_select "turbo-stream[action=before][target=?]", ActionView::RecordIdentifier.dom_id(@exhibit, :add_block)
     assert_select "turbo-stream[action=remove][target=upload_1_1]"
     assert_equal blob, @exhibit.blocks.last.media.file.blob
   end
@@ -66,7 +70,18 @@ class AdminBlocksTest < ActionDispatch::IntegrationTest
       params: { media: { file: blob.signed_id }, upload_id: "<script>" }
 
     assert_response :created
-    assert_select "turbo-stream[action=remove]", count: 1
+    assert_select "turbo-stream[action=before]", count: 1
+    assert_select "turbo-stream[action=remove]", count: 0
+  end
+
+  test "a text block submitted by Turbo is created and redirects back to the blocks" do
+    assert_difference -> { @exhibit.blocks.count }, 1 do
+      post exposit_admin.exhibit_blocks_path(@exhibit), params: { text: { body: "<p>Hello</p>" } },
+        headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }
+    end
+
+    assert_redirected_to exposit_admin.exhibit_blocks_path(@exhibit)
+    assert_equal "Hello", @exhibit.blocks.last.text.body.to_plain_text
   end
 
   test "a plain form upload redirects back to the blocks" do

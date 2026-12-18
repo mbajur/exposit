@@ -75,6 +75,21 @@
   display: inline;
 }
 
+/* Add block tile */
+.add-block__tile {
+  list-style: none;
+}
+.add-block__tile::-webkit-details-marker {
+  display: none;
+}
+.add-block[open] .add-block__tile {
+  border-color: #555;
+  color: #000;
+}
+.add-block__menu {
+  top: calc(100% + 0.25rem);
+}
+
 /* Context menu */
 .contextmenu {
   position: fixed;
