@@ -33,10 +33,11 @@ class Node < Exposit::Record
   end
 
   # What a node type supports. Off here; HasBlocks and HasFormat switch them on, and a type can
-  # override either (def self.has_blocks? = false).
+  # override any of them (def self.homepageable? = true).
   def self.has_blocks? = false
   def self.has_format? = false
-  delegate :has_blocks?, :has_format?, to: :class
+  def self.homepageable? = false
+  delegate :has_blocks?, :has_format?, :homepageable?, to: :class
 
   def self.types
     TYPES.map(&:constantize)

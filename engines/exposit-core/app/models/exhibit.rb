@@ -2,6 +2,8 @@ class Exhibit < Node
   include HasBlocks
   include HasFormat
 
+  def self.homepageable? = true
+
   def to_liquid
     super.merge("password_protected" => password.present?)
   end

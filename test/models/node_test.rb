@@ -81,4 +81,20 @@ class NodeTest < ActiveSupport::TestCase
       Node.types.to_h { [ _1.name, [ _1.has_blocks?, _1.has_format? ] ] })
     assert create_exhibit(@site).has_format?
   end
+
+  test "only homepageable types can be the home page" do
+    assert_equal({ "Exhibit" => true, "Link" => false, "FileNode" => false }, Node.types.to_h { [ _1.name, _1.homepageable? ] })
+
+    exhibit = create_exhibit(@site)
+    assert exhibit.update(home: true)
+    assert_equal exhibit, @site.reload.home_resource
+
+    link = create_link(@site)
+    assert_not link.update(home: true)
+    assert_includes link.errors[:home], "can't be set for a link"
+    assert_equal exhibit, @site.reload.home_resource
+
+    assert_not @site.update(home_resource: link)
+    assert_includes @site.errors[:home_resource], "can't be a link"
+  end
 end

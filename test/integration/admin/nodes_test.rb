@@ -17,4 +17,17 @@ class AdminNodesTest < ActionDispatch::IntegrationTest
     assert_equal "/work", parent.reload.path
     assert_equal "/work/when-the-dust-settles", child.reload.path
   end
+
+  test "page settings offer the home page option only to homepageable types" do
+    get exposit_admin.edit_node_page_settings_path(create_exhibit(@site))
+    assert_select "input[type=checkbox][name='node[home]']"
+
+    link = create_link(@site)
+    get exposit_admin.edit_node_page_settings_path(link)
+    assert_select "input[name='node[home]']", 0
+
+    patch exposit_admin.node_page_settings_path(link), params: { node: { home: "1" } }
+    assert_response :unprocessable_content
+    assert_nil @site.reload.home_resource
+  end
 end
