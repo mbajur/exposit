@@ -18,11 +18,12 @@ Exposit::Admin::Engine.routes.draw do
     resources :types, only: :index, module: :nodes, as: :child_types
     resource :media_preview, only: :show, module: :nodes
   end
-  resources :exhibits, only: %i[ edit update ], concerns: :blockable do
-    resource :options, only: %i[ edit update ], module: :exhibits
-  end
-  resources :links, only: %i[ edit update ], concerns: :blockable do
-    resource :options, only: %i[ edit update ], module: :links
+  # Each node type's edit page, plus blocks and format options where the type has them.
+  Node.types.each do |type|
+    route_key = type.model_name.route_key
+    resources route_key, only: %i[ edit update ], concerns: (:blockable if type.has_blocks?) do
+      resource :options, only: %i[ edit update ], module: route_key if type.has_format?
+    end
   end
   resources :templates
 

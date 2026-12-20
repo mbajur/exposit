@@ -1,0 +1,58 @@
+<%= form_with(model: [node], builder: Exposit::Admin::FormBuilder) do |form| %>
+  <% if node.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(node.errors.count, "error") %> prohibited this <%= node.model_name.human.downcase %> from being saved:</h2>
+
+      <ul>
+        <% node.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="">
+    <%= form.group do %>
+      <%= form.label :title, style: "display: block" %>
+      <%= form.text_field :title %>
+    <% end %>
+
+    <%= form.group do %>
+      <%= form.label :parent_id, "Parent", style: "display: block" %>
+      <%= form.select :parent_id, node_parent_options(node), include_blank: "None (root)" %>
+    <% end %>
+
+    <%= form.group do %>
+      <%= form.label :description, style: "display: block" %>
+      <%= form.rich_textarea :description, attachments: "false" %>
+    <% end %>
+
+    <%= form.group do %>
+      <%= form.label :file, node.file.attached? ? "Replace file" : "File", style: "display: block" %>
+      <% if node.attachment_changes["file"].nil? && node.file.attached? %>
+        <p id="<%= dom_id node, :file %>" class="mt0 mb2">
+          <%= link_to node.file.filename, main_app.rails_storage_proxy_path(node.file), target: "_blank", rel: "noopener", class: "b" %>
+          <span class="f6 gray">(<%= node.file.content_type %>, <%= number_to_human_size(node.file.byte_size) %>)</span>
+        </p>
+      <% end %>
+      <%= form.file_field :file, class: "mw-100" %>
+      <% if node.file.attached? %>
+        <%= form.hint do %>Leave empty to keep the current file.<% end %>
+      <% end %>
+    <% end %>
+
+    <%= form.group do %>
+      <%= form.checkbox_wrap do %>
+        <%= form.checkbox :published, class: "mr2 mt1" %>
+
+        <div>
+          <%= form.checkbox_label :published %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

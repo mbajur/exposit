@@ -1,19 +1,14 @@
 class Link < Node
   include HasBlocks
+  include HasFormat
 
   custom_data :url
 
   before_validation { self.url = url.to_s.strip.presence }
   validate :url_is_absolute, if: :url
 
-  normalizes :format_key, with: ->(key) { key.strip.presence }
-
   def to_liquid
-    super.merge(
-      "url" => url,
-      "password_protected" => password.present?,
-      "format" => format_key
-    ).merge(blocks_to_liquid)
+    super.merge("url" => url, "password_protected" => password.present?)
   end
 
   private

@@ -1,5 +1,5 @@
 class Node < Exposit::Record
-  TYPES = %w[ Exhibit Link ].freeze
+  TYPES = %w[ Exhibit Link FileNode ].freeze
 
   # Before Sluggable, so the site is assigned before the slug is generated.
   belongs_to :site, default: -> { Current.site }
@@ -30,6 +30,16 @@ class Node < Exposit::Record
   def self.custom_data(*names)
     store_accessor :custom_data, *names
     self.custom_data_attributes += names.map(&:to_sym)
+  end
+
+  # What a node type supports. Off here; HasBlocks and HasFormat switch them on, and a type can
+  # override either (def self.has_blocks? = false).
+  def self.has_blocks? = false
+  def self.has_format? = false
+  delegate :has_blocks?, :has_format?, to: :class
+
+  def self.types
+    TYPES.map(&:constantize)
   end
 
   def self.type_class(type)

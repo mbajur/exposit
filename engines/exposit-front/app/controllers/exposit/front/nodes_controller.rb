@@ -34,7 +34,7 @@ module Exposit::Front
         end
 
         assigns = liquid_assigns(node)
-        html = if node.is_a?(Exhibit)
+        html = if node.has_format?
           template.render(assigns, format: node.format_key, options: node.format_options)
         else
           template.render_layout(assigns)
@@ -70,9 +70,10 @@ module Exposit::Front
 
       def navigation_tree
         nodes = site.nodes.published.order(:position).with_rich_text_description.to_a
-        with_blocks = nodes.select { _1.respond_to?(:blocks) }
+        with_blocks = nodes.select(&:has_blocks?)
         ActiveRecord::Associations::Preloader.new(records: with_blocks, associations: :blocks).call
         Block.preload_contents(with_blocks.flat_map(&:blocks))
+        ActiveRecord::Associations::Preloader.new(records: nodes.grep(FileNode), associations: { file_attachment: :blob }).call
         @published_by_parent = nodes.group_by(&:parent_id)
         children_liquid(nil)
       end

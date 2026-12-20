@@ -7,6 +7,14 @@ module HasBlocks
     has_many :media, through: :blocks, source: :blockable, source_type: "Media"
   end
 
+  class_methods do
+    def has_blocks? = true
+  end
+
+  def to_liquid
+    super.merge(blocks_to_liquid)
+  end
+
   def blocks_to_liquid
     {
       "blocks" => blocks.map(&:to_liquid),

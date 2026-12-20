@@ -2,7 +2,8 @@ module Exposit::Admin
   class BlocksController < ApplicationController
     include NodeTreeLayout
 
-    NODE_TYPES = { exhibit_id: Exhibit, link_id: Link }.freeze
+    # exhibit_id: Exhibit, ... for every node type with blocks.
+    NODE_TYPES = Node.types.select(&:has_blocks?).index_by { :"#{_1.model_name.singular_route_key}_id" }.freeze
 
     # What each blockable type's form (blocks/forms/_<blockable_name>) may set.
     PERMITTED_ATTRIBUTES = { "Media" => %i[ title description file ], "Text" => %i[ body ] }.freeze

@@ -31,12 +31,14 @@
       <%= form.rich_textarea :description, attachments: "false" %>
     <% end %>
 
-    <%= form.group do %>
-      <% template = Current.site.templates.active %>
-      <%= form.label :format_key, style: "display: block" %>
-      <%= form.select :format_key, node_format_options(node, template), { include_blank: "Template default" } %>
-      <% if (hint = node_format_hint(node, template)) %>
-        <p class="f6 gray mt1 mb0"><%= hint %></p>
+    <% if node.has_format? %>
+      <%= form.group do %>
+        <% template = Current.site.templates.active %>
+        <%= form.label :format_key, style: "display: block" %>
+        <%= form.select :format_key, node_format_options(node, template), { include_blank: "Template default" } %>
+        <% if (hint = node_format_hint(node, template)) %>
+          <p class="f6 gray mt1 mb0"><%= hint %></p>
+        <% end %>
       <% end %>
     <% end %>
 

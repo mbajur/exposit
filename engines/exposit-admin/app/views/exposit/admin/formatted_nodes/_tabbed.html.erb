@@ -3,9 +3,9 @@
 
   <nav class="flex ttl gray" aria-label="<%= node.model_name.human %> sections" style="gap:.1rem">
     <% [ [ "General", edit_polymorphic_path(node), :general ],
-         [ "Media", polymorphic_path([ node, :blocks ]), :media ],
+         ([ "Media", polymorphic_path([ node, :blocks ]), :media ] if node.has_blocks?),
          [ "Page settings", edit_node_page_settings_path(node), :page_settings ],
-         [ "Format settings", edit_polymorphic_path([ node, :options ]), :format_settings ] ].each do |label, path, key| %>
+         ([ "Format settings", edit_polymorphic_path([ node, :options ]), :format_settings ] if node.has_format?) ].compact.each do |label, path, key| %>
       <% current = key == tab %>
       <%= link_to label, path, class: [ "", current ? "black b--black" : "gray link underline-hover" ],
             aria: { current: ("page" if current) }, data: { turbo_frame: "node_panel" } %>

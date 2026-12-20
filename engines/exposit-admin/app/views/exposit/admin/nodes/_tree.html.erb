@@ -2,7 +2,7 @@
       hidden: (parent && folded_node_ids.include?(parent.id)), data: ({ tree_node_target: "content" } if parent) do %>
   <% nodes_by_parent.fetch(parent&.id, []).each do |node| %>
     <% children = nodes_by_parent.key?(node.id) %>
-    <% media = node.blocks_count.positive? %>
+    <% media = node.has_blocks? && node.blocks_count.positive? %>
     <% folded = (children || media) && folded_node_ids.include?(node.id) %>
     <%= sortable_item_tag node, url: move_node_path(node), id: "sortable_#{dom_id(node, :node)}",
           class: node.published? ? "node--published" : "node--unpublished",

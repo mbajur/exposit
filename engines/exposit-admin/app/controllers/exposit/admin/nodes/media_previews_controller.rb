@@ -5,7 +5,7 @@ module Exposit::Admin
 
       def show
         @node = Current.site.nodes.find(params.expect(:node_id))
-        raise ActiveRecord::RecordNotFound, "#{@node.model_name.human} has no blocks" unless @node.respond_to?(:blocks)
+        raise ActiveRecord::RecordNotFound, "#{@node.model_name.human} has no blocks" unless @node.has_blocks?
 
         @blocks = Block.preload_contents(@node.blocks.limit(LIMIT))
       end

@@ -75,4 +75,10 @@ class NodeTest < ActiveSupport::TestCase
 
     assert_equal "admin-2", node.slug
   end
+
+  test "each type declares whether it has blocks and a format" do
+    assert_equal({ "Exhibit" => [ true, true ], "Link" => [ true, true ], "FileNode" => [ false, false ] },
+      Node.types.to_h { [ _1.name, [ _1.has_blocks?, _1.has_format? ] ] })
+    assert create_exhibit(@site).has_format?
+  end
 end

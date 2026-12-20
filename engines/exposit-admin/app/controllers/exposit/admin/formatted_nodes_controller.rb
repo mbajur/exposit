@@ -23,7 +23,11 @@ module Exposit::Admin
       end
 
       def node_params
-        params.expect(node_class.model_name.param_key => [ :title, :parent_id, :description, :format_key, :published, *node_class.custom_data_attributes ])
+        params.expect(node_class.model_name.param_key => permitted_attributes)
+      end
+
+      def permitted_attributes
+        [ :title, :parent_id, :description, :published, *(:format_key if node_class.has_format?), *node_class.custom_data_attributes ]
       end
   end
 end
