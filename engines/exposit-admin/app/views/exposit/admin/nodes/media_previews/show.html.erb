@@ -1,4 +1,6 @@
+<%# A type can override the default preview with media_previews/_<type>. %>
+<% prefix = "exposit/admin/nodes/media_previews" %>
+<% partial = lookup_context.exists?(@node.model_name.element, [ prefix ], true) ? @node.model_name.element : "blocks" %>
 <%= turbo_frame_tag dom_id(@node, :media_preview) do %>
-  <%= render "exposit/admin/nodes/media_previews/#{@node.model_name.element}", node: @node, blocks: @blocks,
-        more: @node.blocks_count - @blocks.size %>
+  <%= render "#{prefix}/#{partial}", node: @node, blocks: @blocks, more: @node.blocks_count - @blocks.size %>
 <% end %>

@@ -64,4 +64,15 @@ class AdminFilesTest < ActionDispatch::IntegrationTest
     get exposit_admin.file_blocks_path(file)
     assert_response :success
   end
+
+  test "the tree previews the blocks of every type that has them" do
+    [ create_exhibit(@site), create_link(@site), FileNode.create!(site: @site, title: "CV") ].each do |node|
+      create_media_block(node)
+
+      get exposit_admin.node_media_preview_path(node)
+
+      assert_response :success, node.type
+      assert_select "turbo-frame##{ActionView::RecordIdentifier.dom_id(node, :media_preview)} img.media-thumbnail", 1
+    end
+  end
 end
