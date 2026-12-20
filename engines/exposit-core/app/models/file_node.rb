@@ -1,6 +1,8 @@
 # A downloadable file in the tree. Named FileNode because File is Ruby's; it's "File" everywhere
 # a person or a template sees it (admin labels, routes, liquid's node.type).
 class FileNode < Node
+  include HasBlocks
+
   MAX_SIZE = 1.gigabyte
 
   has_one_attached :file

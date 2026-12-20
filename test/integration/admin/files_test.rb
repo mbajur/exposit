@@ -16,7 +16,7 @@ class AdminFilesTest < ActionDispatch::IntegrationTest
     get exposit_admin.edit_file_path(file)
     assert_response :success
     assert_select "input[type=file][name='file[file]']"
-    assert_select "nav a", text: "Media", count: 0
+    assert_select "nav a", "Media"
     assert_select "nav a", text: "Format settings", count: 0
 
     patch exposit_admin.file_path(file), params: { file: { title: "CV 2026", description: "<p>Latest</p>", file: uploaded("notes.txt", "text/plain"), published: "1" } }
@@ -51,5 +51,17 @@ class AdminFilesTest < ActionDispatch::IntegrationTest
     get exposit_admin.nodes_path
     assert_response :success
     assert_select "a", "CV"
+  end
+
+  test "a file node takes blocks" do
+    file = FileNode.create!(site: @site, title: "CV")
+
+    post exposit_admin.file_blocks_path(file), params: { media: { file: uploaded("pixel.png", "image/png") } }
+
+    assert_redirected_to exposit_admin.file_blocks_path(file)
+    assert_equal 1, file.blocks.count
+
+    get exposit_admin.file_blocks_path(file)
+    assert_response :success
   end
 end

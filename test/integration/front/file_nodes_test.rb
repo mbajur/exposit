@@ -4,6 +4,7 @@ class FrontFileNodesTest < ActionDispatch::IntegrationTest
   LAYOUT = <<~LIQUID.freeze
     <ul>{% for node in nodes %}<li data-type="{{ node.type }}">{{ node.title }}|{{ node.description_text }}|{{ node.file.url }}|{{ node.file.filename }}|{{ node.file.mime_type }}|{{ node.file.size }}</li>{% endfor %}</ul>
     <p id="page">{{ page.type }}</p>
+    <p id="blocks">{% for block in page.blocks %}{{ block.media.title }}{% endfor %}</p>
   LIQUID
 
   setup do
@@ -27,5 +28,13 @@ class FrontFileNodesTest < ActionDispatch::IntegrationTest
     get @file.path
 
     assert_select "li[data-type=file]", "CV|Latest||||"
+  end
+
+  test "a file node passes its blocks to liquid" do
+    create_media_block(@file, title: "Cover")
+
+    get @file.path
+
+    assert_select "#blocks", "Cover"
   end
 end
