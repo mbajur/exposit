@@ -214,6 +214,7 @@ body:has(.template-editor) {
     flex: 1;
     min-height: 0;
     border: 0;
+    font-size: 0.8125rem;
   }
 
   [data-code-editor-view] .cm-scroller {
