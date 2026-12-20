@@ -1,27 +1,63 @@
-<% content_for :title, "Editing template" %>
+<% content_for :title, "Editing #{@template.name_was.presence || "template"}" %>
+<% page_frame top_bar: false, full_width: true %>
 
-<div class="template-preview" data-controller="template-preview"
-     data-action="turbo:submit-end->template-preview#saved keydown@window->template-preview#saveShortcut resize@window->template-preview#keepInView">
-  <iframe class="template-preview__frame" title="Website preview"
+<%# The Liquid editor on the left (resizable), the live website on the right.
+    Name and "active" live in the settings dialog, inside the same form. %>
+<div class="template-editor" data-controller="template-editor"
+     data-action="turbo:submit-end->template-editor#saved keydown@window->template-editor#saveShortcut">
+  <%= form_with model: @template, id: "template_form", class: "template-editor__code", builder: Exposit::Admin::FormBuilder do |form| %>
+    <div class="flex items-center ph3 pv2 bb b--light-gray" style="gap:.75rem">
+      <%= link_to "←", templates_path, class: "link gray hover-black f4", title: "Back to templates", aria: { label: "Back to templates" } %>
+      <h1 class="ma0 f3 flex-auto truncate"><%= @template.name_was %></h1>
+      <span class="f6 gray" role="status" data-template-editor-target="status"></span>
+      <button type="button" class="template-editor__icon" title="Template settings" aria-label="Template settings"
+              aria-haspopup="dialog" data-action="template-editor#openSettings">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" /></svg>
+      </button>
+      <%= form.submit "Save changes", title: "Save and reload the preview (⌘S / Ctrl+S)" %>
+    </div>
+
+    <div id="template_errors" class="template-editor__errors">
+      <%= render "exposit/admin/templates/errors", template: @template %>
+    </div>
+
+    <%= form.label :layout, "Layout (Liquid)", class: "clip" %>
+    <%= form.textarea :layout, spellcheck: false, data: { controller: "code-editor" } %>
+
+    <dialog class="template-editor__settings" aria-labelledby="template_settings_title"
+            data-template-editor-target="settings" data-action="click->template-editor#closeSettingsOnBackdrop">
+      <h2 id="template_settings_title" class="f3 mt0">Template settings</h2>
+
+      <%= form.group do %>
+        <%= form.label :name %>
+        <%= form.text_field :name %>
+      <% end %>
+
+      <%= form.group do %>
+        <%= form.checkbox_wrap do %>
+          <%= form.checkbox :active, class: "mr2 mt1" %>
+          <div>
+            <%= form.checkbox_label :active %>
+            <%= form.hint { "Replaces the currently active template." } %>
+          </div>
+        <% end %>
+      <% end %>
+
+      <%= render "exposit/admin/templates/help" %>
+
+      <div class="flex justify-between items-center mt3">
+        <%= link_to "Show this template", @template %>
+        <button type="button" data-action="template-editor#closeSettings">Done</button>
+      </div>
+    </dialog>
+  <% end %>
+
+  <div class="template-editor__divider" role="separator" aria-orientation="vertical" aria-controls="template_form"
+       aria-label="Resize the editor" title="Drag to resize, double-click to reset" tabindex="0"
+       data-template-editor-target="divider"
+       data-action="pointerdown->template-editor#resizeStart pointermove->template-editor#resize pointerup->template-editor#resizeEnd pointercancel->template-editor#resizeEnd dblclick->template-editor#resetWidth keydown->template-editor#resizeWithKeys"></div>
+
+  <iframe class="template-editor__preview" title="Website preview"
           src="<%= exposit_front.root_path(preview_template: @template.id) %>"
-          data-template-preview-target="frame" data-action="load->template-preview#frameLoaded"></iframe>
-
-  <button type="button" class="template-preview__toggle" aria-controls="template_editor" aria-expanded="true"
-          data-template-preview-target="toggle" data-action="template-preview#toggle">Hide editor</button>
-
-  <div id="template_editor" class="template-preview__panel" data-template-preview-target="panel">
-    <div class="template-preview__handle" title="Drag to move, double-click to reset"
-         data-action="pointerdown->template-preview#dragStart pointermove->template-preview#drag pointerup->template-preview#dragEnd pointercancel->template-preview#dragEnd dblclick->template-preview#resetPosition">
-      <h1 class="ma0 flex-auto f3">Editing template</h1>
-      <span class="f6 gray" role="status" data-template-preview-target="status"></span>
-      <%= submit_tag "Update template", form: "template_form" %>
-    </div>
-
-    <%= render "form", template: @template, id: "template_form", external_submit: true %>
-
-    <div class="mt3">
-      <%= link_to "Show this template", [@template] %> |
-      <%= link_to "Back to templates", templates_path %>
-    </div>
-  </div>
+          data-template-editor-target="frame" data-action="load->template-editor#frameLoaded"></iframe>
 </div>

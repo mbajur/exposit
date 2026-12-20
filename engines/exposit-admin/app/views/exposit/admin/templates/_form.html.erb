@@ -16,15 +16,7 @@
       </div>
       <%= form.textarea :layout, rows: 20, spellcheck: false, class: "w-100 code f6", data: { controller: "code-editor" } %>
     </div>
-    <p class="f6 gray mt1">
-      Define exhibit formats at the top level with <code>{% format "name" %}…{% endformat %}</code>;
-      the format picked for an exhibit is rendered as <code>{{ content }}</code>, and a format named
-      <code><%= ::Template::DEFAULT_FORMAT %></code> is used for exhibits without one.
-      Inside a format, declare options with <code>{% option_text "caption", default: "…" %}</code>,
-      <code>{% option_enum "size", "sm", "lg" %}</code> or <code>{% option_bool "captions", default: "true" %}</code>
-      and use them as <code>{{ options.size }}</code> (yes/no options: <code>{% if options.captions %}</code>).
-      Site data is available everywhere as <code>{{ site.title }}</code> and <code>{{ site.domain }}</code> (<code>settings</code> still works too).
-    </p>
+    <%= render "exposit/admin/templates/help" %>
   </div>
 
   <div class="mb3">
