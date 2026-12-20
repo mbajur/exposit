@@ -25,7 +25,7 @@
   </head>
 
   <body class="sans-serif">
-    <div class="ph3 ph5-ns overflow-auto">
+    <div class="<%= "ph3 ph5-ns" unless page_frame_full_width? %> overflow-auto">
       <%= yield :menu %>
       <%= content_for?(:content) ? yield(:content) : yield %>
     </div>
