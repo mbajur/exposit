@@ -197,10 +197,9 @@ body:has(.template-editor) {
 
 .template-editor {
   display: grid;
-  grid-template-columns: minmax(
-      0,
-      var(--template-editor-width, 50%)
-    ) 0.5rem minmax(0, 1fr);
+  grid-template-columns:
+    minmax(0, var(--template-editor-width, 50%))
+    0.5rem minmax(0, 1fr);
   flex: 1;
   min-height: 0;
 }
@@ -214,7 +213,7 @@ body:has(.template-editor) {
     flex: 1;
     min-height: 0;
     border: 0;
-    font-size: 0.8125rem;
+    font-size: 0.8rem;
   }
 
   [data-code-editor-view] .cm-scroller {
