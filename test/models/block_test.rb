@@ -16,15 +16,27 @@ class BlockTest < ActiveSupport::TestCase
     assert_equal "A picture", liquid["media"].title
   end
 
-  test "blocks_to_liquid lists the blocks and their media" do
+  test "blocks_to_liquid lists the blocks, each with its media" do
     create_media_block(@exhibit)
     create_media_block(@exhibit, file: "other.png")
 
     liquid = @exhibit.reload.blocks_to_liquid
 
     assert_equal %w[ media media ], liquid["blocks"].map { it["type"] }
-    assert_equal %w[ pixel.png other.png ], liquid["media"].map(&:filename)
+    assert_equal %w[ pixel.png other.png ], liquid["blocks"].map { it["media"].filename }
     assert_equal 2, liquid["media_count"]
+  end
+
+  test "a node's media is only in its blocks" do
+    nodes = [ @exhibit, create_link(@site), FileNode.create!(site: @site, title: "CV") ]
+
+    nodes.each do |node|
+      create_media_block(node)
+      liquid = node.reload.to_liquid
+
+      assert_not_includes liquid.keys, "media"
+      assert_equal "pixel.png", liquid["blocks"].sole["media"].filename
+    end
   end
 
   test "preload_contents loads the media with their files and descriptions" do

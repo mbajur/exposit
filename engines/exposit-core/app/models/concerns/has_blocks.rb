@@ -18,7 +18,6 @@ module HasBlocks
   def blocks_to_liquid
     {
       "blocks" => blocks.map(&:to_liquid),
-      "media" => blocks.select(&:media?).map { _1.media.to_liquid },
       "media_count" => blocks.count(&:media?)
     }
   end
