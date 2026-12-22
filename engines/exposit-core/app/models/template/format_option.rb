@@ -19,6 +19,15 @@ Template::FormatOption = Data.define(:name, :type, :label, :default, :values) do
     valid?(value) ? cast(value) : default
   end
 
+  # Rich text is stored as the editor's HTML; Action Text sanitizes it on output, like a Text block's body.
+  # Empty stays "", without the wrapper, so templates can check for blank.
+  def value_to_liquid(value)
+    return value unless type == :rich_text
+
+    content = ActionText::Content.new(value)
+    content.blank? ? "" : content.to_s
+  end
+
   def invalid_message
     case type
     when :enum then "#{label} must be one of: #{values.join(', ')}"

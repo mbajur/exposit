@@ -6,6 +6,7 @@ class Template < Exposit::Record
     env.register_filter(Template::DebugFilters)
     env.register_tag("format", Template::FormatTag)
     env.register_tag("option_text", Template::OptionTextTag)
+    env.register_tag("option_rich_text", Template::OptionRichTextTag)
     env.register_tag("option_enum", Template::OptionEnumTag)
     env.register_tag("option_bool", Template::OptionBoolTag)
   end
@@ -47,7 +48,7 @@ class Template < Exposit::Record
   def render(assigns = {}, format: nil, options: {})
     assigns = assigns.deep_stringify_keys
     content = if (definition = format_for(format))
-      context = Liquid::Context.build(environment: LIQUID, environments: [ assigns.merge("options" => definition.option_values(options)) ])
+      context = Liquid::Context.build(environment: LIQUID, environments: [ assigns.merge("options" => definition.options_to_liquid(options)) ])
       definition.render_body(context)
     end
     liquid.render(assigns.merge("content" => content.to_s))

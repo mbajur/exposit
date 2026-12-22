@@ -34,6 +34,9 @@
             <% when :enum %>
               <%= form.label option.name, option.label, class: "db mb1" %>
               <%= form.select option.name, option.values, selected: @values[option.name] %>
+            <% when :rich_text %>
+              <%= form.label option.name, option.label, class: "db mb1" %>
+              <%= form.rich_textarea option.name, value: @values[option.name], attachments: "false" %>
             <% else %>
               <%= form.label option.name, option.label, class: "db mb1" %>
               <%= form.text_field option.name, value: @values[option.name], class: "w-100" %>

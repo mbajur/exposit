@@ -3,7 +3,9 @@
   the format picked for an exhibit is rendered as <code>{{ content }}</code>, and a format named
   <code><%= ::Template::DEFAULT_FORMAT %></code> is used for exhibits without one.
   Inside a format, declare options with <code>{% option_text "caption", default: "…" %}</code>,
+  <code>{% option_rich_text "intro", default: "&lt;p&gt;…&lt;/p&gt;" %}</code>,
   <code>{% option_enum "size", "sm", "lg" %}</code> or <code>{% option_bool "captions", default: "true" %}</code>
-  and use them as <code>{{ options.size }}</code> (yes/no options: <code>{% if options.captions %}</code>).
+  and use them as <code>{{ options.size }}</code> (yes/no options: <code>{% if options.captions %}</code>;
+  rich text comes out as formatted HTML, or empty: <code>{% if options.intro != blank %}</code>).
   Site data is available everywhere as <code>{{ site.title }}</code> and <code>{{ site.domain }}</code> (<code>settings</code> still works too).
 </p>

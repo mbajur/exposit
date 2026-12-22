@@ -6,6 +6,7 @@ const CUSTOM_TAGS = [
   { label: "format", type: "keyword", detail: "block", info: 'Defines an exhibit format: {% format "name" %}…{% endformat %}' },
   { label: "endformat", type: "keyword" },
   { label: "option_text", type: "keyword", info: 'Text option of a format: {% option_text "name", default: "…", label: "…" %}' },
+  { label: "option_rich_text", type: "keyword", info: 'Rich text option of a format: {% option_rich_text "name", default: "<p>…</p>", label: "…" %}' },
   { label: "option_enum", type: "keyword", info: 'Choice option of a format: {% option_enum "name", "a", "b", default: "a", label: "…" %}' },
   { label: "option_bool", type: "keyword", info: 'Yes/no option of a format: {% option_bool "name", default: "false", label: "…" %}' }
 ]

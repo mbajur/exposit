@@ -28,4 +28,10 @@ class Template::FormatTag < Liquid::Block
     given = given.to_h.stringify_keys
     option_definitions.to_h { |option| [ option.name, option.resolve(given[option.name]) ] }
   end
+
+  # The same values as templates see them.
+  def options_to_liquid(given = {})
+    values = option_values(given)
+    option_definitions.to_h { |option| [ option.name, option.value_to_liquid(values[option.name]) ] }
+  end
 end
