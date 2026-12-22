@@ -16,15 +16,28 @@ class BlockTest < ActiveSupport::TestCase
     assert_equal "A picture", liquid["media"].title
   end
 
-  test "blocks_to_liquid lists the blocks, each with its media" do
+  test "a node's to_liquid lists the blocks, each with its media" do
     create_media_block(@exhibit)
     create_media_block(@exhibit, file: "other.png")
 
-    liquid = @exhibit.reload.blocks_to_liquid
+    liquid = @exhibit.reload.to_liquid
 
     assert_equal %w[ media media ], liquid["blocks"].map { it["type"] }
     assert_equal %w[ pixel.png other.png ], liquid["blocks"].map { it["media"].filename }
-    assert_equal 2, liquid["media_count"]
+  end
+
+  test "a node's blocks_count counts all its blocks, without a query of its own" do
+    create_media_block(@exhibit)
+    @exhibit.blocks.create!(blockable: Text.new(site: @site, body: "<p>Hello</p>"))
+
+    assert_equal 2, @exhibit.to_liquid["blocks_count"]
+    assert_equal 2, @exhibit.reload.blocks_count
+
+    node = Node.find(@exhibit.id)
+    Block.preload_contents(node.blocks)
+    node.description
+    assert_no_queries { assert_equal 2, node.to_liquid["blocks_count"] }
+    assert_equal 0, create_exhibit(@site, title: "Empty").to_liquid["blocks_count"]
   end
 
   test "a node's media is only in its blocks" do
@@ -35,6 +48,7 @@ class BlockTest < ActiveSupport::TestCase
       liquid = node.reload.to_liquid
 
       assert_not_includes liquid.keys, "media"
+      assert_not_includes liquid.keys, "media_count"
       assert_equal "pixel.png", liquid["blocks"].sole["media"].filename
     end
   end

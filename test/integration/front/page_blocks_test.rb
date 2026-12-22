@@ -3,7 +3,7 @@ require "test_helper"
 class FrontPageBlocksTest < ActionDispatch::IntegrationTest
   LAYOUT = <<~LIQUID.freeze
     <ol>{% for block in page.blocks %}<li data-type="{{ block.type }}" data-position="{{ block.position }}">{% case block.type %}{% when "media" %}{{ block.media.url }}|{{ block.media.title }}|{{ block.media | media_file_url: width: 10 }}{% when "text" %}{{ block.text.body }}{% endcase %}</li>{% endfor %}</ol>
-    <p id="count">{{ page.blocks.size }}</p>
+    <p id="count">{{ page.blocks.size }}/{{ page.blocks_count }}</p>
   LIQUID
 
   setup do
@@ -19,7 +19,7 @@ class FrontPageBlocksTest < ActionDispatch::IntegrationTest
     get "/#{@exhibit.slug}"
 
     assert_response :success
-    assert_select "#count", "2"
+    assert_select "#count", "2/2"
     assert_select "li", 2
     assert_select "li[data-type=media]", %r{\A/rails/active_storage/.+\|Dust\|/rails/active_storage/}
     assert_select "li[data-type=text] strong", "world"

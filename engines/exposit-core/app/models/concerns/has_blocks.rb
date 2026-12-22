@@ -12,13 +12,6 @@ module HasBlocks
   end
 
   def to_liquid
-    super.merge(blocks_to_liquid)
-  end
-
-  def blocks_to_liquid
-    {
-      "blocks" => blocks.map(&:to_liquid),
-      "media_count" => blocks.count(&:media?)
-    }
+    super.merge("blocks" => blocks.map(&:to_liquid), "blocks_count" => blocks.size)
   end
 end
