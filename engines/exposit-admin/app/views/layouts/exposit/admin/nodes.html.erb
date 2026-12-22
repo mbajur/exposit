@@ -1,15 +1,8 @@
 <% content_for :content do %>
-  <div class="node-split" data-controller="node-split"
-       data-action="turbo:before-fetch-request@document->node-split#remember turbo:render@document->node-split#restore turbo:frame-load->node-split#scrollPanelToTop">
-    <div class="node-split__tree" data-node-split-target="tree">
-      <%= render "exposit/admin/nodes/index_tree", nodes_by_parent: nodes_by_parent %>
-    </div>
-
-    <%= turbo_frame_tag "node_panel", target: "_top", class: "node-split__panel",
-          data: { turbo_action: "advance", node_split_target: "panel" } do %>
-      <%= yield %>
-    <% end %>
-  </div>
+  <%= render layout: "layouts/exposit/admin/split",
+        locals: { list: render("exposit/admin/nodes/index_tree", nodes_by_parent: nodes_by_parent) } do %>
+    <%= yield %>
+  <% end %>
 <% end %>
 
 <%= render template: "layouts/exposit/admin/application" %>

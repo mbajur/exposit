@@ -1,21 +1,13 @@
-<p style="color: green"><%= notice %></p>
-
+<%# The right column; the boxes on the left come from the layout (layouts/exposit/admin/templates). %>
 <% content_for :title, "Templates" %>
 
-<h1 class="f3">Templates</h1>
+<% if notice %><p class="mt0 green" role="status"><%= notice %></p><% end %>
+<% if alert %><p class="mt0 dark-red" role="alert"><%= alert %></p><% end %>
 
-<% if @templates.any? %>
-  <div class="flex">
-    <% @templates.each do |template| %>
-      <%= link_to [template], class: "outline w-20 h4 pa3 mr2 no-underline" do %>
-        <p class="ma0 pa0"><%= template.name %></p>
-        <span class="gray f6">Updated <%= time_ago_in_words(template.updated_at) %> ago</span>
-        <% if template.active? %><span class="ba br-pill ph1 f6 ttl  dark-green">active</span><% end %>
-      <% end %>
-    <% end %>
-  </div>
-<% else %>
-  <p>No templates yet.</p>
-<% end %>
+<div class="measure lh-copy mid-gray f6">
+  <h2 class="f3 mt0 black">Templates</h2>
 
-<%= link_to "New template", new_template_path %>
+  <p>A template decides how your website looks. The boxes on the left are all your templates, and the one marked “active” is the one visitors see. Click a box to see when it was changed and which formats it supports, and to edit, preview or activate it.</p>
+
+  <p>Previewing opens the website with that template in a new tab, for you only. Activating it changes the live website at once. To start a new one, use “Add template” after the last box.</p>
+</div>

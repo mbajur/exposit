@@ -1,0 +1,16 @@
+<% if templates.empty? %>
+  <p class="mt0">No templates yet. The website needs an active one to be shown.</p>
+<% elsif templates.none?(&:active?) %>
+  <p class="mt0 dark-red">No template is active, so the website can't be shown. Select one and activate it.</p>
+<% end %>
+
+<ul class="template-grid list pl0 mv0">
+  <%= render partial: "exposit/admin/templates/template", collection: templates %>
+
+  <li class="flex">
+    <%= link_to new_template_path, class: "template-box template-box--add flex flex-column items-center justify-center w-100 ba b--dashed b--moon-gray no-underline" do %>
+      <svg xmlns="http://www.w3.org/2000/svg" style="width:16px" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 22H2V2h20v20ZM4 20h16V4H4v16Zm9-9h4v2h-4v4h-2v-4H7v-2h4V7h2v4Z" /></svg>
+      <strong class="mt2">Add template</strong>
+    <% end %>
+  </li>
+</ul>

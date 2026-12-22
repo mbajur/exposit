@@ -1,0 +1,11 @@
+<%# Turbo caches a page with a replaced panel under the wrong address, so "back" could show another
+    template's details. Without its cache, back and forward ask the server. %>
+<% turbo_exempts_page_from_cache %>
+<% content_for :content do %>
+  <%= render layout: "layouts/exposit/admin/split",
+        locals: { list: render("exposit/admin/templates/list", templates: templates) } do %>
+    <%= yield %>
+  <% end %>
+<% end %>
+
+<%= render template: "layouts/exposit/admin/application" %>

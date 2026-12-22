@@ -302,3 +302,53 @@ body:has(.template-editor) {
     background: rgb(255 255 255 / 0.7);
   }
 }
+
+/* Templates list */
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  grid-auto-rows: 1fr;
+  gap: 0.75rem;
+}
+
+.template-box {
+  min-width: 0;
+  min-height: 8rem;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    border-color: #555;
+  }
+
+  &.b--dark-green:hover {
+    border-color: #137752;
+  }
+
+  /* Inside the box, as the scrolling column would cut it off. */
+  &:has(a:focus-visible),
+  &.template-box--add:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -4px;
+  }
+}
+
+.template-box__name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+
+  a {
+    outline: none;
+  }
+
+  a::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+}
+
+.template-box:hover .template-box__name a {
+  text-decoration: underline;
+}

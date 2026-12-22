@@ -1,0 +1,16 @@
+<% if (formats = template.formats).any? %>
+  <dl class="f6">
+    <dt class="b">Formats</dt>
+    <% formats.each_value do |format| %>
+      <dd class="ml3 mv1">
+        <code><%= format.key %></code>
+        <% if (options = format.option_definitions).any? %>
+          –
+          <%= safe_join(options.map { format_option_summary(_1) }, ", ") %>
+        <% end %>
+      </dd>
+    <% end %>
+  </dl>
+<% else %>
+  <p class="f6">Formats: <span class="gray">none</span></p>
+<% end %>
