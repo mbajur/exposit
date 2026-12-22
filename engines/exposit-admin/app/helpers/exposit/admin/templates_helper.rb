@@ -1,4 +1,8 @@
 module Exposit::Admin::TemplatesHelper
+  def active_badge(template)
+    tag.span("Active", class: "ba br-pill ph1 f6 ttl  dark-green") if template.active?
+  end
+
   def format_option_summary(option)
     details = case option.type
     when :enum then "#{option.values.join(' | ')}, default #{option.default}"

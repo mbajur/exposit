@@ -7,9 +7,9 @@
      data-action="turbo:submit-end->template-editor#saved keydown@window->template-editor#saveShortcut">
   <%= form_with model: @template, id: "template_form", class: "template-editor__code", builder: Exposit::Admin::FormBuilder do |form| %>
     <div class="flex items-center ph3 pv2 bb b--light-gray" style="gap:.75rem">
-      <%= link_to "←", templates_path, class: "link gray hover-black f4", title: "Back to templates", aria: { label: "Back to templates" } %>
+      <%= link_to "←", template_path(@template), class: "link gray hover-black f4", title: "Back to templates", aria: { label: "Back to templates" } %>
       <h1 class="ma0 f3 flex-auto truncate"><%= @template.name_was %></h1>
-      <span class="f6 gray" role="status" data-template-editor-target="status"></span>
+      <span class="f6 gray" role="status" data-template-editor-target="status"><%= notice %></span>
       <button type="button" class="template-editor__icon" title="Template settings" aria-label="Template settings"
               aria-haspopup="dialog" data-action="template-editor#openSettings">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" /></svg>
@@ -43,10 +43,14 @@
         <% end %>
       <% end %>
 
+      <div id="template_formats">
+        <%= render "exposit/admin/templates/formats", template: @template %>
+      </div>
+
       <%= render "exposit/admin/templates/help" %>
 
       <div class="flex justify-between items-center mt3">
-        <%= link_to "Show this template", @template %>
+        <button type="submit" form="template_destroy">Destroy this template</button>
         <button type="button" data-action="template-editor#closeSettings">Done</button>
       </div>
     </dialog>
@@ -61,3 +65,8 @@
           src="<%= exposit_front.root_path(preview_template: @template.id) %>"
           data-template-editor-target="frame" data-action="load->template-editor#frameLoaded"></iframe>
 </div>
+
+<%# Outside the editor's form, as forms can't nest; submitted by the button in the settings dialog. %>
+<%= form_with model: @template, method: :delete, id: "template_destroy", hidden: true,
+      data: { turbo_confirm: "Destroy this template?" } do %>
+<% end %>

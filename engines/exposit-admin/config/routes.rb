@@ -25,7 +25,9 @@ Exposit::Admin::Engine.routes.draw do
       resource :options, only: %i[ edit update ], module: route_key if type.has_format?
     end
   end
-  resources :templates
+  resources :templates do
+    patch :activate, on: :member
+  end
 
   get "settings", to: redirect("settings/general"), as: :settings
   namespace :settings do

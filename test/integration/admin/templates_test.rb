@@ -18,7 +18,7 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
       assert_select "form#template_form.template-editor__code" do
         assert_select "textarea[name='template[layout]'][data-controller=code-editor]"
         assert_select "input[type=submit][value='Save changes']"
-        assert_select "a[href=?][aria-label='Back to templates']", exposit_admin.templates_path
+        assert_select "a[href=?][aria-label='Back to templates']", exposit_admin.template_path(@template)
         assert_select "button[aria-label='Template settings'][data-action='template-editor#openSettings']"
       end
       assert_select ".template-editor__divider[role=separator][data-action*='template-editor#resizeStart']"
@@ -67,5 +67,194 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
     assert_select "#admin-menu"
     assert_select "[data-controller=fullscreen] textarea[name='template[layout]']"
     assert_select ".template-help"
+  end
+
+  test "creating leads to the editor, which says so" do
+    post exposit_admin.templates_path, params: { template: { name: "Fresh", layout: "{{ content }}" } }
+
+    assert_redirected_to exposit_admin.edit_template_path(@site.templates.find_by!(name: "Fresh"))
+    follow_redirect!
+    assert_select ".template-editor [role=status]", "Template was successfully created."
+  end
+
+  test "a failed create shows the form with its errors and input" do
+    assert_no_difference -> { Template.count } do
+      post exposit_admin.templates_path, params: { template: { name: "", layout: "{{ page.title }}" } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "#template_errors li", /Name/
+    assert_select "textarea[name='template[layout]']", /page\.title/
+  end
+
+  test "updating without Turbo stays on the editor" do
+    patch exposit_admin.template_path(@template), params: { template: { name: "Renamed" } },
+      headers: { "Referer" => exposit_admin.templates_url }
+
+    assert_redirected_to exposit_admin.edit_template_path(@template)
+    follow_redirect!
+    assert_select ".template-editor h1", "Renamed"
+    assert_select ".template-editor [role=status]", "Template was successfully updated."
+  end
+
+  test "the settings dialog lists the formats with their options, and saving refreshes them" do
+    @template.update!(layout: %({% format "gallery" %}{% option_enum "size", "sm", "lg" %}{% endformat %}))
+    get exposit_admin.edit_template_path(@template)
+
+    assert_select "dialog #template_formats dd", /gallery\s+–\s+size \(sm \| lg, default sm\)/
+
+    patch exposit_admin.template_path(@template), params: { template: { layout: %({% format "poster" %}{% endformat %}) } }, as: :turbo_stream
+    assert_select "turbo-stream[action=update][target=template_formats] code", "poster"
+
+    patch exposit_admin.template_path(@template), params: { template: { layout: "{% if %}" } }, as: :turbo_stream
+    assert_response :unprocessable_content
+    assert_select "turbo-stream[target=template_errors] li"
+    assert_select "turbo-stream[target=template_formats]", count: 0
+  end
+
+  test "a template is destroyed from the settings dialog and leads to the list" do
+    get exposit_admin.edit_template_path(@template)
+
+    assert_select "dialog button[type=submit][form=template_destroy]", "Destroy this template"
+    assert_select "form#template_form form", count: 0
+    assert_select "form#template_destroy[action=?][data-turbo-confirm]", exposit_admin.template_path(@template) do
+      assert_select "input[name=_method][value=delete]"
+    end
+
+    delete exposit_admin.template_path(@template)
+
+    assert_redirected_to exposit_admin.templates_path
+    follow_redirect!
+    assert_select "p", "Template was successfully destroyed."
+    assert_not Template.exists?(@template.id)
+  end
+
+  test "the boxes hold the name, last update and active status, and select their template" do
+    @template.update!(active: true, layout: %({% format "gallery" %}{% endformat %}))
+    other = @site.templates.create!(name: "Other")
+    get exposit_admin.templates_path
+
+    assert_select ".node-split .node-split__tree .template-grid" do
+      assert_select "li#template_#{@template.id}" do
+        assert_select "a", 1
+        assert_select "a[href=?][data-turbo-frame=node_panel]", exposit_admin.template_path(@template), "Default"
+        assert_select "div", /Updated less than a minute ago/
+        assert_select "span.br-pill", "Active"
+      end
+      assert_select "li#template_#{other.id} span.br-pill", count: 0
+      assert_select "code, form, button", count: 0
+      assert_select "> li:last-child a[href=?]", exposit_admin.new_template_path, /Add template/
+    end
+    assert_select "p.dark-red", count: 0
+  end
+
+  test "without a selection the panel explains the page, as the nodes index does" do
+    get exposit_admin.templates_path
+
+    assert_select "turbo-frame#node_panel[data-turbo-action=advance] h2", "Templates"
+    assert_select "head meta[name=turbo-cache-control][content=no-cache]"
+    assert_select "article, style", count: 0
+  end
+
+  test "an unknown template is not found" do
+    get exposit_admin.template_path(0)
+
+    assert_response :not_found
+  end
+
+  test "another site's template is not found" do
+    get exposit_admin.template_path(create_site(domain: "other.example.com").templates.create!(name: "Theirs"))
+
+    assert_response :not_found
+  end
+
+  test "show has the list on the left, with its box marked, and the details in the panel" do
+    @template.update!(layout: %({% format "gallery" %}{% option_enum "size", "sm", "lg" %}{% endformat %}{% format "poster" %}{% endformat %}))
+    @template.update_columns(created_at: Time.utc(2026, 1, 5, 9, 30), updated_at: Time.utc(2026, 2, 6, 10, 45))
+    @site.templates.create!(name: "Other")
+    get exposit_admin.template_path(@template)
+
+    assert_select ".node-split__tree .template-grid li[id^=template_]", 2
+    assert_select "#node_panel style", /#template_#{@template.id} \{/
+    assert_select "#node_panel article" do
+      assert_select "h1", "Default"
+      assert_select "span.br-pill", count: 0
+      assert_select "time", "January 5, 2026, 09:30 UTC"
+      assert_select "time", "February 6, 2026, 10:45 UTC"
+      assert_select "dd", /gallery\s+–\s+size \(sm \| lg, default sm\)/
+      assert_select "dd", /poster/
+      assert_select "form[method=get][action=?] button", exposit_admin.edit_template_path(@template), "Edit"
+      assert_select "form[method=get][target=_blank]" do
+        assert_select "input[name=preview_template][value=?]", @template.id.to_s
+        assert_select "button", "Preview ↗"
+      end
+      assert_select "form[action=?][data-turbo-confirm] button", exposit_admin.activate_template_path(@template), "Activate"
+    end
+  end
+
+  test "the active template's details have the pill and no activate button" do
+    @template.update!(active: true)
+    get exposit_admin.template_path(@template)
+
+    assert_select "article span.br-pill", "Active"
+    assert_select "article button", text: "Activate", count: 0
+  end
+
+  test "choosing a box loads only the panel" do
+    get exposit_admin.template_path(@template), headers: { "Turbo-Frame" => "node_panel" }
+
+    assert_select "turbo-frame#node_panel article h1", "Default"
+    assert_select "turbo-frame#node_panel style", /#template_#{@template.id} \{/
+    assert_select ".template-grid, #admin-menu", count: 0
+  end
+
+  test "the list reads the templates with a single query" do
+    3.times { |n| @site.templates.create!(name: "Template #{n}", layout: %({% format "f#{n}" %}{% endformat %})) }
+
+    assert_queries_match(/"templates"/, count: 1) { get exposit_admin.templates_path }
+    assert_select "li[id^=template_]", 4
+  end
+
+  test "the list warns when no template is active, and says when there are none" do
+    get exposit_admin.templates_path
+    assert_select "p.dark-red", /No template is active/
+
+    @template.destroy!
+    get exposit_admin.templates_path
+    assert_select "p", /No templates yet/
+    assert_select "p.dark-red", count: 0
+    assert_select "a[href=?]", exposit_admin.new_template_path
+  end
+
+  test "activating replaces the active template and keeps it selected" do
+    @template.update!(active: true)
+    other = @site.templates.create!(name: "Other")
+    patch exposit_admin.activate_template_path(other)
+
+    assert_redirected_to exposit_admin.template_path(other)
+    assert_equal other, @site.templates.active
+    assert_not @template.reload.active?
+    follow_redirect!
+    assert_select "[role=status]", '"Other" is now the active template.'
+    assert_select "li#template_#{other.id}.b--dark-green"
+    assert_select "article span.br-pill", "Active"
+  end
+
+  test "a template that isn't valid can't be activated" do
+    @template.update_columns(layout: "{% if %}")
+    patch exposit_admin.activate_template_path(@template)
+
+    assert_not @template.reload.active?
+    follow_redirect!
+    assert_select "[role=alert]", /can't be activated/
+    assert_select "article h1", "Default"
+  end
+
+  test "another site's template can't be activated" do
+    other = create_site(domain: "other.example.com").templates.create!(name: "Theirs")
+    patch exposit_admin.activate_template_path(other)
+
+    assert_response :not_found
+    assert_not other.reload.active?
   end
 end

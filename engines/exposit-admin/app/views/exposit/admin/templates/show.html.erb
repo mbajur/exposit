@@ -1,13 +1,38 @@
-<p style="color: green"><%= notice %></p>
-
+<%# The right column; the boxes on the left come from the layout (layouts/exposit/admin/templates). %>
 <% content_for :title, @template.name %>
 
-<%= render @template %>
+<%# Marks this template's box. The boxes aren't rendered again when only this column is replaced, so the
+    mark comes with the column: black, like the current page in the admin menu. %>
+<style>
+  #<%= dom_id(@template) %> { background: #f4f4f4; box-shadow: inset 0 -3px #000; }
+  #<%= dom_id(@template) %> .template-box__name a { color: #000; }
+</style>
 
-<div>
-  <%= link_to "Edit this template", edit_template_path(@template) %> |
-  <%= link_to "Back to templates", templates_path %>
+<% if notice %><p class="mt0 green" role="status"><%= notice %></p><% end %>
+<% if alert %><p class="mt0 dark-red" role="alert"><%= alert %></p><% end %>
 
-  <%= button_to "Destroy this template", [@template], method: :delete,
-        form: { data: { turbo_confirm: "Destroy this template?" } } %>
-</div>
+<article style="overflow-wrap:anywhere">
+  <div class="mb3 pb2 bb b--light-gray">
+    <h1 class="ma0 f3 dib v-mid mr1"><%= @template.name %></h1>
+    <%= active_badge @template %>
+  </div>
+
+  <div class="flex flex-wrap items-center" style="gap:.5rem">
+    <%= button_to "Edit", edit_template_path(@template), method: :get %>
+    <%= button_to "Preview ↗", exposit_front.root_path, method: :get, params: { preview_template: @template.id },
+          title: "Opens in a new tab", form: { target: "_blank", data: { turbo: false } } %>
+    <% unless @template.active? %>
+      <%= button_to "Activate", activate_template_path(@template), method: :patch,
+            form: { data: { turbo_confirm: "Activate this template? The live website will use it at once." } } %>
+    <% end %>
+  </div>
+
+  <dl class="f6">
+    <% { "Created" => @template.created_at, "Updated" => @template.updated_at }.each do |label, time| %>
+      <dt class="b"><%= label %></dt>
+      <dd class="ml3 mt1 mb3"><%= time_tag time, time.strftime("%B %-d, %Y, %H:%M %Z") %> <span class="gray">(<%= time_ago_in_words(time) %> ago)</span></dd>
+    <% end %>
+  </dl>
+
+  <%= render "exposit/admin/templates/formats", template: @template %>
+</article>
