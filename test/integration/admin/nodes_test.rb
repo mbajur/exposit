@@ -30,4 +30,23 @@ class AdminNodesTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     assert_nil @site.reload.home_resource
   end
+
+  test "the tree previews the blocks of every type that has them, as one link to its blocks" do
+    { create_exhibit(@site) => :exhibit_blocks_path, create_link(@site) => :link_blocks_path,
+      FileNode.create!(site: @site, title: "CV") => :file_blocks_path }.each do |node, blocks_path|
+      2.times { create_media_block(node) }
+
+      get exposit_admin.node_media_preview_path(node)
+
+      assert_response :success, node.type
+      assert_select "turbo-frame##{ActionView::RecordIdentifier.dom_id(node, :media_preview)}" do
+        assert_select "a", 1
+        assert_select "a[href=?][data-turbo-frame=node_panel][draggable=false][aria-label=?]",
+          exposit_admin.public_send(blocks_path, node), "Media – #{node.title}" do
+          assert_select "img.media-thumbnail[draggable=false]", 2
+        end
+        assert_select "[data-controller=sortable], [data-sortable-target], [data-sortable-handle]", 0
+      end
+    end
+  end
 end

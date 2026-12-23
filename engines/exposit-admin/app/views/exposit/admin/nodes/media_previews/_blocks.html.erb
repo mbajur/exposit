@@ -1,12 +1,12 @@
-<%= sortable_list_tag axis: :x, class: "list pa0 ma0 flex flex-wrap items-center", style: "gap:0.25rem" do %>
+<%# One link for the whole row, as every thumbnail leads to the same page. %>
+<%= link_to polymorphic_path([ node, :blocks ]), class: "no-underline inline-flex flex-wrap items-center v-top", style: "gap:0.25rem",
+      draggable: false, aria: { label: "Media – #{node.title}" }, data: { turbo_frame: "node_panel" } do %>
   <% blocks.each do |block| %>
-    <%= sortable_item_tag block, url: polymorphic_path([ node, block ], action: :move), class: "w2 h2 bg-near-white" do %>
-      <%= sortable_handle_tag class: "db w2 h2", title: "#{block_label(block)} (drag to reorder)" do %>
-        <%= render "exposit/admin/nodes/media_previews/#{block.blockable_name}", block: block %>
-      <% end %>
-    <% end %>
+    <span class="w2 h2 bg-near-white" title="<%= block_label(block) %>">
+      <%= render "exposit/admin/nodes/media_previews/#{block.blockable_name}", block: block %>
+    </span>
   <% end %>
   <% if more > 0 %>
-    <li class="f7 gray ml1">+<%= more %></li>
+    <span class="f7 gray ml1">+<%= more %></span>
   <% end %>
 <% end %>
