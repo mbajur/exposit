@@ -12,15 +12,19 @@ class Node < Exposit::Record
 
   has_rich_text :description
 
+  # Where the node lives: at its own slug under its parent, or at "/". Its children's paths follow.
+  enum :mount, { slug: "slug", root: "root" }, prefix: :mounted_at, validate: true
+
   validates :title, presence: true
   validates :type, inclusion: { in: TYPES, message: "must be one of: #{TYPES.join(', ')}" }
   validate :parent_is_not_self_or_descendant
   validate :parent_in_same_site
+  validate :can_be_mounted_at_root, if: :mounted_at_root?
 
   # awesome_nested_set reloads the record after a move, clearing saved_changes, so whether
   # descendants need new paths is noted before saving.
-  before_save :assign_materialized_path, if: -> { new_record? || slug_changed? || parent_id_changed? }
-  before_save -> { @refresh_descendant_paths = persisted? && (slug_changed? || parent_id_changed?) }
+  before_save :assign_materialized_path, if: -> { new_record? || path_source_changed? }
+  before_save -> { @refresh_descendant_paths = persisted? && path_source_changed? }
   after_save :refresh_descendant_paths, if: -> { @refresh_descendant_paths }
 
   scope :published, -> { where(published: true) }
@@ -56,12 +60,32 @@ class Node < Exposit::Record
     walk.(nil, 0)
   end
 
+  # Several nodes can share a path: the first in tree order has it, published ones before unpublished.
+  def self.at_path(path)
+    candidates = where(materialized_path: path).to_a
+    candidates = candidates.select(&:published?).presence || candidates
+    return candidates.first unless candidates.many?
+
+    ids = tree(select(:id, :type, :parent_id).order(:position)).map { |node, _| node.id }
+    candidates.min_by { ids.index(it.id) }
+  end
+
   def path
     materialized_path
   end
 
-  def build_materialized_path
-    "#{parent&.materialized_path}/#{slug}"
+  def build_materialized_path(parent_path = parent&.materialized_path)
+    mounted_at_root? ? "/" : slug_path(parent_path)
+  end
+
+  def slug_path(parent_path = parent&.materialized_path)
+    "#{parent_path.to_s.delete_suffix("/")}/#{slug}"
+  end
+
+  # The node shown at this one's path instead of it, if any.
+  def shadowed_by
+    shown = site.node_at(path)
+    shown unless shown == self
   end
 
   def to_liquid
@@ -92,6 +116,10 @@ class Node < Exposit::Record
       Node.where(site_id: site_id, parent_id: parent_id)
     end
 
+    def path_source_changed?
+      slug_changed? || parent_id_changed? || mount_changed?
+    end
+
     def assign_materialized_path
       self.materialized_path = build_materialized_path
     end
@@ -102,7 +130,7 @@ class Node < Exposit::Record
       reload_nested_set
       paths = { id => materialized_path }
       descendants.reorder(:lft).each do |node|
-        paths[node.id] = "#{paths.fetch(node.parent_id)}/#{node.slug}"
+        paths[node.id] = node.build_materialized_path(paths.fetch(node.parent_id))
         node.update_column(:materialized_path, paths[node.id])
       end
     end
@@ -111,6 +139,10 @@ class Node < Exposit::Record
       return unless parent && persisted?
 
       errors.add(:parent_id, "can't be the node itself or one of its children") if parent == self || parent.is_descendant_of?(self)
+    end
+
+    def can_be_mounted_at_root
+      errors.add(:mount, "can't be / for a #{model_name.human.downcase}") unless homepageable?
     end
 
     def parent_in_same_site

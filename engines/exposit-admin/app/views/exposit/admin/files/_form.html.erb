@@ -22,6 +22,8 @@
       <%= form.select :parent_id, node_parent_options(node), include_blank: "None (root)" %>
     <% end %>
 
+    <%= render "exposit/admin/formatted_nodes/mount", form: form, node: node %>
+
     <%= form.group do %>
       <%= form.label :description, style: "display: block" %>
       <%= form.rich_textarea :description, attachments: "false" %>

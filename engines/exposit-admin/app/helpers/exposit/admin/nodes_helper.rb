@@ -9,6 +9,14 @@ module Exposit::Admin::NodesHelper
     end
   end
 
+  def node_mount_options(node)
+    [ [ node.slug_path, "slug" ], [ "/", "root" ] ]
+  end
+
+  def node_website_path(node)
+    node.path == "/" ? exposit_front.root_path : exposit_front.node_path(node.path.delete_prefix("/"))
+  end
+
   def node_type_options
     Node::TYPES.map { |type| [ type.constantize.model_name.human, type ] }
   end
