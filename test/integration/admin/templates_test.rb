@@ -19,7 +19,9 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
         assert_select "textarea[name='template[layout]'][data-controller=code-editor]"
         assert_select "input[type=submit][value='Save changes']"
         assert_select "a[href=?][aria-label='Back to templates']", exposit_admin.template_path(@template)
-        assert_select "button[aria-label='Template settings'][data-action='template-editor#openSettings']"
+        { "Settings" => "template_settings", "Help" => "template_help" }.each do |label, dialog|
+          assert_select "button.ttl[type=button][aria-haspopup=dialog][data-action='template-editor#openDialog'][data-template-editor-dialog-param=#{dialog}]", label
+        end
       end
       assert_select ".template-editor__divider[role=separator][data-action*='template-editor#resizeStart']"
       assert_select "iframe.template-editor__preview[src$=?]", "/?preview_template=#{@template.id}"
@@ -29,13 +31,24 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
   test "name and active are in the settings dialog, inside the form" do
     get exposit_admin.edit_template_path(@template)
 
-    assert_select "form#template_form dialog.template-editor__settings" do
+    assert_select "form#template_form dialog#template_settings" do
       assert_select "input[name='template[name]'][value=Default]"
       assert_select "input[type=checkbox][name='template[active]']"
       assert_select "label.ttl[for=template_name]"
-      assert_select ".template-help"
+      assert_select ".template-help", count: 0
     end
     assert_select "dialog input[name='template[layout]'], dialog textarea[name='template[layout]']", count: 0
+  end
+
+  test "the help is in its own dialog, outside the form" do
+    get exposit_admin.edit_template_path(@template)
+
+    assert_select ".template-editor > dialog#template_help[aria-labelledby=template_help_title]" do
+      assert_select "h2#template_help_title", "Help"
+      assert_select ".template-help dt code", "{{ content }}"
+      assert_select "button[type=button]", "Done"
+    end
+    assert_select "form .template-help", count: 0
   end
 
   test "saving from the editor answers with the errors area as a turbo stream" do
@@ -97,19 +110,15 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
     assert_select ".template-editor [role=status]", "Template was successfully updated."
   end
 
-  test "the settings dialog lists the formats with their options, and saving refreshes them" do
-    @template.update!(layout: %({% format "gallery" %}{% option_enum "size", "sm", "lg" %}{% endformat %}))
-    get exposit_admin.edit_template_path(@template)
-
-    assert_select "dialog #template_formats dd", /gallery\s+–\s+size \(sm \| lg, default sm\)/
-
-    patch exposit_admin.template_path(@template), params: { template: { layout: %({% format "poster" %}{% endformat %}) } }, as: :turbo_stream
-    assert_select "turbo-stream[action=update][target=template_formats] code", "poster"
-
+  test "a failed save from the editor answers with the errors, and the next one clears them" do
     patch exposit_admin.template_path(@template), params: { template: { layout: "{% if %}" } }, as: :turbo_stream
     assert_response :unprocessable_content
     assert_select "turbo-stream[target=template_errors] li"
-    assert_select "turbo-stream[target=template_formats]", count: 0
+
+    patch exposit_admin.template_path(@template), params: { template: { layout: "{{ page.title }}" } }, as: :turbo_stream
+    assert_response :success
+    assert_select "turbo-stream", count: 1
+    assert_select "turbo-stream[action=update][target=template_errors] li", count: 0
   end
 
   test "a template is destroyed from the settings dialog and leads to the list" do

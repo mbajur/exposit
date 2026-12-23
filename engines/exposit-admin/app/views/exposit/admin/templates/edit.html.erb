@@ -6,14 +6,18 @@
 <div class="template-editor" data-controller="template-editor"
      data-action="turbo:submit-end->template-editor#saved keydown@window->template-editor#saveShortcut">
   <%= form_with model: @template, id: "template_form", class: "template-editor__code", builder: Exposit::Admin::FormBuilder do |form| %>
-    <div class="flex items-center ph3 pv2 bb b--light-gray" style="gap:.75rem">
+    <div class="flex flex-wrap flex-nowrap-ns items-center ph3 pv2 bb b--light-gray" style="gap:.75rem">
       <%= link_to "←", template_path(@template), class: "link gray hover-black f4", title: "Back to templates", aria: { label: "Back to templates" } %>
       <h1 class="ma0 f3 flex-auto truncate"><%= @template.name_was %></h1>
       <span class="f6 gray" role="status" data-template-editor-target="status"><%= notice %></span>
-      <button type="button" class="template-editor__icon" title="Template settings" aria-label="Template settings"
-              aria-haspopup="dialog" data-action="template-editor#openSettings">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" /></svg>
-      </button>
+      <%# Looks like the tabs in formatted_nodes/_tabbed. %>
+      <div class="flex ttl gray" style="gap:.1rem">
+        <% [ %w[ Settings template_settings ], %w[ Help template_help ] ].each_with_index do |(label, dialog), index| %>
+          <% if index.positive? %><span>,</span><% end %>
+          <%= tag.button label, type: "button", class: "button-reset bn bg-transparent pa0 pointer ttl gray link underline-hover",
+                aria: { haspopup: "dialog" }, data: { action: "template-editor#openDialog", template_editor_dialog_param: dialog } %>
+        <% end %>
+      </div>
       <%= form.submit "Save changes", title: "Save and reload the preview (⌘S / Ctrl+S)" %>
     </div>
 
@@ -24,8 +28,8 @@
     <%= form.label :layout, "Layout (Liquid)", class: "clip" %>
     <%= form.textarea :layout, spellcheck: false, data: { controller: "code-editor" } %>
 
-    <dialog class="template-editor__settings" aria-labelledby="template_settings_title"
-            data-template-editor-target="settings" data-action="click->template-editor#closeSettingsOnBackdrop">
+    <dialog id="template_settings" class="template-editor__dialog" aria-labelledby="template_settings_title"
+            data-template-editor-target="settings" data-action="click->template-editor#closeDialogOnBackdrop">
       <h2 id="template_settings_title" class="f3 mt0">Template settings</h2>
 
       <%= form.group do %>
@@ -43,18 +47,24 @@
         <% end %>
       <% end %>
 
-      <div id="template_formats">
-        <%= render "exposit/admin/templates/formats", template: @template %>
-      </div>
-
-      <%= render "exposit/admin/templates/help" %>
-
       <div class="flex justify-between items-center mt3">
         <button type="submit" form="template_destroy">Destroy this template</button>
-        <button type="button" data-action="template-editor#closeSettings">Done</button>
+        <button type="button" data-action="template-editor#closeDialog">Done</button>
       </div>
     </dialog>
   <% end %>
+
+  <dialog id="template_help" class="template-editor__dialog" aria-labelledby="template_help_title"
+          data-action="click->template-editor#closeDialogOnBackdrop">
+    <%# Focused on opening, as focusing the button would scroll a long list to its end. %>
+    <h2 id="template_help_title" class="f3 mt0 outline-0" tabindex="-1" autofocus>Help</h2>
+
+    <%= render "exposit/admin/templates/help" %>
+
+    <div class="flex justify-end mt3">
+      <button type="button" data-action="template-editor#closeDialog">Done</button>
+    </div>
+  </dialog>
 
   <div class="template-editor__divider" role="separator" aria-orientation="vertical" aria-controls="template_form"
        aria-label="Resize the editor" title="Drag to resize, double-click to reset" tabindex="0"

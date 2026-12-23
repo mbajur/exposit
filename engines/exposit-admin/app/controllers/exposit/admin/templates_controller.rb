@@ -32,9 +32,8 @@ module Exposit::Admin
 
       respond_to do |format|
         format.turbo_stream do
-          streams = [ turbo_stream.update("template_errors", partial: "errors", locals: { template: @template }) ]
-          streams << turbo_stream.update("template_formats", partial: "formats", locals: { template: @template }) if saved
-          render turbo_stream: streams, status: saved ? :ok : :unprocessable_content
+          render turbo_stream: turbo_stream.update("template_errors", partial: "errors", locals: { template: @template }),
+            status: saved ? :ok : :unprocessable_content
         end
         format.html do
           if saved
