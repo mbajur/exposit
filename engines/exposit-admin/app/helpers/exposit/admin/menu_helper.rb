@@ -24,10 +24,4 @@ module Exposit::Admin::MenuHelper
   def draft_badge(record)
     tag.span("Draft", class: "ba br-pill ph1 f6 ttl gray") if !record.published?
   end
-
-  def settings_menu_link(label, path)
-    current = current_page?(path)
-    link_to label, path, class: [ "link", current ? "b black" : "blue dim" ].join(" "),
-                         aria: { current: ("page" if current) }
-  end
 end

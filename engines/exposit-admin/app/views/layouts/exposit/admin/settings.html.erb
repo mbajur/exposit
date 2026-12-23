@@ -1,17 +1,7 @@
 <% content_for :content do %>
-  <h1 class="f3">Settings</h1>
-
-  <div class="flex-l items-start">
-    <nav id="settings-menu" class="w5-l flex-none mb3 mr4-l" aria-label="Settings">
-      <ul class="list pl0 ma0">
-        <li class="mb2"><%= settings_menu_link "General", settings_general_path %></li>
-      </ul>
-    </nav>
-
-    <div class="flex-auto">
-      <%= yield %>
-    </div>
-  </div>
+  <%= render layout: "layouts/exposit/admin/split", locals: { list: render("exposit/admin/settings/list") } do %>
+    <%= yield %>
+  <% end %>
 <% end %>
 
 <%= render template: "layouts/exposit/admin/application" %>
