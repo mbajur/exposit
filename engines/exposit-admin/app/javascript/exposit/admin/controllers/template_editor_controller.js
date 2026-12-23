@@ -7,7 +7,7 @@ const MAX_WIDTH = 80
 const KEY_STEP = 2
 
 // The template editor page: a resizable split between the Liquid editor and the website preview,
-// the settings dialog, and saving (button or ⌘S / Ctrl+S), which reloads the preview.
+// the settings and help dialogs, and saving (button or ⌘S / Ctrl+S), which reloads the preview.
 export default class extends Controller {
   static targets = [ "frame", "divider", "settings", "status" ]
 
@@ -59,18 +59,18 @@ export default class extends Controller {
     this.#setWidth(DEFAULT_WIDTH)
   }
 
-  // Settings dialog
-  openSettings() {
-    this.settingsTarget.showModal()
+  // Dialogs (settings, help). The opening button names its dialog's id.
+  openDialog({ params }) {
+    document.getElementById(params.dialog).showModal()
   }
 
-  closeSettings() {
-    this.settingsTarget.close()
+  closeDialog(event) {
+    event.currentTarget.closest("dialog").close()
   }
 
   // A click on the dialog element itself (not its contents) is a click on the backdrop.
-  closeSettingsOnBackdrop(event) {
-    if (event.target === this.settingsTarget) this.closeSettings()
+  closeDialogOnBackdrop(event) {
+    if (event.target === event.currentTarget) event.currentTarget.close()
   }
 
   // Saving
@@ -79,7 +79,7 @@ export default class extends Controller {
 
     if (event.detail.success) {
       this.#status(`Saved at ${new Date().toLocaleTimeString()}`)
-      this.closeSettings()
+      this.settingsTarget.close()
       this.frameTarget.contentWindow.location.reload()
     } else {
       this.#status("Not saved")

@@ -1,6 +1,9 @@
 class Site < Exposit::Record
   HOSTNAME = /\A(?=.{1,253}\z)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\z/
 
+  FAVICON_TYPES = %w[ image/png image/jpeg image/vnd.microsoft.icon image/svg+xml image/gif image/webp ].freeze
+  MAX_FAVICON_SIZE = 1.megabyte
+
   has_many :nodes, dependent: :restrict_with_error
   has_many :media, dependent: :restrict_with_error
   has_many :texts, dependent: :restrict_with_error
@@ -9,12 +12,15 @@ class Site < Exposit::Record
 
   belongs_to :home_resource, polymorphic: true, optional: true
 
+  has_one_attached :favicon
+
   normalizes :title, with: ->(title) { title.strip }
   normalizes :domain, with: ->(domain) { normalize_host(domain) }
 
   validates :domain, presence: true, uniqueness: true, format: { with: HOSTNAME, allow_blank: true }
   validate :home_resource_belongs_to_site
   validate :home_resource_homepageable, if: -> { will_save_change_to_home_resource_id? || will_save_change_to_home_resource_type? }
+  validate :favicon_type_and_size, if: -> { attachment_changes["favicon"] && favicon.attached? }
 
   def self.normalize_host(host)
     host.to_s.strip.downcase.delete_suffix(".")
@@ -24,8 +30,16 @@ class Site < Exposit::Record
     find_by(domain: normalize_host(host))
   end
 
+  # The saved favicon's, also while a rejected upload is pending: the association, unlike
+  # favicon.blob, only changes on save.
+  def favicon_url
+    return unless (blob = favicon_attachment&.blob)
+
+    Rails.application.routes.url_helpers.site_favicon_path(blob.signed_id, blob.filename)
+  end
+
   def to_liquid
-    custom.to_h.stringify_keys.merge("title" => title, "domain" => domain)
+    Site::Drop.new(self)
   end
 
   private
@@ -38,6 +52,14 @@ class Site < Exposit::Record
     def home_resource_homepageable
       if home_resource.respond_to?(:homepageable?) && !home_resource.homepageable?
         errors.add(:home_resource, "can't be a #{home_resource.model_name.human.downcase}")
+      end
+    end
+
+    def favicon_type_and_size
+      if FAVICON_TYPES.exclude?(favicon.content_type)
+        errors.add(:favicon, "must be a PNG, JPG, ICO, SVG, GIF or WebP image")
+      elsif favicon.byte_size > MAX_FAVICON_SIZE
+        errors.add(:favicon, "is too large (max #{MAX_FAVICON_SIZE / 1.megabyte} MB)")
       end
     end
 end
