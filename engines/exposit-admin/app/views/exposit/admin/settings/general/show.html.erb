@@ -1,41 +1,42 @@
+<%# The right column; the sections on the left come from the layout (layouts/exposit/admin/settings). %>
 <% content_for :title, "General settings" %>
 
-<h2 class="mt0">General</h2>
+<div class="measure-wide">
+  <h1 class="clip">General</h1>
 
-<% if notice %>
-  <p class="green" role="status"><%= notice %></p>
-<% end %>
+  <% if notice %><p class="mt0 green" role="status"><%= notice %></p><% end %>
 
-<%= form_with model: @site, url: settings_general_path, method: :patch, builder: Exposit::Admin::FormBuilder do |form| %>
-  <% if @site.errors.any? %>
-    <ul class="dark-red" role="alert">
-      <% @site.errors.each do |error| %>
-        <li><%= error.full_message %></li>
-      <% end %>
-    </ul>
-  <% end %>
-
-  <%= form.group do %>
-    <%= form.label :title, "Site title" %>
-    <%= form.text_field :title %>
-  <% end %>
-
-  <%= form.group do %>
-    <%= form.label :domain, "Domain" %>
-    <%= form.text_field :domain, autocomplete: "off", spellcheck: false %>
-    <%= form.hint do %>The site and this admin are served on this domain only, e.g. <code>example.com</code>. After changing it, sign in again on the new domain.<% end %>
-  <% end %>
-
-  <%= form.group do %>
-    <%= form.checkbox_wrap do %>
-      <%= form.checkbox :private_site, class: "mr2 mt1" %>
-
-      <div>
-        <%= form.checkbox_label :private_site %>
-        <%= form.hint do %>Only signed-in users can see the website; everyone else gets a "temporarily unavailable" page.<% end %>
-      </div>
+  <%= form_with model: @site, url: settings_general_path, method: :patch, builder: Exposit::Admin::FormBuilder do |form| %>
+    <% if @site.errors.any? %>
+      <ul class="mt0 dark-red" role="alert">
+        <% @site.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
     <% end %>
-  <% end %>
 
-  <%= form.submit "Save settings" %>
-<% end %>
+    <%= form.group do %>
+      <%= form.label :title, "Site title" %>
+      <%= form.text_field :title %>
+    <% end %>
+
+    <%= form.group do %>
+      <%= form.label :domain, "Domain" %>
+      <%= form.text_field :domain, autocomplete: "off", spellcheck: false %>
+      <%= form.hint do %>The site and this admin are served on this domain only, e.g. <code>example.com</code>. After changing it, sign in again on the new domain.<% end %>
+    <% end %>
+
+    <%= form.group do %>
+      <%= form.checkbox_wrap do %>
+        <%= form.checkbox :private_site, class: "mr2 mt1" %>
+
+        <div>
+          <%= form.checkbox_label :private_site %>
+          <%= form.hint do %>Only signed-in users can see the website; everyone else gets a "temporarily unavailable" page.<% end %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <%= form.submit "Save settings" %>
+  <% end %>
+</div>
