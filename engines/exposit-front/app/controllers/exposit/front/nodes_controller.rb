@@ -3,11 +3,12 @@ module Exposit::Front
     before_action :require_access_to_private_site
 
     def home
-      render_node site.home_resource || raise(ActiveRecord::RecordNotFound, "No home page set")
+      render_node site.node_at("/") || raise(ActiveRecord::RecordNotFound, "No home page set")
     end
 
     def show
-      render_node site.nodes.find_by!(materialized_path: "/#{params.expect(:materialized_path)}")
+      path = "/#{params.expect(:materialized_path)}"
+      render_node site.node_at(path) || raise(ActiveRecord::RecordNotFound, "No node at #{path}")
     end
 
     private

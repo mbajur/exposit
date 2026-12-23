@@ -27,7 +27,7 @@ module Exposit::Admin
       end
 
       def permitted_attributes
-        [ :title, :parent_id, :description, :published, *(:format_key if node_class.has_format?), *node_class.custom_data_attributes ]
+        [ :title, :parent_id, :description, :published, *(:mount if node_class.homepageable?), *(:format_key if node_class.has_format?), *node_class.custom_data_attributes ]
       end
   end
 end

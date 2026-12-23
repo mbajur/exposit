@@ -1,0 +1,15 @@
+<% shadowed_by = node.shadowed_by %>
+<% if node.homepageable? || shadowed_by %>
+  <%= form.group do %>
+    <% if node.homepageable? %>
+      <%= form.label :mount, "Mounted at", style: "display: block" %>
+      <%= form.select :mount, node_mount_options(node) %>
+      <%= form.hint class: "mt1" do %>With /, this page is at the root of your website and its children's addresses start there too.<% end %>
+    <% end %>
+    <% if shadowed_by %>
+      <%= form.hint class: "mt1 dark-red" do %>
+        <%= link_to shadowed_by.title, edit_polymorphic_path(shadowed_by), class: "dark-red", data: { turbo_frame: "node_panel" } %> is shown at <%= node.path %> instead of this node.
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

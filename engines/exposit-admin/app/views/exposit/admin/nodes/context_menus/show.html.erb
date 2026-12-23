@@ -4,6 +4,6 @@
     <% if @node.can_have_children? %>
       <li role="none"><%= link_to "Add child", node_child_types_path(@node), role: "menuitem", data: { turbo_frame: "node_panel" } %></li>
     <% end %>
-    <li role="none"><%= link_to "Preview ↗", exposit_front.node_path(@node.path.delete_prefix("/")), role: "menuitem", target: "_blank", rel: "noopener" %></li>
+    <li role="none"><%= link_to "Preview ↗", node_website_path(@node), role: "menuitem", target: "_blank", rel: "noopener" %></li>
   </ul>
 <% end %>

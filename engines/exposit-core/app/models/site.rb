@@ -30,6 +30,11 @@ class Site < Exposit::Record
     find_by(domain: normalize_host(host))
   end
 
+  # The node shown at a path. The chosen home page comes before nodes mounted at "/".
+  def node_at(path)
+    (home_resource if path == "/") || nodes.at_path(path)
+  end
+
   # The saved favicon's, also while a rejected upload is pending: the association, unlike
   # favicon.blob, only changes on save.
   def favicon_url

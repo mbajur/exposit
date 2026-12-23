@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -87,10 +87,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
     t.json "custom_data", default: {}, null: false
     t.integer "blocks_count", default: 0, null: false
     t.integer "site_id", null: false
+    t.string "mount", default: "slug", null: false
     t.index ["lft"], name: "index_nodes_on_lft"
     t.index ["parent_id"], name: "index_nodes_on_parent_id"
     t.index ["rgt"], name: "index_nodes_on_rgt"
-    t.index ["site_id", "materialized_path"], name: "index_nodes_on_site_id_and_materialized_path", unique: true
+    t.index ["site_id", "materialized_path"], name: "index_nodes_on_site_id_and_materialized_path"
     t.index ["site_id", "position"], name: "index_nodes_on_site_id_and_position", unique: true
     t.index ["type"], name: "index_nodes_on_type"
   end
