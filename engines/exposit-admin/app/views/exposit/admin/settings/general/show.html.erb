@@ -27,6 +27,22 @@
     <% end %>
 
     <%= form.group do %>
+      <%# A new id for each favicon: the morph after a save would otherwise leave the uploaded file chosen. %>
+      <% favicon_field_id = "site_favicon_#{@site.favicon_attachment&.id}" %>
+      <%= form.label :favicon, for: favicon_field_id %>
+      <% if @site.favicon_url %>
+        <div class="flex items-center mv2">
+          <%= image_tag @site.favicon_url, alt: "Current favicon", class: "db w2 h2 mr3" %>
+          <%# An empty favicon removes it. Comes before the file field, so a chosen file wins. %>
+          <%= form.checkbox :favicon, { id: "site_remove_favicon", include_hidden: false, checked: false, class: "mr2" }, "" %>
+          <%= form.checkbox_label :remove_favicon, "Remove favicon" %>
+        </div>
+      <% end %>
+      <%= form.file_field :favicon, id: favicon_field_id, accept: [ *Site::FAVICON_TYPES, ".ico" ].join(","), class: "db mb2 mw-100" %>
+      <%= form.hint do %>PNG, JPG, ICO, SVG, GIF or WebP, up to <%= number_to_human_size(Site::MAX_FAVICON_SIZE) %>.<% end %>
+    <% end %>
+
+    <%= form.group do %>
       <%= form.checkbox_wrap do %>
         <%= form.checkbox :private_site, class: "mr2 mt1" %>
 
