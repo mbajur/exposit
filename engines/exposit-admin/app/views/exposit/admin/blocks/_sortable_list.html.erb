@@ -1,4 +1,4 @@
-<%= sortable_list_tag axis: :x, id: dom_id(node, :blocks), class: "list pl0 flex flex-wrap" do %>
+<%= sortable_list_tag axis: :x, id: dom_id(node, :blocks), class: "list-none pl-0 flex flex-wrap" do %>
   <%= render partial: "exposit/admin/blocks/block", collection: blocks, locals: { node: node } %>
   <%# Not a sortable item, so it stays last; new blocks are inserted before it. %>
   <%= render "exposit/admin/blocks/add_tile", node: node %>

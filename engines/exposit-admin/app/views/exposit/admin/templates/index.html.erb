@@ -1,11 +1,11 @@
 <%# The right column; the boxes on the left come from the layout (layouts/exposit/admin/templates). %>
 <% content_for :title, "Templates" %>
 
-<% if notice %><p class="mt0 green" role="status"><%= notice %></p><% end %>
-<% if alert %><p class="mt0 dark-red" role="alert"><%= alert %></p><% end %>
+<% if notice %><p class="mt-0 text-success" role="status"><%= notice %></p><% end %>
+<% if alert %><p class="mt-0 text-danger" role="alert"><%= alert %></p><% end %>
 
-<div class="measure lh-copy mid-gray f6">
-  <h2 class="f3 mt0 black">Templates</h2>
+<div class="max-w-[30em] leading-normal text-subdued text-sm">
+  <h2 class="text-2xl mt-0 text-black">Templates</h2>
 
   <p>A template decides how your website looks. The boxes on the left are all your templates, and the one marked “active” is the one visitors see. Click a box to see when it was changed and which formats it supports, and to edit, preview or activate it.</p>
 

@@ -1,6 +1,6 @@
 <%= form_with model: record, scope: :node, url: url, method: :patch, builder: Exposit::Admin::FormBuilder do |form| %>
   <% if record.errors.any? %>
-    <ul class="dark-red" role="alert">
+    <ul class="text-danger" role="alert">
       <% record.errors.each do |error| %>
         <li><%= error.full_message %></li>
       <% end %>
@@ -10,11 +10,11 @@
   <% if record.homepageable? %>
     <%= form.group do %>
       <%= form.checkbox_wrap do %>
-        <%= form.checkbox :home, class: "mr2 mt1" %>
+        <%= form.checkbox :home, class: "mr-2 mt-1" %>
 
         <div>
           <%= form.checkbox_label :home, "Home page" %>
-          <%= form.hint class: "mw6" do %>
+          <%= form.hint class: "max-w-lg" do %>
             Set this node as a home page of your website
           <% end %>
         </div>
@@ -24,11 +24,11 @@
 
   <%= form.group do %>
     <%= form.checkbox_wrap do %>
-      <%= form.checkbox :hide_from_index, class: "mr2 mt1" %>
+      <%= form.checkbox :hide_from_index, class: "mr-2 mt-1" %>
 
       <div>
         <%= form.checkbox_label :hide_from_index %>
-        <%= form.hint class: "mw6" do %>
+        <%= form.hint class: "max-w-lg" do %>
           Do not display this node in a sidebar navigation tree
         <% end %>
       </div>

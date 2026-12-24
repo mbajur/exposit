@@ -100,8 +100,8 @@ class AdminBlocksTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?][enctype='multipart/form-data']", exposit_admin.exhibit_block_path(@exhibit, block) do
       assert_select "input[name='media[title]']"
       assert_select "lexxy-editor[name='media[description]']"
-      assert_select ".w5-ns figure"
-      assert_select ".w5-ns input[type=file][name='media[file]']"
+      assert_select ".xs\\:w-64 figure"
+      assert_select ".xs\\:w-64 input[type=file][name='media[file]']"
     end
   end
 

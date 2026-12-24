@@ -1,41 +1,41 @@
-<div class="template-help f6 lh-copy black-60 mt3">
-  <h3 class="f6 mt0 mb1">Formats</h3>
-  <dl class="mt0 mb3">
+<div class="template-help text-sm leading-normal text-black/60 mt-4">
+  <h3 class="text-sm mt-0 mb-1">Formats</h3>
+  <dl class="mt-0 mb-4">
     <dt><code>{% format "name" %}…{% endformat %}</code></dt>
-    <dd class="ml0 mb2">Defines an exhibit format, at the top level only. The one named <code><%= ::Template::DEFAULT_FORMAT %></code> is used for exhibits without a format.</dd>
+    <dd class="ml-0 mb-2">Defines an exhibit format, at the top level only. The one named <code><%= ::Template::DEFAULT_FORMAT %></code> is used for exhibits without a format.</dd>
     <dt><code>{{ content }}</code></dt>
-    <dd class="ml0 mb2">Where the format picked for an exhibit is rendered.</dd>
+    <dd class="ml-0 mb-2">Where the format picked for an exhibit is rendered.</dd>
   </dl>
 
-  <h3 class="f6 mt0 mb1">Options, declared inside a format</h3>
-  <dl class="mt0 mb3">
+  <h3 class="text-sm mt-0 mb-1">Options, declared inside a format</h3>
+  <dl class="mt-0 mb-4">
     <dt><code>{% option_text "caption", default: "…" %}</code></dt>
-    <dd class="ml0 mb2">Plain text.</dd>
+    <dd class="ml-0 mb-2">Plain text.</dd>
     <dt><code>{% option_rich_text "intro", default: "&lt;p&gt;…&lt;/p&gt;" %}</code></dt>
-    <dd class="ml0 mb2">Formatted text.</dd>
+    <dd class="ml-0 mb-2">Formatted text.</dd>
     <dt><code>{% option_enum "size", "sm", "lg" %}</code></dt>
-    <dd class="ml0 mb2">A choice from the listed values.</dd>
+    <dd class="ml-0 mb-2">A choice from the listed values.</dd>
     <dt><code>{% option_bool "captions", default: "true" %}</code></dt>
-    <dd class="ml0 mb2">Yes or no.</dd>
+    <dd class="ml-0 mb-2">Yes or no.</dd>
   </dl>
 
-  <h3 class="f6 mt0 mb1">Using options</h3>
-  <dl class="mt0 mb3">
+  <h3 class="text-sm mt-0 mb-1">Using options</h3>
+  <dl class="mt-0 mb-4">
     <dt><code>{{ options.size }}</code></dt>
-    <dd class="ml0 mb2">The value of an option.</dd>
+    <dd class="ml-0 mb-2">The value of an option.</dd>
     <dt><code>{% if options.captions %}</code></dt>
-    <dd class="ml0 mb2">Checks a yes/no option.</dd>
+    <dd class="ml-0 mb-2">Checks a yes/no option.</dd>
     <dt><code>{% if options.intro != blank %}</code></dt>
-    <dd class="ml0 mb2">Checks that a rich text option isn't empty. Rich text comes out as formatted HTML, or empty.</dd>
+    <dd class="ml-0 mb-2">Checks that a rich text option isn't empty. Rich text comes out as formatted HTML, or empty.</dd>
   </dl>
 
-  <h3 class="f6 mt0 mb1">Site, available everywhere</h3>
-  <dl class="mv0">
+  <h3 class="text-sm mt-0 mb-1">Site, available everywhere</h3>
+  <dl class="my-0">
     <dt><code>{{ site.title }}</code></dt>
-    <dd class="ml0 mb2">The site's title. <code>settings</code> still works in place of <code>site</code>.</dd>
+    <dd class="ml-0 mb-2">The site's title. <code>settings</code> still works in place of <code>site</code>.</dd>
     <dt><code>{{ site.domain }}</code></dt>
-    <dd class="ml0 mb2">The site's domain.</dd>
+    <dd class="ml-0 mb-2">The site's domain.</dd>
     <dt><code>{% if site.favicon_url %}&lt;link rel="icon" href="{{ site.favicon_url }}"&gt;{% endif %}</code></dt>
-    <dd class="ml0">The favicon from the settings. Goes in your <code>&lt;head&gt;</code>.</dd>
+    <dd class="ml-0">The favicon from the settings. Goes in your <code>&lt;head&gt;</code>.</dd>
   </dl>
 </div>

@@ -1,4 +1,4 @@
-<%= sortable_list_tag id: (parent ? dom_id(parent, :children) : "nodes"), class: (parent ? "nodes list pl4 ml2 bl b--light-gray" : "nodes list pl0"),
+<%= sortable_list_tag id: (parent ? dom_id(parent, :children) : "nodes"), class: (parent ? "nodes list-none pl-8 ml-2 border-l border-line" : "nodes list-none pl-0"),
       hidden: (parent && folded_node_ids.include?(parent.id)), data: ({ tree_node_target: "content" } if parent) do %>
   <% nodes_by_parent.fetch(parent&.id, []).each do |node| %>
     <% children = nodes_by_parent.key?(node.id) %>
@@ -10,7 +10,7 @@
       <%= render "exposit/admin/nodes/node", node: node, children: children, media: media, folded: folded %>
       <% if media %>
         <%= turbo_frame_tag dom_id(node, :media_preview), src: node_media_preview_path(node), loading: :lazy,
-              class: "node-media-preview", hidden: folded, data: { tree_node_target: "content" } do %>
+              class: "block -mt-2 mb-4 ml-6", hidden: folded, data: { tree_node_target: "content" } do %>
           <%= render "exposit/admin/nodes/media_previews/loading", node: node %>
         <% end %>
       <% end %>

@@ -43,7 +43,7 @@ class AdminNodesTest < ActionDispatch::IntegrationTest
         assert_select "a", 1
         assert_select "a[href=?][data-turbo-frame=node_panel][draggable=false][aria-label=?]",
           exposit_admin.public_send(blocks_path, node), "Media – #{node.title}" do
-          assert_select "img.media-thumbnail[draggable=false]", 2
+          assert_select "img[draggable=false]", 2
         end
         assert_select "[data-controller=sortable], [data-sortable-target], [data-sortable-handle]", 0
       end

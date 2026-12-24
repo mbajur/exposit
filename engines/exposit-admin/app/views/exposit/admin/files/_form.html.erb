@@ -32,12 +32,12 @@
     <%= form.group do %>
       <%= form.label :file, node.file.attached? ? "Replace file" : "File", style: "display: block" %>
       <% if node.attachment_changes["file"].nil? && node.file.attached? %>
-        <p id="<%= dom_id node, :file %>" class="mt0 mb2">
-          <%= link_to node.file.filename, main_app.rails_storage_proxy_path(node.file), target: "_blank", rel: "noopener", class: "b" %>
-          <span class="f6 gray">(<%= node.file.content_type %>, <%= number_to_human_size(node.file.byte_size) %>)</span>
+        <p id="<%= dom_id node, :file %>" class="mt-0 mb-2">
+          <%= link_to node.file.filename, main_app.rails_storage_proxy_path(node.file), target: "_blank", rel: "noopener", class: "font-bold" %>
+          <span class="text-sm text-muted">(<%= node.file.content_type %>, <%= number_to_human_size(node.file.byte_size) %>)</span>
         </p>
       <% end %>
-      <%= form.file_field :file, class: "mw-100" %>
+      <%= form.file_field :file, class: "max-w-full" %>
       <% if node.file.attached? %>
         <%= form.hint do %>Leave empty to keep the current file.<% end %>
       <% end %>
@@ -45,7 +45,7 @@
 
     <%= form.group do %>
       <%= form.checkbox_wrap do %>
-        <%= form.checkbox :published, class: "mr2 mt1" %>
+        <%= form.checkbox :published, class: "mr-2 mt-1" %>
 
         <div>
           <%= form.checkbox_label :published %>

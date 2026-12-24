@@ -1,13 +1,13 @@
-<div class="flex justify-between items-end mb3 pb2 bb b--light-gray">
-  <h1 class="ma0 f3"><%= node.title %></h1>
+<div class="flex justify-between items-end mb-4 pb-2 border-b border-line">
+  <h1 class="m-0 text-2xl"><%= node.title %></h1>
 
-  <nav class="flex ttl gray" aria-label="<%= node.model_name.human %> sections" style="gap:.1rem">
+  <nav class="flex lowercase text-muted" aria-label="<%= node.model_name.human %> sections" style="gap:.1rem">
     <% [ [ "General", edit_polymorphic_path(node), :general ],
          ([ "Media", polymorphic_path([ node, :blocks ]), :media ] if node.has_blocks?),
          [ "Page settings", edit_node_page_settings_path(node), :page_settings ],
          ([ "Format settings", edit_polymorphic_path([ node, :options ]), :format_settings ] if node.has_format?) ].compact.each do |label, path, key| %>
       <% current = key == tab %>
-      <%= link_to label, path, class: [ "", current ? "black b--black" : "gray link underline-hover" ],
+      <%= link_to label, path, class: (current ? "text-black" : "text-muted no-underline transition-[color] ease-in focus:outline focus:outline-dotted focus:outline-current hover:underline focus:underline"),
             aria: { current: ("page" if current) }, data: { turbo_frame: "node_panel" } %>
 
       <span>,</span>
@@ -15,7 +15,7 @@
   </nav>
 </div>
 
-<% if notice %><p class="green" role="status"><%= notice %></p><% end %>
-<% if alert %><p class="dark-red" role="alert"><%= alert %></p><% end %>
+<% if notice %><p class="text-success" role="status"><%= notice %></p><% end %>
+<% if alert %><p class="text-danger" role="alert"><%= alert %></p><% end %>
 
 <%= yield %>

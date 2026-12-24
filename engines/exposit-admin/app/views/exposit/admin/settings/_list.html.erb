@@ -1,10 +1,10 @@
 <nav aria-label="Settings">
-  <ul class="list pl0 mv0">
+  <ul class="list-none pl-0 my-0">
     <% [ [ "General", settings_general_path, "general" ] ].each do |label, path, controller| %>
       <%# Not current_page?, which is false when a failed save is shown. %>
       <% current = controller_name == controller %>
-      <li class="mb3">
-        <strong><%= link_to label, path, class: ("black" if current), aria: { current: ("page" if current) } %></strong>
+      <li class="mb-4">
+        <strong><%= link_to label, path, class: ("text-black" if current), aria: { current: ("page" if current) } %></strong>
       </li>
     <% end %>
   </ul>

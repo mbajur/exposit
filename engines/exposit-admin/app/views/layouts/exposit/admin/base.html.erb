@@ -17,15 +17,14 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <link rel="stylesheet" href="https://unpkg.com/tachyons@4.12.0/css/tachyons.min.css">
-
+    <%= render "layouts/exposit/admin/tailwind" %>
     <%= stylesheet_link_tag "lexxy", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "exposit/admin/application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags "exposit/admin/application" %>
   </head>
 
-  <body class="sans-serif">
-    <div class="<%= "ph3 ph5-ns" unless page_frame_full_width? %> overflow-auto">
+  <body>
+    <div class="<%= "px-4 xs:px-16" unless page_frame_full_width? %> overflow-auto">
       <%= yield :menu %>
       <%= content_for?(:content) ? yield(:content) : yield %>
     </div>

@@ -4,14 +4,14 @@
 
   <%# Holds no visible control of its own: the "Add block" tile's Media choice is a label for its file input. %>
   <%= form_with scope: :media, url: polymorphic_path([ node, :blocks ]), id: dom_id(node, :media_upload),
-        class: "media-upload mb3", data: { controller: "media-upload", media_upload_concurrency_value: 3 } do |form| %>
+        class: "media-upload mb-4", data: { controller: "media-upload", media_upload_concurrency_value: 3 } do |form| %>
     <%= form.file_field :file, multiple: true, accept: (Media::IMAGE_TYPES + Media::VIDEO_TYPES).join(","),
-          id: dom_id(node, :media_upload_file), class: "clip", tabindex: -1,
+          id: dom_id(node, :media_upload_file), class: "sr-only fixed", tabindex: -1,
           data: { media_upload_target: "input", action: "media-upload#add",
                   direct_upload_url: main_app.rails_direct_uploads_url } %>
-    <span class="media-upload-status gray">Uploading…</span>
+    <span class="media-upload-status text-muted">Uploading…</span>
 
-    <ul class="list pl0 mt2 mb0" data-media-upload-target="queue"></ul>
+    <ul class="list-none pl-0 mt-2 mb-0" data-media-upload-target="queue"></ul>
     <template data-media-upload-target="template">
       <%= render "exposit/admin/blocks/upload", id: nil, filename: nil, state: "queued", message: nil %>
     </template>

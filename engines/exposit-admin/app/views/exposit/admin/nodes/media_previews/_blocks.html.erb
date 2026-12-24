@@ -1,12 +1,12 @@
 <%# One link for the whole row, as every thumbnail leads to the same page. %>
-<%= link_to polymorphic_path([ node, :blocks ]), class: "no-underline inline-flex flex-wrap items-center v-top", style: "gap:0.25rem",
+<%= link_to polymorphic_path([ node, :blocks ]), class: "no-underline inline-flex flex-wrap items-center align-top", style: "gap:0.25rem",
       draggable: false, aria: { label: "Media – #{node.title}" }, data: { turbo_frame: "node_panel" } do %>
   <% blocks.each do |block| %>
-    <span class="w2 h2 bg-near-white" title="<%= block_label(block) %>">
+    <span class="w-8 h-8 bg-highlight" title="<%= block_label(block) %>">
       <%= render "exposit/admin/nodes/media_previews/#{block.blockable_name}", block: block %>
     </span>
   <% end %>
   <% if more > 0 %>
-    <span class="f7 gray ml1">+<%= more %></span>
+    <span class="text-xs text-muted ml-1">+<%= more %></span>
   <% end %>
 <% end %>
