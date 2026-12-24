@@ -4,7 +4,7 @@
       url: block.persisted? ? polymorphic_path([ node, block ]) : polymorphic_path([ node, :blocks ]),
       method: block.persisted? ? :patch : :post, multipart: true, builder: Exposit::Admin::FormBuilder do |form| %>
   <% if blockable.errors.any? %>
-    <ul class="dark-red" role="alert">
+    <ul class="text-danger" role="alert">
       <% blockable.errors.each do |error| %>
         <li><%= error.full_message %></li>
       <% end %>

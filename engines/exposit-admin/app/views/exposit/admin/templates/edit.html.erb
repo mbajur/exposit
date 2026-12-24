@@ -6,15 +6,15 @@
 <div class="template-editor" data-controller="template-editor"
      data-action="turbo:submit-end->template-editor#saved keydown@window->template-editor#saveShortcut">
   <%= form_with model: @template, id: "template_form", class: "template-editor__code", builder: Exposit::Admin::FormBuilder do |form| %>
-    <div class="flex flex-wrap flex-nowrap-ns items-center ph3 pv2 bb b--light-gray" style="gap:.75rem">
-      <%= link_to "←", template_path(@template), class: "link gray hover-black f4", title: "Back to templates", aria: { label: "Back to templates" } %>
-      <h1 class="ma0 f3 flex-auto truncate"><%= @template.name_was %></h1>
-      <span class="f6 gray" role="status" data-template-editor-target="status"><%= notice %></span>
+    <div class="flex flex-wrap xs:flex-nowrap items-center px-4 py-2 border-b border-line" style="gap:.75rem">
+      <%= link_to "←", template_path(@template), class: "no-underline transition-[color] ease-in focus:outline focus:outline-dotted focus:outline-current text-muted hover:text-black focus:text-black text-xl", title: "Back to templates", aria: { label: "Back to templates" } %>
+      <h1 class="m-0 text-2xl flex-auto truncate"><%= @template.name_was %></h1>
+      <span class="text-sm text-muted" role="status" data-template-editor-target="status"><%= notice %></span>
       <%# Looks like the tabs in formatted_nodes/_tabbed. %>
-      <div class="flex ttl gray" style="gap:.1rem">
+      <div class="flex lowercase text-muted" style="gap:.1rem">
         <% [ %w[ Settings template_settings ], %w[ Help template_help ] ].each_with_index do |(label, dialog), index| %>
           <% if index.positive? %><span>,</span><% end %>
-          <%= tag.button label, type: "button", class: "button-reset bn bg-transparent pa0 pointer ttl gray link underline-hover",
+          <%= tag.button label, type: "button", class: "border-0 bg-transparent p-0 cursor-pointer lowercase text-muted no-underline transition-[color] ease-in focus:outline focus:outline-dotted focus:outline-current hover:underline focus:underline",
                 aria: { haspopup: "dialog" }, data: { action: "template-editor#openDialog", template_editor_dialog_param: dialog } %>
         <% end %>
       </div>
@@ -25,12 +25,12 @@
       <%= render "exposit/admin/templates/errors", template: @template %>
     </div>
 
-    <%= form.label :layout, "Layout (Liquid)", class: "clip" %>
+    <%= form.label :layout, "Layout (Liquid)", class: "sr-only fixed" %>
     <%= form.textarea :layout, spellcheck: false, data: { controller: "code-editor" } %>
 
     <dialog id="template_settings" class="template-editor__dialog" aria-labelledby="template_settings_title"
             data-template-editor-target="settings" data-action="click->template-editor#closeDialogOnBackdrop">
-      <h2 id="template_settings_title" class="f3 mt0">Template settings</h2>
+      <h2 id="template_settings_title" class="text-2xl mt-0">Template settings</h2>
 
       <%= form.group do %>
         <%= form.label :name %>
@@ -39,7 +39,7 @@
 
       <%= form.group do %>
         <%= form.checkbox_wrap do %>
-          <%= form.checkbox :active, class: "mr2 mt1" %>
+          <%= form.checkbox :active, class: "mr-2 mt-1" %>
           <div>
             <%= form.checkbox_label :active %>
             <%= form.hint { "Replaces the currently active template." } %>
@@ -47,7 +47,7 @@
         <% end %>
       <% end %>
 
-      <div class="flex justify-between items-center mt3">
+      <div class="flex justify-between items-center mt-4">
         <button type="submit" form="template_destroy">Destroy this template</button>
         <button type="button" data-action="template-editor#closeDialog">Done</button>
       </div>
@@ -57,11 +57,11 @@
   <dialog id="template_help" class="template-editor__dialog" aria-labelledby="template_help_title"
           data-action="click->template-editor#closeDialogOnBackdrop">
     <%# Focused on opening, as focusing the button would scroll a long list to its end. %>
-    <h2 id="template_help_title" class="f3 mt0 outline-0" tabindex="-1" autofocus>Help</h2>
+    <h2 id="template_help_title" class="text-2xl mt-0 outline-none" tabindex="-1" autofocus>Help</h2>
 
     <%= render "exposit/admin/templates/help" %>
 
-    <div class="flex justify-end mt3">
+    <div class="flex justify-end mt-4">
       <button type="button" data-action="template-editor#closeDialog">Done</button>
     </div>
   </dialog>

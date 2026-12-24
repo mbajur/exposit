@@ -1,9 +1,9 @@
 <%# The name's link covers the whole box (application.css). %>
-<%= tag.li id: dom_id(template), class: [ "template-box relative pa3 ba", template.active? ? "b--dark-green" : "b--moon-gray" ] do %>
+<%= tag.li id: dom_id(template), class: [ "template-box relative p-4 border", template.active? ? "template-box--active border-active" : "border-line-strong" ] do %>
   <strong class="template-box__name" title="<%= template.name %>">
     <%= link_to template.name, template_path(template), class: "no-underline", data: { turbo_frame: "node_panel" } %>
   </strong>
 
-  <div class="f6 gray mt1">Updated <%= time_ago_in_words(template.updated_at) %> ago</div>
-  <% if template.active? %><div class="mt1"><%= active_badge template %></div><% end %>
+  <div class="text-sm text-muted mt-1">Updated <%= time_ago_in_words(template.updated_at) %> ago</div>
+  <% if template.active? %><div class="mt-1"><%= active_badge template %></div><% end %>
 <% end %>

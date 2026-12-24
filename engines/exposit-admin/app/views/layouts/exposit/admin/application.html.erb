@@ -1,22 +1,22 @@
 <%# A view can hide or replace this with page_frame (Exposit::Admin::LayoutHelper). %>
 <% if page_frame_top_bar == true %>
   <% content_for :menu do %>
-    <nav id="admin-menu" class="flex items-center pv3 mb3 bb b--light-gray" aria-label="Admin">
-      <span class="ba br-pill ph1 f4 ttl mr4">Exposit</span>
+    <nav id="admin-menu" class="flex items-center py-4 mb-4 border-b border-line" aria-label="Admin">
+      <span class="border rounded-full px-1 text-xl lowercase mr-8">Exposit</span>
 
       <div>
         <%= admin_menu_link "Index", nodes_path, active: %w[nodes exhibits links files blocks page_settings options] %>
-        <span class="gray">,</span>
+        <span class="text-muted">,</span>
         <%= admin_menu_link "Template", templates_path, active: %w[templates] %>
-        <span class="gray">,</span>
+        <span class="text-muted">,</span>
         <%= admin_menu_link "Settings", settings_path, active: %w[settings] %>
-        <span class="gray">,</span>
+        <span class="text-muted">,</span>
         <%= admin_menu_link "Website ↗", exposit_front.root_path, active: %w[] %>
       </div>
 
       <span class="flex-auto"></span>
-      <span class="f6 gray"><%= current_user&.email %></span>
-      <%= button_to "Sign out", destroy_user_session_path, method: :delete, form_class: "dib ml3", class: "f6" %>
+      <span class="text-sm text-muted"><%= current_user&.email %></span>
+      <%= button_to "Sign out", destroy_user_session_path, method: :delete, form_class: "inline-block ml-4", class: "text-sm" %>
     </nav>
   <% end %>
 <% elsif page_frame_top_bar %>

@@ -1,8 +1,8 @@
 <% if (formats = template.formats).any? %>
-  <dl class="f6">
-    <dt class="b">Formats</dt>
+  <dl class="text-sm">
+    <dt class="font-bold">Formats</dt>
     <% formats.each_value do |format| %>
-      <dd class="ml3 mv1">
+      <dd class="ml-4 my-1">
         <code><%= format.key %></code>
         <% if (options = format.option_definitions).any? %>
           –
@@ -12,5 +12,5 @@
     <% end %>
   </dl>
 <% else %>
-  <p class="f6">Formats: <span class="gray">none</span></p>
+  <p class="text-sm">Formats: <span class="text-muted">none</span></p>
 <% end %>

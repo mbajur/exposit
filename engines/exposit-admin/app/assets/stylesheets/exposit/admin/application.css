@@ -18,11 +18,6 @@
   color: #aaa;
 }
 
-/* Tachyons has no object-fit */
-.media-thumbnail {
-  object-fit: cover;
-}
-
 /* Code editor */
 [data-code-editor-view] {
   border: 1px solid #ccc;
@@ -101,10 +96,6 @@
   padding: 0.25rem 0;
 }
 
-.contextmenu[hidden] {
-  display: none;
-}
-
 .contextmenu a {
   display: block;
   padding: 0.3rem 0.75rem;
@@ -126,16 +117,6 @@
 }
 
 /* Media previews in the node tree */
-.node-media-preview {
-  display: block;
-  margin: -0.5rem 0 1rem 1.5rem;
-}
-
-/* Tachyons' display classes would override [hidden] */
-.node-media-preview[hidden] {
-  display: none;
-}
-
 .media-preview-placeholder {
   animation: media-preview-pulse 1.2s ease-in-out infinite alternate;
 }
@@ -272,7 +253,7 @@ body:has(.template-editor) {
 }
 
 .template-editor__dialog {
-  box-sizing: border-box;
+  margin: auto;
   width: min(39rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: 1.5rem;
@@ -301,7 +282,7 @@ body:has(.template-editor) {
     border-color: #555;
   }
 
-  &.b--dark-green:hover {
+  &.template-box--active:hover {
     border-color: #137752;
   }
 

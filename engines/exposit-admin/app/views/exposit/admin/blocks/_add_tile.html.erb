@@ -1,24 +1,24 @@
-<li id="<%= dom_id node, :add_block %>" class="mr3 mb3">
+<li id="<%= dom_id node, :add_block %>" class="mr-4 mb-4">
   <details class="add-block relative" data-controller="disclosure">
-    <summary class="add-block__tile pointer flex flex-column items-center justify-center w4 h4 ba b--dashed b--moon-gray mid-gray hover-black">
-      <span class="f2 lh-solid">+</span>
-      <span class="f6 mt1">Add block</span>
+    <summary class="add-block__tile box-content cursor-pointer flex flex-col items-center justify-center w-32 h-32 border border-dashed border-line-strong text-subdued hover:text-black focus:text-black">
+      <span class="text-4xl leading-none">+</span>
+      <span class="text-sm mt-1">Add block</span>
     </summary>
 
-    <ul class="add-block__menu list pl0 ma0 absolute left-0 z-2 bg-white ba b--light-gray shadow-4 w4" role="menu">
+    <ul class="add-block__menu list-none pl-0 m-0 absolute left-0 z-2 bg-white border border-line shadow-[2px_2px_8px_rgb(0_0_0/0.2)] w-32" role="menu">
       <li role="none">
         <label for="<%= dom_id node, :media_upload_file %>" role="menuitem" tabindex="0"
-               class="db pointer ph3 pv2 hover-bg-near-white"
+               class="block cursor-pointer px-4 py-2 hover:bg-highlight focus:bg-highlight"
                data-action="click->disclosure#close keydown.enter->disclosure#activate keydown.space->disclosure#activate">
           Media
-          <span class="db f7 gray">Images or videos, several at once</span>
+          <span class="block text-xs text-muted">Images or videos, several at once</span>
         </label>
       </li>
       <li role="none">
         <%= link_to new_polymorphic_path([ node, :block ], type: "Text"), role: "menuitem",
-              class: "db ph3 pv2 black no-underline hover-bg-near-white", data: { turbo_frame: "node_panel" } do %>
+              class: "block px-4 py-2 text-black no-underline hover:bg-highlight focus:bg-highlight", data: { turbo_frame: "node_panel" } do %>
           Text
-          <span class="db f7 gray">Rich text</span>
+          <span class="block text-xs text-muted">Rich text</span>
         <% end %>
       </li>
     </ul>

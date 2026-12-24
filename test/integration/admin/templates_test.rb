@@ -13,14 +13,14 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "#admin-menu", count: 0
-    assert_select "body > div.overflow-auto:not(.ph3) > .template-editor"
+    assert_select "body > div.overflow-auto:not(.px-4) > .template-editor"
     assert_select ".template-editor[data-controller=template-editor]" do
       assert_select "form#template_form.template-editor__code" do
         assert_select "textarea[name='template[layout]'][data-controller=code-editor]"
         assert_select "input[type=submit][value='Save changes']"
         assert_select "a[href=?][aria-label='Back to templates']", exposit_admin.template_path(@template)
         { "Settings" => "template_settings", "Help" => "template_help" }.each do |label, dialog|
-          assert_select "button.ttl[type=button][aria-haspopup=dialog][data-action='template-editor#openDialog'][data-template-editor-dialog-param=#{dialog}]", label
+          assert_select "button.lowercase[type=button][aria-haspopup=dialog][data-action='template-editor#openDialog'][data-template-editor-dialog-param=#{dialog}]", label
         end
       end
       assert_select ".template-editor__divider[role=separator][data-action*='template-editor#resizeStart']"
@@ -34,7 +34,7 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
     assert_select "form#template_form dialog#template_settings" do
       assert_select "input[name='template[name]'][value=Default]"
       assert_select "input[type=checkbox][name='template[active]']"
-      assert_select "label.ttl[for=template_name]"
+      assert_select "label.lowercase[for=template_name]"
       assert_select ".template-help", count: 0
     end
     assert_select "dialog input[name='template[layout]'], dialog textarea[name='template[layout]']", count: 0
@@ -71,7 +71,7 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
     get exposit_admin.templates_path
 
     assert_select "#admin-menu"
-    assert_select "body > div.ph3.ph5-ns"
+    assert_select "body > div.px-4.xs\\:px-16"
   end
 
   test "the new template form keeps the plain page with the full screen editor" do
@@ -148,13 +148,13 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
         assert_select "a", 1
         assert_select "a[href=?][data-turbo-frame=node_panel]", exposit_admin.template_path(@template), "Default"
         assert_select "div", /Updated less than a minute ago/
-        assert_select "span.br-pill", "Active"
+        assert_select "span.rounded-full", "Active"
       end
-      assert_select "li#template_#{other.id} span.br-pill", count: 0
+      assert_select "li#template_#{other.id} span.rounded-full", count: 0
       assert_select "code, form, button", count: 0
       assert_select "> li:last-child a[href=?]", exposit_admin.new_template_path, /Add template/
     end
-    assert_select "p.dark-red", count: 0
+    assert_select "p.text-danger", count: 0
   end
 
   test "without a selection the panel explains the page, as the nodes index does" do
@@ -162,7 +162,7 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
 
     assert_select "turbo-frame#node_panel[data-turbo-action=advance] h2", "Templates"
     assert_select "head meta[name=turbo-cache-control][content=no-cache]"
-    assert_select "article, style", count: 0
+    assert_select "article, body style", count: 0
   end
 
   test "an unknown template is not found" do
@@ -187,7 +187,7 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
     assert_select "#node_panel style", /#template_#{@template.id} \{/
     assert_select "#node_panel article" do
       assert_select "h1", "Default"
-      assert_select "span.br-pill", count: 0
+      assert_select "span.rounded-full", count: 0
       assert_select "time", "January 5, 2026, 09:30 UTC"
       assert_select "time", "February 6, 2026, 10:45 UTC"
       assert_select "dd", /gallery\s+–\s+size \(sm \| lg, default sm\)/
@@ -205,7 +205,7 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
     @template.update!(active: true)
     get exposit_admin.template_path(@template)
 
-    assert_select "article span.br-pill", "Active"
+    assert_select "article span.rounded-full", "Active"
     assert_select "article button", text: "Activate", count: 0
   end
 
@@ -226,12 +226,12 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
 
   test "the list warns when no template is active, and says when there are none" do
     get exposit_admin.templates_path
-    assert_select "p.dark-red", /No template is active/
+    assert_select "p.text-danger", /No template is active/
 
     @template.destroy!
     get exposit_admin.templates_path
     assert_select "p", /No templates yet/
-    assert_select "p.dark-red", count: 0
+    assert_select "p.text-danger", count: 0
     assert_select "a[href=?]", exposit_admin.new_template_path
   end
 
@@ -245,8 +245,8 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
     assert_not @template.reload.active?
     follow_redirect!
     assert_select "[role=status]", '"Other" is now the active template.'
-    assert_select "li#template_#{other.id}.b--dark-green"
-    assert_select "article span.br-pill", "Active"
+    assert_select "li#template_#{other.id}.template-box--active"
+    assert_select "article span.rounded-full", "Active"
   end
 
   test "a template that isn't valid can't be activated" do

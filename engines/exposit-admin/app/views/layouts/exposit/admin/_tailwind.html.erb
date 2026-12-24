@@ -1,0 +1,79 @@
+<%# Tailwind's Play CDN: compiles the classes found on the page in the browser, so there is no build step.
+    It must stay a plain script in the head, after the styles below: it then runs before the page is
+    first painted. Its utilities are in cascade layers, so application.css and Lexxy win over them. %>
+<style type="text/tailwindcss" data-turbo-track="reload">
+  @theme {
+    --breakpoint-xs: 30rem;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "avenir next", avenir, "helvetica neue", helvetica, ubuntu, roboto, noto, "segoe ui", arial, sans-serif;
+    --font-serif: serif;
+    --font-mono: Consolas, monaco, monospace;
+
+    /* Sizes only: the line height is inherited. */
+    --text-xs--line-height: initial;
+    --text-sm--line-height: initial;
+    --text-xl--line-height: initial;
+    --text-2xl--line-height: initial;
+    --text-4xl--line-height: initial;
+
+    --color-subdued: #555;
+    --color-muted: #777;
+    --color-line: #eee;
+    --color-line-strong: #ccc;
+    --color-highlight: #f4f4f4;
+    --color-active: #137752;
+    --color-success: #19a974;
+    --color-danger: #e7040f;
+  }
+
+  /* Text and form controls look the way browsers draw them, so what Preflight resets is given back. */
+  @layer base {
+    html {
+      line-height: 1.15;
+      tab-size: revert;
+      -webkit-tap-highlight-color: revert;
+    }
+
+    h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd {
+      margin: revert;
+      padding: revert;
+      font-size: revert;
+      font-weight: revert;
+      list-style: revert;
+    }
+
+    a {
+      color: revert;
+      text-decoration: revert;
+    }
+
+    hr {
+      color: revert;
+    }
+
+    button, input, select, textarea, ::file-selector-button {
+      padding: revert;
+      border: revert;
+      border-radius: revert;
+      background-color: revert;
+      color: revert;
+      line-height: 1.15;
+    }
+
+    /* With any border of ours, the browser no longer draws its own bar. */
+    progress {
+      border: revert;
+    }
+
+    ::placeholder {
+      color: revert;
+    }
+
+    /* Lexxy sizes the arrows in its toolbar this way. */
+    lexxy-editor ::before, lexxy-editor ::after {
+      box-sizing: revert;
+    }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"
+        integrity="sha384-t+qLIxS5zM/KF99/doWY+dxTsavdvgayaZt8A9ntLsUjEkiXzYl5M3Ij8zVFPL9j" crossorigin="anonymous" data-turbo-track="reload"></script>

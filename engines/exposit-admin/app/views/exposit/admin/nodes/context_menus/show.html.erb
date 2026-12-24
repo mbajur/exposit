@@ -1,5 +1,5 @@
 <%= turbo_frame_tag "contextmenu", target: "_top" do %>
-  <ul class="list pa0 ma0" role="menu">
+  <ul class="list-none p-0 m-0" role="menu">
     <li role="none"><%= link_to "Edit", edit_polymorphic_path(@node), role: "menuitem", data: { turbo_frame: "node_panel" } %></li>
     <% if @node.can_have_children? %>
       <li role="none"><%= link_to "Add child", node_child_types_path(@node), role: "menuitem", data: { turbo_frame: "node_panel" } %></li>
