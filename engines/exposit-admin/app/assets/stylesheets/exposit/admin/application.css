@@ -41,6 +41,11 @@
   &:focus-visible {
     color: #000;
   }
+
+  /* With a mouse, a right-click opens the menu. Touch devices have none, however wide they are. */
+  @media (width >= 48rem) and (hover: hover) and (pointer: fine) {
+    display: none;
+  }
 }
 
 .tree-handle[aria-expanded] {

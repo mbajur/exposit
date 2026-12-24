@@ -1,11 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 
-// One menu for all rows, loaded from the row's data-contextmenu-url. Opens with a right-click on the row
-// or with its "⋯" button, at its final size with a placeholder for the entries; on phones it's a sheet at the bottom of the screen (application.css).
+// One menu for all rows, loaded from the row's data-contextmenu-url. Opens with a right-click on the row,
+// the keyboard's menu key or Shift+F10, or the row's "⋯" button, which is hidden where there's a mouse. It has
+// its final size from the start, with a placeholder for the entries; on phones it's a sheet at the bottom of
+// the screen (application.css).
 const TIMEOUT = 10000
 
 export default class extends Controller {
-  static targets = [ "menu", "frame", "button", "placeholder", "error" ]
+  static targets = [ "menu", "frame", "button", "title", "placeholder", "error" ]
 
   disconnect() {
     this.close()
@@ -17,6 +19,18 @@ export default class extends Controller {
 
     event.preventDefault()
     this.#openFor(row, { x: event.clientX, y: event.clientY })
+  }
+
+  // Browsers send "contextmenu" for the menu key, and for Shift+F10 too, except on macOS.
+  openWithKey(event) {
+    const row = event.key === "F10" && event.shiftKey && event.target.closest("[data-contextmenu-url]")
+    if (!row) return
+
+    event.preventDefault()
+    if (!this.menuTarget.hidden) return
+
+    const { left, bottom } = event.target.getBoundingClientRect()
+    this.#openFor(row, { x: left, y: bottom })
   }
 
   toggle({ currentTarget: button }) {
@@ -49,7 +63,7 @@ export default class extends Controller {
     row.closest("[data-sortable-target~='item']")
       .dispatchEvent(new CustomEvent("sortable:move", { bubbles: true, detail: { direction: params.direction } }))
     row.scrollIntoView({ block: "nearest" })
-    this.#focusButton(row)
+    this.#focusRow(row)
   }
 
   close() {
@@ -75,7 +89,7 @@ export default class extends Controller {
 
     if (event.key === "Escape") {
       this.close()
-      this.#focusButton(this.#row)
+      this.#focusRow(this.#row)
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault()
       const items = this.#items
@@ -114,8 +128,11 @@ export default class extends Controller {
     return this.buttonTargets.some((button) => button.contains(target))
   }
 
-  #focusButton(row) {
-    this.buttonTargets.find((button) => row.contains(button))?.focus({ preventScroll: true })
+  #focusRow(row) {
+    const inRow = (element) => row.contains(element)
+    const button = this.buttonTargets.find(inRow)
+    const target = button?.offsetParent ? button : this.titleTargets.find(inRow)
+    target?.focus({ preventScroll: true })
   }
 
   #position() {

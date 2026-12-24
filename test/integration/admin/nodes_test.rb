@@ -113,6 +113,7 @@ class AdminNodesTest < ActionDispatch::IntegrationTest
 
     nodes.each do |node|
       assert_select "[data-contextmenu-url='#{exposit_admin.node_context_menu_path(node)}'] button[aria-haspopup=menu][aria-label=?]", "Actions for #{node.title}"
+      assert_select "[data-contextmenu-url='#{exposit_admin.node_context_menu_path(node)}'] a[data-contextmenu-target=title]", node.title
     end
     assert_select "[data-contextmenu-target=menu]", 1
   end

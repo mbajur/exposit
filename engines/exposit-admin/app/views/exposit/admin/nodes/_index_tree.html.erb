@@ -2,7 +2,7 @@
   <p>No pages yet.</p>
 <% else %>
   <div data-controller="contextmenu"
-       data-action="contextmenu->contextmenu#open click@window->contextmenu#closeOnClick pointerdown@window->contextmenu#closeOnTouch keydown@window->contextmenu#keydown scroll@document->contextmenu#closeOnScroll:capture resize@window->contextmenu#close">
+       data-action="contextmenu->contextmenu#open keydown->contextmenu#openWithKey click@window->contextmenu#closeOnClick pointerdown@window->contextmenu#closeOnTouch keydown@window->contextmenu#keydown scroll@document->contextmenu#closeOnScroll:capture resize@window->contextmenu#close">
     <%= render "exposit/admin/nodes/tree", nodes_by_parent: nodes_by_parent, parent: nil %>
 
     <div class="contextmenu" hidden data-contextmenu-target="menu"></div>
