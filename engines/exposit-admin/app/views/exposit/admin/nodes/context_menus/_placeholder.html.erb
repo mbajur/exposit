@@ -1,0 +1,19 @@
+<%# Shown until the menu is loaded, for each type of node, as not all have the same entries. The labels are
+    there but can't be seen, so it's as wide as the menu. contextmenu_controller.js copies it for each
+    opening and puts the node's title in. %>
+<% Node.types.each do |type| %>
+  <%= tag.template data: { contextmenu_target: "placeholder", type: type.name } do %>
+    <%= turbo_frame_tag "contextmenu", target: "_top",
+          data: { contextmenu_target: "frame", action: "turbo:frame-load->contextmenu#loaded turbo:frame-missing->contextmenu#failed turbo:fetch-request-error->contextmenu#failed" } do %>
+      <div aria-hidden="true" data-contextmenu-placeholder>
+        <%= render layout: "exposit/admin/nodes/context_menus/menu", locals: { node: type.new } do |label| %>
+          <span class="contextmenu__placeholder"><span><%= label %></span></span>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
+
+<template data-contextmenu-target="error">
+  <p class="contextmenu__error" role="alert">Couldn't load the menu.</p>
+</template>

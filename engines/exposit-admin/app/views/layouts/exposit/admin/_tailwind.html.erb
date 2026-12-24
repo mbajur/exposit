@@ -73,6 +73,90 @@
     lexxy-editor ::before, lexxy-editor ::after {
       box-sizing: revert;
     }
+
+    /* Touch devices: iOS draws buttons its own way, those that submit a form in blue, so they are drawn
+       here instead. border-0 marks the ones made to look like text or an icon. */
+    @media (pointer: coarse) {
+      button, input[type="submit"], input[type="file"], ::file-selector-button {
+        -webkit-appearance: none;
+        appearance: none;
+        color: #000;
+      }
+
+      :is(button, input[type="submit"]):not(.border-0, .tree-menu-button, :is(.contextmenu, .sheet, lexxy-editor, .cm-editor) *),
+      ::file-selector-button {
+        padding: 0.25rem 0.875rem;
+        border: 1px solid #767676;
+        border-radius: 3px;
+        background: #efefef;
+      }
+
+      :is(button, input)[type="submit"]:not(.border-0, .tree-menu-button, :is(.contextmenu, .sheet, lexxy-editor, .cm-editor) *) {
+        /* 36px high to the eye, 44px to the finger: the border takes taps but isn't painted. */
+        min-height: 2.75rem;
+        margin-inline: -4px;
+        padding: 0 0.75rem;
+        border: 4px solid transparent;
+        border-radius: 9999px;
+        background: #000 padding-box;
+        color: #fff;
+        text-transform: lowercase;
+        white-space: nowrap;
+
+        &:active {
+          background-color: #444;
+        }
+
+        &:disabled {
+          background-color: #666;
+        }
+
+        &:focus-visible {
+          outline: 2px solid #000;
+          outline-offset: -2px;
+        }
+      }
+
+      button[type="button"]:not(.border-0, .tree-menu-button, :is(.contextmenu, .sheet, lexxy-editor, .cm-editor) *) {
+        &:active {
+          background: #ccc;
+        }
+
+        &:disabled {
+          color: #666;
+        }
+
+        &:focus-visible {
+          outline: 2px solid #000;
+          outline-offset: 2px;
+        }
+      }
+    }
+
+    /* Phones: controls big enough for a finger, and text of at least 16px, or iOS zooms in on focus. */
+    @media (width < 48rem) {
+      input, select, textarea {
+        width: 100%;
+        min-height: 2.75rem;
+        font-size: 1rem;
+      }
+
+      input:is([type="checkbox"], [type="radio"]) {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        min-height: 0;
+      }
+
+      input[type="submit"] {
+        width: auto;
+      }
+
+      input[type="submit"], button:not(lexxy-editor *, .cm-editor *), ::file-selector-button {
+        min-height: 2.75rem;
+        padding-inline: 0.875rem;
+      }
+    }
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"

@@ -1,5 +1,9 @@
 <ul class="list-none p-0 m-0 flex flex-wrap items-center" style="gap:0.25rem" aria-busy="true" aria-label="Loading media">
   <% [ node.blocks_count, Exposit::Admin::Nodes::MediaPreviewsController::LIMIT ].min.times do %>
-    <li class="w-8 h-8 bg-highlight media-preview-placeholder"></li>
+    <li class="w-8 h-8 max-md:w-11 max-md:h-11 bg-highlight media-preview-placeholder"></li>
+  <% end %>
+  <%# Can take a line of its own on phones, so its place is kept too. %>
+  <% if (more = node.blocks_count - Exposit::Admin::Nodes::MediaPreviewsController::LIMIT).positive? %>
+    <li class="text-xs text-muted ml-1 md:hidden">+<%= more %></li>
   <% end %>
 </ul>

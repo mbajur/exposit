@@ -2,7 +2,7 @@
 <html>
   <head>
     <title><%= content_for(:title) || "Exposit" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Exposit">
     <meta name="mobile-web-app-capable" content="yes">
@@ -23,8 +23,8 @@
     <%= javascript_importmap_tags "exposit/admin/application" %>
   </head>
 
-  <body>
-    <div class="<%= "px-4 xs:px-16" unless page_frame_full_width? %> overflow-auto">
+  <body data-controller="visible-area">
+    <div class="<%= "px-4 md:px-16" unless page_frame_full_width? %> overflow-auto">
       <%= yield :menu %>
       <%= content_for?(:content) ? yield(:content) : yield %>
     </div>

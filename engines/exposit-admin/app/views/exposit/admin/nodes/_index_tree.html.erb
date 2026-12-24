@@ -2,16 +2,15 @@
   <p>No pages yet.</p>
 <% else %>
   <div data-controller="contextmenu"
-       data-action="contextmenu->contextmenu#open click@window->contextmenu#closeOnClick keydown@window->contextmenu#closeOnEscape scroll@document->contextmenu#close:capture resize@window->contextmenu#close turbo:frame-load->contextmenu#loaded">
+       data-action="contextmenu->contextmenu#open click@window->contextmenu#closeOnClick pointerdown@window->contextmenu#closeOnTouch keydown@window->contextmenu#keydown scroll@document->contextmenu#closeOnScroll:capture resize@window->contextmenu#close">
     <%= render "exposit/admin/nodes/tree", nodes_by_parent: nodes_by_parent, parent: nil %>
 
-    <div class="contextmenu" hidden data-contextmenu-target="menu">
-      <%= turbo_frame_tag "contextmenu", target: "_top", data: { contextmenu_target: "frame" } %>
-    </div>
+    <div class="contextmenu" hidden data-contextmenu-target="menu"></div>
+    <%= render "exposit/admin/nodes/context_menus/placeholder" %>
   </div>
 <% end %>
 
-<%= link_to node_types_path, class: "flex items-center", data: { turbo_frame: "node_panel" } do %>
-  <svg xmlns="http://www.w3.org/2000/svg" style="width:16px" class="mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M22 22H2V2h20v20ZM4 20h16V4H4v16Zm9-9h4v2h-4v4h-2v-4H7v-2h4V7h2v4Z" /></svg>
+<%= link_to node_types_path, class: "flex items-center max-md:min-h-12", data: { turbo_frame: "node_panel" } do %>
+  <svg xmlns="http://www.w3.org/2000/svg" style="width:16px" class="mr-2 max-md:mr-3" fill="currentColor" viewBox="0 0 24 24"><path d="M22 22H2V2h20v20ZM4 20h16V4H4v16Zm9-9h4v2h-4v4h-2v-4H7v-2h4V7h2v4Z" /></svg>
   <strong class="mr-2">Add node</strong>
 <% end %>

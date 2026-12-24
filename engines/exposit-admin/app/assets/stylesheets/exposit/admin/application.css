@@ -1,6 +1,7 @@
 /* Sortable lists */
 .sortable__handle {
   cursor: grab;
+  -webkit-user-select: none;
   user-select: none;
   font-family: monospace;
 }
@@ -9,7 +10,39 @@
   opacity: 0.4;
 }
 
+/* The handles that take a finger; the page scrolls from anywhere else. */
+[data-sortable-touch-value] > .sortable__item > .sortable__handle {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+/* A long press on a handle or a "⋯" would select text, on iOS also that of whatever is next to it. */
+@media (pointer: coarse) {
+  [data-sortable-touch-value],
+  .nodes,
+  .contextmenu {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
 /* Node tree */
+.tree-menu-button {
+  flex: none;
+  margin: -0.5rem 0 -0.5rem auto;
+  padding: 0.5rem;
+  border: 0;
+  background: none;
+  color: #777;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: #000;
+  }
+}
+
 .tree-handle[aria-expanded] {
   cursor: pointer;
 }
@@ -88,6 +121,8 @@
 /* Context menu */
 .contextmenu {
   position: fixed;
+  top: var(--contextmenu-top, 0);
+  left: var(--contextmenu-left, 0);
   z-index: 1000;
   min-width: 9rem;
   background: #fff;
@@ -96,28 +131,62 @@
   padding: 0.25rem 0;
 }
 
-.contextmenu a {
+/* Below the button it belongs to, not at the pointer. */
+.contextmenu--dropdown {
+  position: absolute;
+  inset: 100% 0 auto auto;
+}
+
+.contextmenu a,
+.contextmenu button,
+.contextmenu__placeholder {
   display: block;
+  width: 100%;
   padding: 0.3rem 0.75rem;
+  border: 0;
+  background: none;
   color: inherit;
+  text-align: left;
   text-decoration: none;
   white-space: nowrap;
 }
 
+.contextmenu button {
+  cursor: pointer;
+
+  &:disabled {
+    color: #aaa;
+    cursor: default;
+  }
+}
+
 .contextmenu a:hover,
-.contextmenu a:focus {
+.contextmenu a:focus,
+.contextmenu button:not(:disabled):hover,
+.contextmenu button:focus {
   background: #f4f4f4;
   outline: none;
 }
 
-.contextmenu__loading {
-  margin: 0;
-  padding: 0.3rem 0.75rem;
-  color: #aaa;
+.contextmenu__placeholder {
+  cursor: default;
+
+  > span {
+    border-radius: 2px;
+    background: #eee;
+    color: transparent;
+  }
 }
 
-/* Media previews in the node tree */
-.media-preview-placeholder {
+.contextmenu__error {
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  color: #e7040f;
+}
+
+/* Media previews in the node tree, and the bars above */
+.media-preview-placeholder,
+.contextmenu__placeholder > span {
   animation: media-preview-pulse 1.2s ease-in-out infinite alternate;
 }
 
@@ -128,7 +197,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .media-preview-placeholder {
+  .media-preview-placeholder,
+  .contextmenu__placeholder > span {
     animation: none;
   }
 }
@@ -313,4 +383,245 @@ body:has(.template-editor) {
 
 .template-box:hover .template-box__name a {
   text-decoration: underline;
+}
+
+/* Outside phones the panel is always next to its list. */
+.node-split__back {
+  display: none;
+}
+
+/* Phones */
+@media (width < 48rem) {
+  /* The screen is a fixed frame whose content scrolls, less the on-screen keyboard (visible_area_controller.js). */
+  body:has(.node-split, .template-editor, .form-actions) {
+    position: relative;
+    top: var(--visible-top, 0);
+    height: var(--visible-height, 100dvh);
+    overflow: hidden;
+
+    > div {
+      height: 100%;
+    }
+  }
+
+  /* The list or the panel. The hidden one keeps its place, and with it how far it was scrolled. */
+  .node-split {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 0;
+    margin-inline: -1rem;
+  }
+
+  .node-split:has(.node-split__back) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .node-split__back {
+    display: block;
+    justify-self: start;
+    padding: 0.875rem 1rem;
+  }
+
+  .node-split__tree,
+  .node-split__panel {
+    grid-area: -2 / 1;
+    padding-inline: 1rem;
+  }
+
+  .node-split__tree {
+    padding-top: 0.5rem;
+  }
+
+  /* The text editor's toolbar is too wide until its script has folded it. */
+  .node-split__panel {
+    overflow-x: hidden;
+  }
+
+  .node-split:not(:has([data-split-index])) .node-split__tree,
+  .node-split:has([data-split-index]) .node-split__back {
+    visibility: hidden;
+  }
+
+  /* On the list's own page the panel has only messages to show, above the list. */
+  .node-split:has([data-split-index]) {
+    .node-split__back,
+    [data-split-index] {
+      display: none;
+    }
+
+    .node-split__panel {
+      grid-row: 1;
+      padding-bottom: 0;
+    }
+  }
+
+  body:has(.node-split__back):not(:has([data-split-index])) #admin-menu {
+    display: none;
+  }
+
+  /* The save button stays at the bottom of the screen, also below a form shorter than that. */
+  .form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    margin: auto -1rem 0;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid #eee;
+    background: #fff;
+
+    /* The button brings some room of its own there (_tailwind.html.erb). */
+    @media (pointer: coarse) {
+      padding-block: 0.25rem;
+    }
+  }
+
+  :is(.node-split__panel, body > div):has(.form-actions) {
+    padding-bottom: 0;
+    scroll-padding-block: 1.5rem 6rem;
+  }
+
+  .node-split__panel:has(.form-actions),
+  .node-split__panel > :has(.form-actions),
+  .node-split__panel > * > form:has(.form-actions) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .node-split__panel > :has(.form-actions),
+  .node-split__panel > * > form:has(.form-actions) {
+    flex: 1 0 auto;
+  }
+
+  lexxy-editor {
+    --lexxy-toolbar-button-size: 2.75rem;
+
+    input {
+      font-size: 1rem;
+    }
+  }
+
+  /* Node tree */
+  .tree-menu-button {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0 -0.75rem 0 auto;
+    padding: 0;
+    font-size: 1.25rem;
+  }
+
+  .tree-handle[aria-expanded] {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      inset: -0.875rem -0.75rem -0.875rem -1rem;
+      content: "";
+    }
+  }
+
+  /* Menus: a sheet at the bottom of the screen, over a shade. */
+  .contextmenu:not([hidden], .contextmenu--dropdown) {
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: rgb(255 255 255 / 0.7);
+    cursor: pointer; /* or iOS sends no clicks from the shade */
+  }
+
+  .contextmenu a:focus:not(:focus-visible) {
+    background: none;
+  }
+
+  .contextmenu turbo-frame,
+  .sheet {
+    display: block;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 0.5rem 1rem 1.5rem;
+    border: 0;
+    border-top: 1px solid #ccc;
+    background: #fff;
+    box-shadow: 0 -4px 20px rgb(0 0 0 / 0.13);
+
+    p {
+      padding: 0.875rem 0;
+    }
+
+    a,
+    button,
+    .contextmenu__placeholder {
+      display: block;
+      width: 100%;
+      min-height: 3rem;
+      padding: 0.875rem 0;
+      border: 0;
+      border-top: 1px solid #eee;
+      background: none;
+      color: inherit;
+      text-align: left;
+      text-decoration: none;
+    }
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+
+    &:not([open]) {
+      display: none;
+    }
+
+    &::backdrop {
+      background: rgb(255 255 255 / 0.7);
+    }
+  }
+
+  /* Blocks: the menu takes the place of the tile, which can be at the very end of the page. */
+  .add-block__menu {
+    top: 0;
+    min-height: 100%;
+  }
+
+  /* Template editor: the code or the website */
+  .template-editor {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .template-editor[data-view="preview"] {
+    grid-template-rows: auto minmax(0, 1fr);
+
+    [data-code-editor-view] {
+      display: none !important; /* as important as CodeMirror's own */
+    }
+  }
+
+  .template-editor__divider,
+  .template-editor[data-view="code"] .template-editor__preview {
+    display: none;
+  }
+
+  .template-editor__errors:has(*) {
+    max-height: 30dvh;
+  }
+
+  .template-editor__view[aria-pressed="true"] {
+    color: #000;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  [data-code-editor-view],
+  .template-editor__code [data-code-editor-view] {
+    font-size: 1rem;
+  }
+
+  .template-editor__dialog {
+    max-height: calc(var(--visible-height, 100dvh) - 2rem);
+    padding: 1rem;
+    overflow-wrap: anywhere;
+  }
 }

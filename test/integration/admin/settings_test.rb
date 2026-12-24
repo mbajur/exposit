@@ -115,6 +115,23 @@ class AdminSettingsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a failed save keeps the section marked" do
+    save_settings domain: "not a domain"
+    assert_select "#node_panel nav a[aria-current=page]", "General"
+  end
+
+  test "the top bar has a sign out button for wide screens, and one behind the email for phones" do
+    get exposit_admin.settings_general_path
+
+    sign_out = "form[action='#{exposit_admin.destroy_user_session_path}'] input[name=_method][value=delete]"
+    assert_select "#admin-menu #{sign_out}", 2
+    assert_select "#admin-menu > form.max-md\\:hidden", 1
+    assert_select "#admin-menu > details.md\\:hidden[data-controller=disclosure]:not([open])" do
+      assert_select "summary", /admin@example\.com/
+      assert_select sign_out, 1
+    end
+  end
+
   test "another site's favicon can't be changed" do
     other = create_site(domain: "other.example.com", favicon: uploaded("pixel.png", "image/png"))
 
@@ -125,6 +142,17 @@ class AdminSettingsTest < ActionDispatch::IntegrationTest
     host! other.domain
     save_settings favicon: ""
     assert other.reload.favicon.attached?
+  end
+
+  test "the sections are shown above the form on phones, with no list to go back to" do
+    get exposit_admin.settings_general_path
+
+    links = [ ".node-split__tree nav", "#node_panel nav" ].map { |nav| css_select("#{nav} a").map { [ it.text, it["href"], it["aria-current"] ] } }
+    assert_equal [ [ "General", exposit_admin.settings_general_path, "page" ] ], links.first
+    assert_equal links.first, links.last
+    assert_equal "General", css_select("#node_panel nav").text.squish, "no comma after the last section"
+    assert_select ".node-split__back", 0
+    assert_select "[data-split-index]", 0
   end
 
   private

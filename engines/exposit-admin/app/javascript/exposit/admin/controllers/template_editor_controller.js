@@ -9,7 +9,7 @@ const KEY_STEP = 2
 // The template editor page: a resizable split between the Liquid editor and the website preview,
 // the settings and help dialogs, and saving (button or ⌘S / Ctrl+S), which reloads the preview.
 export default class extends Controller {
-  static targets = [ "frame", "divider", "settings", "status" ]
+  static targets = [ "frame", "divider", "settings", "status", "view" ]
 
   connect() {
     this.#setWidth(Number(localStorage.getItem(WIDTH_KEY)) || DEFAULT_WIDTH)
@@ -57,6 +57,12 @@ export default class extends Controller {
   resetWidth() {
     localStorage.removeItem(WIDTH_KEY)
     this.#setWidth(DEFAULT_WIDTH)
+  }
+
+  // Phones only have room for the code or the preview.
+  showView({ currentTarget, params }) {
+    this.element.dataset.view = params.view
+    this.viewTargets.forEach((button) => button.setAttribute("aria-pressed", button === currentTarget))
   }
 
   // Dialogs (settings, help). The opening button names its dialog's id.

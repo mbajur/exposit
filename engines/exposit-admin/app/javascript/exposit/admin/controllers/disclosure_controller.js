@@ -10,12 +10,16 @@ export default class extends Controller {
         this.element.querySelector("summary").focus()
       }
     }
+    // iOS sends no clicks from places that don't react to them.
+    this.touchOutside = (event) => { if (event.pointerType === "touch") this.outside(event) }
     document.addEventListener("click", this.outside)
+    document.addEventListener("pointerdown", this.touchOutside)
     document.addEventListener("keydown", this.escape)
   }
 
   disconnect() {
     document.removeEventListener("click", this.outside)
+    document.removeEventListener("pointerdown", this.touchOutside)
     document.removeEventListener("keydown", this.escape)
   }
 

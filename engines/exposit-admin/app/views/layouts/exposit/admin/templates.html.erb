@@ -3,7 +3,7 @@
 <% turbo_exempts_page_from_cache %>
 <% content_for :content do %>
   <%= render layout: "layouts/exposit/admin/split",
-        locals: { list: render("exposit/admin/templates/list", templates: templates) } do %>
+        locals: { list: render("exposit/admin/templates/list", templates: templates), back: [ "templates", templates_path ] } do %>
     <%= yield %>
   <% end %>
 <% end %>

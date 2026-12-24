@@ -1,5 +1,5 @@
-<%= tag.div id: dom_id(node, :node), class: "flex items-center mt-2 mb-4",
-      data: { contextmenu_url: node_context_menu_path(node) } do %>
+<%= tag.div id: dom_id(node, :node), class: "flex items-center mt-2 mb-4 max-md:my-0 max-md:min-h-12",
+      data: { contextmenu_url: node_context_menu_path(node), contextmenu_type: node.type, contextmenu_title: node.title } do %>
   <% toggle = if local_assigns[:children] || local_assigns[:media]
        folded = local_assigns[:folded]
        controls = [ (dom_id(node, :media_preview) if local_assigns[:media]), (dom_id(node, :children) if local_assigns[:children]) ]
@@ -8,15 +8,21 @@
          data: { tree_node_target: "toggle",
                  action: "click->tree-node#toggle keydown.enter->tree-node#toggle:prevent keydown.space->tree-node#toggle:prevent" } }
      end %>
-  <%= sortable_handle_tag(class: "flex mr-2 tree-handle", title: node.model_name.human, **toggle.to_h) do %>
+  <%= sortable_handle_tag(class: "flex mr-2 tree-handle max-md:mr-3", title: node.model_name.human, **toggle.to_h) do %>
     <%= render "exposit/admin/nodes/icons/#{node.model_name.element}", node: node %>
   <% end %>
 
-  <strong class="mr-2"><%= link_to node.title, edit_polymorphic_path(node), data: { turbo_frame: "node_panel" } %></strong>
+  <%# On phones the badges follow the title's last word, so both can use the whole width. %>
+  <div class="contents max-md:block max-md:flex-1 max-md:min-w-0 max-md:wrap-anywhere">
+    <strong class="mr-2"><%= link_to node.title, edit_polymorphic_path(node), class: "text-black no-underline hover:underline focus-visible:underline max-md:py-3.5", data: { turbo_frame: "node_panel" } %></strong>
 
-  <div class="flex mr-2" style="gap:0.3rem">
-    <%= home_badge node %>
-    <%= hidden_badge node %>
-    <%= draft_badge node %>
+    <div class="flex max-md:inline-flex mr-2" style="gap:0.3rem">
+      <%= home_badge node %>
+      <%= hidden_badge node %>
+      <%= draft_badge node %>
+    </div>
   </div>
+
+  <button type="button" class="tree-menu-button" title="Actions" aria-label="Actions for <%= node.title %>" aria-haspopup="menu"
+          data-contextmenu-target="button" data-action="contextmenu#toggle">⋯</button>
 <% end %>

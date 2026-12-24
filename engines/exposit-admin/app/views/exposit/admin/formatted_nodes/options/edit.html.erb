@@ -29,8 +29,8 @@
           <div class="mb-4">
             <% case option.type %>
             <% when :bool %>
-              <%= form.checkbox option.name, checked: @values[option.name] %>
-              <%= form.label option.name, option.label %>
+              <%= form.checkbox option.name, checked: @values[option.name], class: "max-md:align-middle" %>
+              <%= form.label option.name, option.label, class: "max-md:inline-block max-md:py-3 max-md:align-middle" %>
             <% when :enum %>
               <%= form.label option.name, option.label, class: "block mb-1" %>
               <%= form.select option.name, option.values, selected: @values[option.name] %>
@@ -44,7 +44,9 @@
           </div>
         <% end %>
 
-        <%= form.submit "Update format settings" %>
+        <div class="form-actions">
+          <%= form.submit "Update format settings" %>
+        </div>
       <% end %>
     <% else %>
       <p>The <code><%= @format.key %></code> format doesn't declare any options.</p>

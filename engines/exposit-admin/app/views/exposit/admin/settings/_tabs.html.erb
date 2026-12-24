@@ -1,0 +1,6 @@
+<%# The sections of _list on phones, which have no room for it beside the form. Looks like formatted_nodes/_tabbed. %>
+<nav class="md:hidden flex flex-wrap -mx-4 px-4 border-b border-line lowercase text-muted" aria-label="Settings" style="gap:.1rem">
+  <% settings_sections.each_with_index do |(label, path, current), index| %>
+    <span class="inline-flex py-3"><%= link_to label, path, class: admin_tab_class(current), aria: { current: ("page" if current) } %><%= "," if index < settings_sections.size - 1 %></span>
+  <% end %>
+</nav>

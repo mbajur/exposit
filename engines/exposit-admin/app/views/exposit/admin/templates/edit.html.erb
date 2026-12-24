@@ -2,18 +2,24 @@
 <% page_frame top_bar: false, full_width: true %>
 
 <%# The Liquid editor on the left (resizable), the live website on the right.
-    Name and "active" live in the settings dialog, inside the same form. %>
-<div class="template-editor" data-controller="template-editor"
+    Name and "active" live in the settings dialog, inside the same form.
+    Phones show the editor or the website, as data-view says. %>
+<div class="template-editor" data-controller="template-editor" data-view="code"
      data-action="turbo:submit-end->template-editor#saved keydown@window->template-editor#saveShortcut">
   <%= form_with model: @template, id: "template_form", class: "template-editor__code", builder: Exposit::Admin::FormBuilder do |form| %>
-    <div class="flex flex-wrap xs:flex-nowrap items-center px-4 py-2 border-b border-line" style="gap:.75rem">
-      <%= link_to "←", template_path(@template), class: "no-underline transition-[color] ease-in focus:outline focus:outline-dotted focus:outline-current text-muted hover:text-black focus:text-black text-xl", title: "Back to templates", aria: { label: "Back to templates" } %>
-      <h1 class="m-0 text-2xl flex-auto truncate"><%= @template.name_was %></h1>
-      <span class="text-sm text-muted" role="status" data-template-editor-target="status"><%= notice %></span>
+    <div class="flex flex-wrap md:flex-nowrap items-center gap-3 px-4 py-2 border-b border-line max-md:gap-y-0 max-md:pb-0">
+      <%= link_to "←", template_path(@template), class: "no-underline transition-[color] ease-in focus:outline focus:outline-dotted focus:outline-current text-muted hover:text-black focus:text-black text-xl max-md:-ml-4 max-md:-mr-3 max-md:px-4 max-md:py-3", title: "Back to templates", aria: { label: "Back to templates" } %>
+      <h1 class="m-0 text-2xl flex-auto truncate max-md:flex-1"><%= @template.name_was %></h1>
+      <span class="text-sm text-muted max-md:order-last max-md:ml-auto" role="status" data-template-editor-target="status"><%= notice %></span>
       <%# Looks like the tabs in formatted_nodes/_tabbed. %>
-      <div class="flex lowercase text-muted" style="gap:.1rem">
+      <div class="flex lowercase text-muted max-md:order-1" style="gap:.1rem">
+        <% %w[ code preview ].each do |view| %>
+          <%= tag.button view, type: "button", class: "template-editor__view md:hidden border-0 bg-transparent px-0 cursor-pointer lowercase text-muted",
+                aria: { pressed: view == "code" }, data: { action: "template-editor#showView", template_editor_target: "view", template_editor_view_param: view } %>
+          <span class="md:hidden self-center">,</span>
+        <% end %>
         <% [ %w[ Settings template_settings ], %w[ Help template_help ] ].each_with_index do |(label, dialog), index| %>
-          <% if index.positive? %><span>,</span><% end %>
+          <% if index.positive? %><span class="max-md:self-center">,</span><% end %>
           <%= tag.button label, type: "button", class: "border-0 bg-transparent p-0 cursor-pointer lowercase text-muted no-underline transition-[color] ease-in focus:outline focus:outline-dotted focus:outline-current hover:underline focus:underline",
                 aria: { haspopup: "dialog" }, data: { action: "template-editor#openDialog", template_editor_dialog_param: dialog } %>
         <% end %>
@@ -47,9 +53,9 @@
         <% end %>
       <% end %>
 
-      <div class="flex justify-between items-center mt-4">
+      <div class="flex max-md:flex-wrap justify-between items-center gap-3 mt-4">
         <button type="submit" form="template_destroy">Destroy this template</button>
-        <button type="button" data-action="template-editor#closeDialog">Done</button>
+        <button type="button" class="flex-none max-md:ml-auto" data-action="template-editor#closeDialog">Done</button>
       </div>
     </dialog>
   <% end %>

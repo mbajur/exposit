@@ -1,6 +1,6 @@
 <%= form_with(model: [node], builder: Exposit::Admin::FormBuilder) do |form| %>
   <% if node.errors.any? %>
-    <div style="color: red">
+    <div style="color: red" role="alert">
       <h2><%= pluralize(node.errors.count, "error") %> prohibited this <%= node.model_name.human.downcase %> from being saved:</h2>
 
       <ul>
@@ -53,9 +53,9 @@
         </div>
       <% end %>
     <% end %>
+  </div>
 
-    <div>
-      <%= form.submit %>
-    </div>
+  <div class="form-actions">
+    <%= form.submit %>
   </div>
 <% end %>

@@ -2,7 +2,7 @@
 <%= link_to polymorphic_path([ node, :blocks ]), class: "no-underline inline-flex flex-wrap items-center align-top", style: "gap:0.25rem",
       draggable: false, aria: { label: "Media – #{node.title}" }, data: { turbo_frame: "node_panel" } do %>
   <% blocks.each do |block| %>
-    <span class="w-8 h-8 bg-highlight" title="<%= block_label(block) %>">
+    <span class="w-8 h-8 max-md:w-11 max-md:h-11 bg-highlight" title="<%= block_label(block) %>">
       <%= render "exposit/admin/nodes/media_previews/#{block.blockable_name}", block: block %>
     </span>
   <% end %>

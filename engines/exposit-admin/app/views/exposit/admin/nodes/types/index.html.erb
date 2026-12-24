@@ -1,12 +1,12 @@
 <% heading = @parent ? "Add child to #{@parent.title}" : "Add node" %>
 <% content_for :title, heading %>
 
-<h1><%= heading %></h1>
+<h1 class="max-md:mt-0 wrap-anywhere"><%= heading %></h1>
 
 <ul>
   <% Node::TYPES.each do |type| %>
-    <li><%= link_to type.constantize.model_name.human, new_node_path(parent_id: @parent&.id, type: type), data: { turbo_frame: "node_panel" } %></li>
+    <li><%= link_to type.constantize.model_name.human, new_node_path(parent_id: @parent&.id, type: type), class: "max-md:inline-block max-md:py-3", data: { turbo_frame: "node_panel" } %></li>
   <% end %>
 </ul>
 
-<%= link_to "Back to index", nodes_path, data: { turbo_frame: "node_panel" } %>
+<%= link_to "Back to index", nodes_path, class: "max-md:hidden", data: { turbo_frame: "node_panel" } %>

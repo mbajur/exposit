@@ -1,6 +1,6 @@
 <% content_for :title, "Sign in" %>
 
-<div class="max-w-64 mx-auto mt-16">
+<div class="max-w-64 mx-auto mt-16 max-md:max-w-none max-md:mt-8">
   <h1 class="text-2xl">Sign in</h1>
 
   <% if alert %><p class="text-danger" role="alert"><%= alert %></p><% end %>
@@ -18,8 +18,8 @@
     </div>
 
     <div class="mb-4">
-      <%= form.checkbox :remember_me, checked: true %>
-      <%= form.label :remember_me, "Keep me signed in" %>
+      <%= form.checkbox :remember_me, checked: true, class: "max-md:align-middle" %>
+      <%= form.label :remember_me, "Keep me signed in", class: "max-md:inline-block max-md:py-3 max-md:align-middle" %>
     </div>
 
     <%= form.submit "Sign in" %>
