@@ -1,0 +1,8 @@
+<%# Shared by the menu and its placeholder, so both have the same rows. Yields each label and its entry,
+    in that order: Rails takes a symbol that comes first for the name of a layout section. %>
+<p class="font-bold m-0 truncate md:hidden" data-contextmenu-title><%= node.title %></p>
+<ul class="list-none p-0 m-0" role="menu">
+  <% node_menu_entries(node).each do |entry, label| %>
+    <li role="none"><%= yield label, entry %></li>
+  <% end %>
+</ul>

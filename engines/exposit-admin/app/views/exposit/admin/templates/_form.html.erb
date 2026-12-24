@@ -20,12 +20,12 @@
   </div>
 
   <div class="mb-4">
-    <%= form.checkbox :active %>
-    <%= form.label :active, "Active (replaces the currently active template)" %>
+    <%= form.checkbox :active, class: "max-md:align-middle" %>
+    <%= form.label :active, "Active (replaces the currently active template)", class: "max-md:inline-block max-md:max-w-4/5 max-md:py-3 max-md:align-middle" %>
   </div>
 
   <% unless local_assigns[:external_submit] %>
-    <div>
+    <div class="form-actions">
       <%= form.submit %>
     </div>
   <% end %>

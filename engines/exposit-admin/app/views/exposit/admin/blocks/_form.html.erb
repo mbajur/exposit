@@ -13,7 +13,9 @@
 
   <%= render "exposit/admin/blocks/forms/#{block.blockable_name}", form: form, block: block %>
 
-  <%= form.submit "#{block.persisted? ? "Update" : "Add"} #{blockable.model_name.human.downcase}" %>
+  <div class="form-actions">
+    <%= form.submit "#{block.persisted? ? "Update" : "Add"} #{blockable.model_name.human.downcase}" %>
+  </div>
 <% end %>
 
-<p><%= link_to "Back to blocks", polymorphic_path([ node, :blocks ]), data: { turbo_frame: "node_panel" } %></p>
+<p class="max-md:hidden"><%= link_to "Back to blocks", polymorphic_path([ node, :blocks ]), data: { turbo_frame: "node_panel" } %></p>

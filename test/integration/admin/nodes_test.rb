@@ -106,6 +106,71 @@ class AdminNodesTest < ActionDispatch::IntegrationTest
     assert_select "a[href='/']", /Preview/
   end
 
+  test "every tree row has a button for the menu a right-click opens" do
+    nodes = [ create_exhibit(@site, title: "Projects"), create_link(@site) ]
+
+    get exposit_admin.nodes_path
+
+    nodes.each do |node|
+      assert_select "[data-contextmenu-url='#{exposit_admin.node_context_menu_path(node)}'] button[aria-haspopup=menu][aria-label=?]", "Actions for #{node.title}"
+    end
+    assert_select "[data-contextmenu-target=menu]", 1
+  end
+
+  test "the menu moves a node among its siblings, not past the ends" do
+    parent = create_exhibit(@site, title: "Projects")
+    first, middle, last = %w[ A B C ].map { create_exhibit(@site, title: it, parent: parent) }
+    create_exhibit(@site, title: "After")
+
+    { first => %w[ down ], middle => %w[ up down ], last => %w[ up ] }.each do |node, directions|
+      get exposit_admin.node_context_menu_path(node)
+      assert_equal directions, css_select("button[data-action='contextmenu#move']:not([disabled])").map { it["data-contextmenu-direction-param"] }, node.title
+      assert_select "button[data-action='contextmenu#move']", 2
+    end
+  end
+
+  test "the menu's placeholder has the same rows as the menu, for every type of node" do
+    nodes = [ create_exhibit(@site), create_link(@site), FileNode.create!(site: @site, title: "CV") ]
+    assert_equal Node::TYPES.sort, nodes.map(&:type).sort
+
+    get exposit_admin.nodes_path
+    rows = nodes.to_h do |node|
+      assert_select "[data-contextmenu-url=?][data-contextmenu-type=?][data-contextmenu-title=?]", exposit_admin.node_context_menu_path(node), node.type, node.title
+      [ node, css_select("template[data-type=#{node.type}] turbo-frame#contextmenu [data-contextmenu-placeholder][aria-hidden=true] li").map { it.text.strip } ]
+    end
+
+    rows.each do |node, placeholder|
+      get exposit_admin.node_context_menu_path(node)
+      assert_equal css_select("turbo-frame#contextmenu li").map { it.text.strip }, placeholder, node.type
+      assert_equal css_select("turbo-frame#contextmenu li a, turbo-frame#contextmenu li button").size, placeholder.size, node.type
+    end
+  end
+
+  test "moving a node to the front of its siblings keeps its parent" do
+    parent = create_exhibit(@site, title: "Projects")
+    first, second = %w[ A B ].map { create_exhibit(@site, title: it, parent: parent) }
+
+    patch exposit_admin.move_node_path(second), params: { position: { after: nil }.to_json }, as: :json
+
+    assert_response :no_content
+    assert_equal parent, second.reload.parent
+    assert_equal [ second, first ], @site.nodes.where(parent: parent).order(:position).to_a
+  end
+
+  # What phones go by to show either the tree or the panel (application.css).
+  test "only the index is marked as the page of the tree, and the others link back to it" do
+    node = create_exhibit(@site)
+
+    get exposit_admin.nodes_path
+    assert_select "turbo-frame#node_panel [data-split-index]", 1
+
+    [ exposit_admin.edit_exhibit_path(node), exposit_admin.node_types_path, exposit_admin.new_node_path ].each do |path|
+      get path
+      assert_select "[data-split-index]", 0
+      assert_select "a.node-split__back[data-turbo-frame=node_panel][href=?]", exposit_admin.nodes_path, "← index"
+    end
+  end
+
   private
     def mount_options
       css_select("select[name='exhibit[mount]'] option").map { [ it["value"], it.text ] }

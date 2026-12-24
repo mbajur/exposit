@@ -3,15 +3,15 @@
      media.duration ? ActiveSupport::Duration.build(media.duration.round).inspect : nil,
      number_to_human_size(media.size)
    ].compact.join(", ") %>
-<figure id="<%= dom_id media, :thumbnail %>" class="m-0 w-32" title="<%= media.original_filename %> (<%= details %>)">
-  <div class="relative w-32 h-32 bg-highlight">
+<figure id="<%= dom_id media, :thumbnail %>" class="m-0 w-32 max-md:w-full" title="<%= media.original_filename %> (<%= details %>)">
+  <div class="relative w-32 h-32 max-md:w-full max-md:h-38 bg-highlight">
     <% if media.image? %>
       <%= image_tag media.thumbnail_path, alt: media.original_filename, loading: "lazy", draggable: false,
-            class: "block w-32 h-32 object-cover" %>
+            class: "block w-32 h-32 max-md:w-full max-md:h-38 object-cover" %>
     <% elsif media.video? %>
       <%# #t=0.1 makes browsers paint the first frame as a still. %>
       <%= video_tag "#{media.path}#t=0.1", preload: "metadata", muted: true, playsinline: true,
-            class: "block w-32 h-32 object-cover" %>
+            class: "block w-32 h-32 max-md:w-full max-md:h-38 object-cover" %>
       <span class="absolute bottom-0 right-0 m-1 px-1 text-xs text-white bg-black/60 rounded-xs">
         ▶ <%= ActiveSupport::Duration.build(media.duration.round).inspect if media.duration %>
       </span>

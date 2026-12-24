@@ -1,11 +1,11 @@
-<li id="<%= dom_id node, :add_block %>" class="mr-4 mb-4">
+<li id="<%= dom_id node, :add_block %>" class="mr-4 mb-4 max-md:m-0">
   <details class="add-block relative" data-controller="disclosure">
-    <summary class="add-block__tile box-content cursor-pointer flex flex-col items-center justify-center w-32 h-32 border border-dashed border-line-strong text-subdued hover:text-black focus:text-black">
+    <summary class="add-block__tile box-content cursor-pointer flex flex-col items-center justify-center w-32 h-32 max-md:box-border max-md:w-full max-md:h-38 border border-dashed border-line-strong text-subdued hover:text-black focus:text-black">
       <span class="text-4xl leading-none">+</span>
       <span class="text-sm mt-1">Add block</span>
     </summary>
 
-    <ul class="add-block__menu list-none pl-0 m-0 absolute left-0 z-2 bg-white border border-line shadow-[2px_2px_8px_rgb(0_0_0/0.2)] w-32" role="menu">
+    <ul class="add-block__menu list-none pl-0 m-0 absolute left-0 z-2 bg-white border border-line shadow-[2px_2px_8px_rgb(0_0_0/0.2)] w-32 max-md:w-full" role="menu">
       <li role="none">
         <label for="<%= dom_id node, :media_upload_file %>" role="menuitem" tabindex="0"
                class="block cursor-pointer px-4 py-2 hover:bg-highlight focus:bg-highlight"

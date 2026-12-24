@@ -17,6 +17,12 @@ module Exposit::Admin::NodesHelper
     node.path == "/" ? exposit_front.root_path : exposit_front.node_path(node.path.delete_prefix("/"))
   end
 
+  # The entries of a node's menu and their labels. Goes by the node's type only, as the menu's placeholder is
+  # made before the node is known.
+  def node_menu_entries(node)
+    { edit: "Edit", add_child: ("Add child" if node.can_have_children?), preview: "Preview ↗", up: "Move up", down: "Move down" }.compact
+  end
+
   def node_type_options
     Node::TYPES.map { |type| [ type.constantize.model_name.human, type ] }
   end

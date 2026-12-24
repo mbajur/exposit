@@ -1,10 +1,10 @@
 <%# A view can hide or replace this with page_frame (Exposit::Admin::LayoutHelper). %>
 <% if page_frame_top_bar == true %>
   <% content_for :menu do %>
-    <nav id="admin-menu" class="flex items-center py-4 mb-4 border-b border-line" aria-label="Admin">
-      <span class="border rounded-full px-1 text-xl lowercase mr-8">Exposit</span>
+    <nav id="admin-menu" class="flex items-center py-4 mb-4 border-b border-line max-md:flex-wrap max-md:pt-3 max-md:pb-0 max-md:mb-0" aria-label="Admin">
+      <span class="border rounded-full px-1 text-xl lowercase mr-8 max-md:mr-4">Exposit</span>
 
-      <div>
+      <div class="max-md:order-last max-md:w-full">
         <%= admin_menu_link "Index", nodes_path, active: %w[nodes exhibits links files blocks page_settings options] %>
         <span class="text-muted">,</span>
         <%= admin_menu_link "Template", templates_path, active: %w[templates] %>
@@ -14,9 +14,21 @@
         <%= admin_menu_link "Website ↗", exposit_front.root_path, active: %w[] %>
       </div>
 
-      <span class="flex-auto"></span>
-      <span class="text-sm text-muted"><%= current_user&.email %></span>
-      <%= button_to "Sign out", destroy_user_session_path, method: :delete, form_class: "inline-block ml-4", class: "text-sm" %>
+      <span class="flex-auto max-md:hidden"></span>
+      <span class="text-sm text-muted max-md:hidden"><%= current_user&.email %></span>
+      <%= button_to "Sign out", destroy_user_session_path, method: :delete, form_class: "inline-block ml-4 max-md:hidden", class: "text-sm" %>
+
+      <%# The two above on phones. Closed before Turbo caches the page, or "back" would bring it open. %>
+      <details class="relative flex-1 min-w-0 md:hidden" data-controller="disclosure" data-action="turbo:before-cache@document->disclosure#close">
+        <summary class="flex items-center w-fit max-w-full min-h-11 ml-auto pl-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-sm text-muted">
+          <span class="truncate"><%= current_user&.email %></span>
+          <span class="flex-none ml-1 text-xl leading-none" aria-hidden="true">▾</span>
+        </summary>
+
+        <div class="contextmenu contextmenu--dropdown">
+          <%= button_to "Sign out", destroy_user_session_path, method: :delete %>
+        </div>
+      </details>
     </nav>
   <% end %>
 <% elsif page_frame_top_bar %>

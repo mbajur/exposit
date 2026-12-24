@@ -185,4 +185,16 @@ class AdminBlocksTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to exposit_admin.new_user_session_path
   end
+
+  test "the blocks can be reordered with a finger, and edited and removed from a menu" do
+    block = create_media_block(@exhibit)
+
+    get exposit_admin.exhibit_blocks_path(@exhibit)
+
+    assert_select "[data-controller=sortable][data-sortable-touch-value=true] ##{ActionView::RecordIdentifier.dom_id(block)}" do
+      assert_select "button[aria-haspopup=dialog][aria-label=?]", "Actions for pixel.png"
+      assert_select "dialog a[href=?]", exposit_admin.edit_exhibit_block_path(@exhibit, block), "Edit"
+      assert_select "dialog form[action=?][data-turbo-confirm]", exposit_admin.exhibit_block_path(@exhibit, block)
+    end
+  end
 end

@@ -1,9 +1,15 @@
 <%= turbo_frame_tag "contextmenu", target: "_top" do %>
-  <ul class="list-none p-0 m-0" role="menu">
-    <li role="none"><%= link_to "Edit", edit_polymorphic_path(@node), role: "menuitem", data: { turbo_frame: "node_panel" } %></li>
-    <% if @node.can_have_children? %>
-      <li role="none"><%= link_to "Add child", node_child_types_path(@node), role: "menuitem", data: { turbo_frame: "node_panel" } %></li>
+  <%= render layout: "exposit/admin/nodes/context_menus/menu", locals: { node: @node } do |label, entry| %>
+    <% case entry %>
+    <% when :edit %>
+      <%= link_to label, edit_polymorphic_path(@node), role: "menuitem", data: { turbo_frame: "node_panel" } %>
+    <% when :add_child %>
+      <%= link_to label, node_child_types_path(@node), role: "menuitem", data: { turbo_frame: "node_panel" } %>
+    <% when :preview %>
+      <%= link_to label, node_website_path(@node), role: "menuitem", target: "_blank", rel: "noopener" %>
+    <% when :up, :down %>
+      <%= tag.button label, type: "button", role: "menuitem", disabled: @node.id == (entry == :up ? @siblings.first : @siblings.last),
+            data: { action: "contextmenu#move", contextmenu_direction_param: entry } %>
     <% end %>
-    <li role="none"><%= link_to "Preview ↗", node_website_path(@node), role: "menuitem", target: "_blank", rel: "noopener" %></li>
-  </ul>
+  <% end %>
 <% end %>

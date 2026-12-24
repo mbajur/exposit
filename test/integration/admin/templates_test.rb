@@ -71,7 +71,7 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
     get exposit_admin.templates_path
 
     assert_select "#admin-menu"
-    assert_select "body > div.px-4.xs\\:px-16"
+    assert_select "body > div.px-4.md\\:px-16"
   end
 
   test "the new template form keeps the plain page with the full screen editor" do
@@ -265,5 +265,23 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
     assert_not other.reload.active?
+  end
+
+  test "only the list's own page is marked as such, and a template links back to it" do
+    get exposit_admin.templates_path
+    assert_select "[data-split-index]", 1
+
+    get exposit_admin.template_path(@template)
+    assert_select "[data-split-index]", 0
+    assert_select "a.node-split__back[href=?]", exposit_admin.templates_path, "← templates"
+  end
+
+  test "the editor starts with the code and can switch to the preview" do
+    get exposit_admin.edit_template_path(@template)
+
+    assert_select ".template-editor[data-view=code]" do
+      assert_select "button[data-template-editor-view-param=code][aria-pressed=true]", "code"
+      assert_select "button[data-template-editor-view-param=preview][aria-pressed=false]", "preview"
+    end
   end
 end

@@ -1,9 +1,10 @@
 module Exposit::Admin::SortableHelper
-  def sortable_list_tag(tag_name = :ul, group: nil, params: nil, axis: nil, **options, &block)
+  def sortable_list_tag(tag_name = :ul, group: nil, params: nil, axis: nil, touch: nil, **options, &block)
     data = { controller: "sortable" }
     data[:sortable_group_value] = group if group
     data[:sortable_params_value] = params.to_json if params
     data[:sortable_axis_value] = axis if axis
+    data[:sortable_touch_value] = touch if touch
 
     content_tag(tag_name, **sortable_merge(options, class: "sortable", data: data), &block)
   end

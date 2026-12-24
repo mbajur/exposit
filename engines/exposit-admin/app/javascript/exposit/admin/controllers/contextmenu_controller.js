@@ -1,47 +1,128 @@
 import { Controller } from "@hotwired/stimulus"
 
+// One menu for all rows, loaded from the row's data-contextmenu-url. Opens with a right-click on the row
+// or with its "⋯" button, at its final size with a placeholder for the entries; on phones it's a sheet at the bottom of the screen (application.css).
+const TIMEOUT = 10000
+
 export default class extends Controller {
-  static targets = [ "menu", "frame" ]
+  static targets = [ "menu", "frame", "button", "placeholder", "error" ]
+
+  disconnect() {
+    this.close()
+  }
 
   open(event) {
     const row = event.target.closest("[data-contextmenu-url]")
     if (!row || !this.element.contains(row)) return
 
     event.preventDefault()
-    this.#cursor = { x: event.clientX, y: event.clientY }
-    this.frameTarget.innerHTML = `<p class="contextmenu__loading">…</p>`
-    this.frameTarget.removeAttribute("src") // so the same menu reloads too
-    this.frameTarget.src = row.dataset.contextmenuUrl
+    this.#openFor(row, { x: event.clientX, y: event.clientY })
+  }
 
-    this.menuTarget.hidden = false
-    this.#position()
+  toggle({ currentTarget: button }) {
+    const row = button.closest("[data-contextmenu-url]")
+    if (!this.menuTarget.hidden && this.#row === row) return this.close()
+
+    const { right, bottom } = button.getBoundingClientRect()
+    this.#openFor(row, { x: right, y: bottom, alignRight: true })
   }
 
   loaded() {
+    clearTimeout(this.#timeout)
     if (this.menuTarget.hidden) return
 
     this.#position()
-    this.frameTarget.querySelector("a, button")?.focus({ preventScroll: true })
+    this.#items[0]?.focus({ preventScroll: true })
+  }
+
+  // No connection, or an answer without the menu (an error, signed out).
+  failed(event) {
+    event?.preventDefault() // or Turbo shows a message of its own
+    clearTimeout(this.#timeout)
+    this.frameTarget.replaceChildren(this.errorTarget.content.cloneNode(true))
+  }
+
+  // Moves the row among its siblings; the list it's in saves the order (sortable_controller.js).
+  move({ params }) {
+    const row = this.#row
+    this.close()
+    row.closest("[data-sortable-target~='item']")
+      .dispatchEvent(new CustomEvent("sortable:move", { bubbles: true, detail: { direction: params.direction } }))
+    row.scrollIntoView({ block: "nearest" })
+    this.#focusButton(row)
   }
 
   close() {
+    clearTimeout(this.#timeout)
     this.menuTarget.hidden = true
   }
 
   closeOnClick(event) {
-    if (event.button === 0) this.close()
+    if (event.button === 0 && !this.#onButton(event) && !event.target.closest("[data-contextmenu-placeholder]")) this.close()
   }
 
-  closeOnEscape(event) {
-    if (event.key === "Escape" && !this.menuTarget.hidden) this.close()
+  // iOS sends no clicks from places that don't react to them.
+  closeOnTouch(event) {
+    if (event.pointerType === "touch" && !this.#onButton(event) && !this.menuTarget.contains(event.target)) this.close()
   }
 
-  #cursor = { x: 0, y: 0 }
+  closeOnScroll(event) {
+    if (!this.menuTarget.contains(event.target)) this.close()
+  }
+
+  keydown(event) {
+    if (this.menuTarget.hidden) return
+
+    if (event.key === "Escape") {
+      this.close()
+      this.#focusButton(this.#row)
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault()
+      const items = this.#items
+      const step = event.key === "ArrowDown" ? 1 : -1
+      items.at((items.indexOf(document.activeElement) + step) % items.length)?.focus()
+    }
+  }
+
+  #row = null
+  #timeout = null
+  #anchor = { x: 0, y: 0 }
+
+  get #items() {
+    return [ ...this.frameTarget.querySelectorAll("a, button:not(:disabled)") ]
+  }
+
+  #openFor(row, anchor) {
+    this.#row = row
+    this.#anchor = anchor
+    this.close()
+
+    // A new frame each time, so a late answer for another row has nowhere to go.
+    const { contextmenuUrl: url, contextmenuType: type, contextmenuTitle: title } = row.dataset
+    const placeholder = this.placeholderTargets.find((template) => template.dataset.type === type)
+    const frame = placeholder.content.firstElementChild.cloneNode(true)
+    frame.querySelector("[data-contextmenu-title]").textContent = title
+    this.menuTarget.replaceChildren(frame)
+
+    this.menuTarget.hidden = false
+    this.#position()
+    frame.src = url
+    this.#timeout = setTimeout(() => this.failed(), TIMEOUT)
+  }
+
+  #onButton({ target }) {
+    return this.buttonTargets.some((button) => button.contains(target))
+  }
+
+  #focusButton(row) {
+    this.buttonTargets.find((button) => row.contains(button))?.focus({ preventScroll: true })
+  }
 
   #position() {
-    const { x, y } = this.#cursor
+    const { x, y, alignRight } = this.#anchor
     const { offsetWidth: width, offsetHeight: height } = this.menuTarget
-    this.menuTarget.style.left = `${Math.max(0, Math.min(x, window.innerWidth - width))}px`
-    this.menuTarget.style.top = `${Math.max(0, Math.min(y, window.innerHeight - height))}px`
+    const left = alignRight ? x - width : x
+    this.menuTarget.style.setProperty("--contextmenu-left", `${Math.max(0, Math.min(left, window.innerWidth - width))}px`)
+    this.menuTarget.style.setProperty("--contextmenu-top", `${Math.max(0, Math.min(y, window.innerHeight - height))}px`)
   }
 }

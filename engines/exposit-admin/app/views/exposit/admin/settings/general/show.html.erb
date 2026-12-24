@@ -1,7 +1,7 @@
 <%# The right column; the sections on the left come from the layout (layouts/exposit/admin/settings). %>
 <% content_for :title, "General settings" %>
 
-<div class="max-w-[34em]">
+<div class="max-w-[34em] max-md:max-w-none max-md:pt-4">
   <h1 class="sr-only fixed">General</h1>
 
   <% if notice %><p class="mt-0 text-success" role="status"><%= notice %></p><% end %>
@@ -53,6 +53,8 @@
       <% end %>
     <% end %>
 
-    <%= form.submit "Save settings" %>
+    <div class="form-actions">
+      <%= form.submit "Save settings" %>
+    </div>
   <% end %>
 </div>

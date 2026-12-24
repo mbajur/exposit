@@ -19,7 +19,7 @@ class Exposit::Admin::FormBuilder < ActionView::Helpers::FormBuilder
 
   def checkbox_label(method, text = nil, options = {}, &block)
     text, options = nil, text if text.is_a?(Hash)
-    options = options.merge(class: "leading-normal lowercase")
+    options = options.merge(class: "leading-normal lowercase max-md:inline-block max-md:py-2.5")
     # Skip our label's default classes; same call as FormBuilder#label.
     @template.label(@object_name, method, text, objectify_options(options), &block)
   end
@@ -35,7 +35,7 @@ class Exposit::Admin::FormBuilder < ActionView::Helpers::FormBuilder
   end
 
   def checkbox_wrap(options = {}, &block)
-    options[:class] = "flex items-start #{options[:class]}"
+    options[:class] = "flex items-start max-md:[&>input]:mt-2.5 #{options[:class]}"
     @template.tag.div(**options, &block)
   end
 

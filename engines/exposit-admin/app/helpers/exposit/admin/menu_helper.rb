@@ -1,8 +1,18 @@
 module Exposit::Admin::MenuHelper
   def admin_menu_link(label, path, active:)
     current = active.include?(controller_name) || active.any? { |name| controller_path.start_with?("exposit/admin/#{name}/") }
-    link_to label, path, class: [ "lowercase no-underline transition-[color] ease-in focus:outline focus:outline-dotted focus:outline-current", current ? "border-b border-black text-black" : "text-muted" ].join(" "),
+    link_to label, path, class: [ "lowercase no-underline transition-[color] ease-in focus:outline focus:outline-dotted focus:outline-current max-md:inline-block max-md:py-3", current ? "border-b border-black text-black max-md:border-0 max-md:underline max-md:underline-offset-3" : "text-muted" ].join(" "),
                          aria: { current: ("page" if current) }
+  end
+
+  def admin_tab_class(current)
+    current ? "text-black" : "text-muted no-underline transition-[color] ease-in focus:outline focus:outline-dotted focus:outline-current hover:underline focus:underline"
+  end
+
+  # [ label, path, current ] of each section, for the list on the left and for the tabs on phones.
+  def settings_sections
+    # Not current_page?, which is false when a failed save is shown.
+    [ [ "General", settings_general_path, "general" ] ].map { |label, path, controller| [ label, path, controller_name == controller ] }
   end
 
   def home_resource?(record)

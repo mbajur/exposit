@@ -1,16 +1,16 @@
-<div class="flex justify-between items-end mb-4 pb-2 border-b border-line">
-  <h1 class="m-0 text-2xl"><%= node.title %></h1>
+<div class="flex justify-between items-end mb-4 pb-2 border-b border-line max-md:block max-md:-mx-4 max-md:px-4 max-md:pb-0">
+  <h1 class="m-0 text-2xl wrap-anywhere"><%= node.title %></h1>
 
-  <nav class="flex lowercase text-muted" aria-label="<%= node.model_name.human %> sections" style="gap:.1rem">
+  <nav class="flex lowercase text-muted max-md:flex-wrap" aria-label="<%= node.model_name.human %> sections" style="gap:.1rem">
     <% [ [ "General", edit_polymorphic_path(node), :general ],
          ([ "Media", polymorphic_path([ node, :blocks ]), :media ] if node.has_blocks?),
          [ "Page settings", edit_node_page_settings_path(node), :page_settings ],
          ([ "Format settings", edit_polymorphic_path([ node, :options ]), :format_settings ] if node.has_format?) ].compact.each do |label, path, key| %>
       <% current = key == tab %>
-      <%= link_to label, path, class: (current ? "text-black" : "text-muted no-underline transition-[color] ease-in focus:outline focus:outline-dotted focus:outline-current hover:underline focus:underline"),
+      <%= link_to label, path, class: [ "max-md:py-3", admin_tab_class(current) ],
             aria: { current: ("page" if current) }, data: { turbo_frame: "node_panel" } %>
 
-      <span>,</span>
+      <span class="max-md:py-3">,</span>
     <% end %>
   </nav>
 </div>

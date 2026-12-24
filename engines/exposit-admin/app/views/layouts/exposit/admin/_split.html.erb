@@ -1,7 +1,14 @@
 <%# Two columns that scroll on their own: `list` on the left, the block (the page itself) on the right in
-    the node_panel frame. Links with data-turbo-frame="node_panel" replace only the right one. %>
+    the node_panel frame. Links with data-turbo-frame="node_panel" replace only the right one.
+    Phones show one of the two (application.css): the list where the page has a data-split-index element,
+    the page itself anywhere else. `back` is [ label, path ] of the way back to the list; without it
+    phones never show the list. %>
 <div class="node-split" data-controller="node-split"
-     data-action="turbo:before-fetch-request@document->node-split#remember turbo:render@document->node-split#restore turbo:frame-load->node-split#scrollPanelToTop">
+     data-action="turbo:before-fetch-request@document->node-split#remember turbo:render@document->node-split#restore turbo:frame-load->node-split#frameLoaded">
+  <% if local_assigns[:back] %>
+    <%= link_to "← #{back.first}", back.last, class: "node-split__back text-muted no-underline", data: { turbo_frame: "node_panel" } %>
+  <% end %>
+
   <div class="node-split__tree" data-node-split-target="tree">
     <%= list %>
   </div>

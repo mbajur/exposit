@@ -1,7 +1,7 @@
 <% media = block.media %>
 <% if media.image? %>
   <%= image_tag media.thumbnail_path, alt: media.original_filename, loading: "lazy", draggable: false,
-        class: "block w-8 h-8 object-cover" %>
+        class: "block w-8 h-8 max-md:w-11 max-md:h-11 object-cover" %>
 <% else %>
-  <span class="flex items-center justify-center w-8 h-8 text-xs text-muted" aria-label="Video: <%= media.original_filename %>">▶</span>
+  <span class="flex items-center justify-center w-8 h-8 max-md:w-11 max-md:h-11 text-xs text-muted" aria-label="Video: <%= media.original_filename %>">▶</span>
 <% end %>

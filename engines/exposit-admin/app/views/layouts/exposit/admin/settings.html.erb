@@ -1,5 +1,6 @@
 <% content_for :content do %>
   <%= render layout: "layouts/exposit/admin/split", locals: { list: render("exposit/admin/settings/list") } do %>
+    <%= render "exposit/admin/settings/tabs" %>
     <%= yield %>
   <% end %>
 <% end %>

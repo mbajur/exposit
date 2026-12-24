@@ -1,6 +1,9 @@
+<%# Turbo caches a page with a replaced panel under the wrong address, so "back" could show another
+    node's details, or on phones not the tree. Without its cache, back and forward ask the server. %>
+<% turbo_exempts_page_from_cache %>
 <% content_for :content do %>
   <%= render layout: "layouts/exposit/admin/split",
-        locals: { list: render("exposit/admin/nodes/index_tree", nodes_by_parent: nodes_by_parent) } do %>
+        locals: { list: render("exposit/admin/nodes/index_tree", nodes_by_parent: nodes_by_parent), back: [ "index", nodes_path ] } do %>
     <%= yield %>
   <% end %>
 <% end %>
