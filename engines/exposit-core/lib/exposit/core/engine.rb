@@ -15,6 +15,11 @@ module Exposit
           end
         end
       end
+
+      # Active Storage has loaded its processor by now, unless libvips isn't installed.
+      config.after_initialize do
+        ::ImageProcessing::Vips::Processor.include(FrameResizing) if defined?(::ImageProcessing::Vips::Processor)
+      end
     end
   end
 end

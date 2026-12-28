@@ -20,11 +20,14 @@ module Template::MediaFilters
     # Encoding a WebP again at the same size would only lose quality.
     return media.path if format == "webp" && media.mime_type == "image/webp" && !(width || height || quality)
 
+    animated = format == "webp" && ANIMATED_TYPES.include?(media.mime_type)
     transformations = {}
     # Active Storage loads the first frame only; WebP can hold them all.
-    transformations[:loader] = { n: -1 } if format == "webp" && ANIMATED_TYPES.include?(media.mime_type)
-    if width || height
-      transformations[options["crop"] && width && height ? :resize_to_fill : :resize_to_limit] = [ width, height ]
+    transformations[:loader] = { n: -1 } if animated
+    if options["crop"] && width && height
+      transformations[animated ? :resize_frames_to_fill : :resize_to_fill] = [ width, height ]
+    elsif width || height
+      transformations[:resize_to_limit] = [ width, height ]
     end
     transformations[:format] = format if format
     transformations[:saver] = { quality: quality || (format == "webp" ? DEFAULT_WEBP_QUALITY : DEFAULT_QUALITY) }

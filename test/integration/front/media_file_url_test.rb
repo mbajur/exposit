@@ -15,8 +15,9 @@ class FrontMediaFileUrlTest < ActionDispatch::IntegrationTest
     assert_equal plain_path(media, resize_to_fill: [ 20, 20 ], saver: { quality: 85 }), url(media, "width: 20, height: 20, crop: true")
     assert_equal plain_path(media, saver: { quality: 50 }), url(media, "quality: 50")
 
-    gif = attach(animation, "moving.gif", "image/gif")
+    gif = create_media_block(@exhibit, file: "moving.gif", content_type: "image/gif").media
     assert_equal plain_path(gif, resize_to_limit: [ 20, nil ], saver: { quality: 85 }), url(gif, "width: 20")
+    assert_equal plain_path(gif, resize_to_fill: [ 20, 20 ], saver: { quality: 85 }), url(gif, "width: 20, height: 20, crop: true")
   end
 
   test "a JPG comes out of a page as WebP, in type, name and content" do
@@ -77,21 +78,39 @@ class FrontMediaFileUrlTest < ActionDispatch::IntegrationTest
   end
 
   test "an animated GIF stays animated, also when resized or cropped" do
-    media = attach(animation, "moving.gif", "image/gif")
+    media = create_media_block(@exhibit, file: "moving.gif", content_type: "image/gif").media
 
-    { nil => [ 60, 40 ], "width: 30" => [ 30, 20 ], "width: 30, height: 30, crop: true" => [ 30, 30 ] }.each do |options, size|
+    { nil => [ 60, 40 ], "width: 30" => [ 30, 20 ],
+      "width: 30, height: 30, crop: true" => [ 30, 30 ],
+      "width: 60, height: 20, crop: true" => [ 60, 20 ],
+      "width: 90, height: 80, crop: true" => [ 90, 80 ] }.each do |options, size|
       image = webp(media, options)
 
-      assert_equal 3, image.get("n-pages")
-      assert_equal [ 70, 70, 70 ], image.get("delay")
-      assert_equal size, [ image.width, image.get("page-height") ]
+      assert_equal [ size.first, size.last * 3 ], image.size, options
+      assert_equal [ 3, size.last, [ 70, 70, 70 ] ], [ "n-pages", "page-height", "delay" ].map { image.get(_1) }, options
     end
   end
 
-  test "a still GIF works too" do
-    media = create_media_block(@exhibit, file: "icon.gif", content_type: "image/gif").media
+  test "every frame of a cropped animation is cut in the same place" do
+    media = create_media_block(@exhibit, file: "moving.gif", content_type: "image/gif").media
+    image = webp(media, "width: 40, height: 40, crop: true, quality: 100")
 
-    assert_equal [ 16, 16 ], webp(media).size
+    # The 10 x 20 box starts at 20, 25 and 30 of 60 across, less the 10 cut off on the left, and at 10 down.
+    [ 10, 15, 20 ].each_with_index do |left, frame|
+      red = ->(x, y) { image.getpoint(x, frame * 40 + y).first }
+
+      assert_operator red.(left + 5, 20), :>, 200
+      [ [ left - 4, 20 ], [ left + 13, 20 ], [ left + 5, 6 ], [ left + 5, 33 ] ].each { |x, y| assert_operator red.(x, y), :<, 60 }
+    end
+  end
+
+  test "a still GIF or WebP works too" do
+    { "icon.gif" => "image/gif", "icon.webp" => "image/webp" }.each do |file, type|
+      media = create_media_block(@exhibit, file: file, content_type: type).media
+
+      assert_equal [ 8, 8 ], webp(media, "width: 8").size
+      assert_equal [ 8, 4 ], webp(media, "width: 8, height: 4, crop: true").size
+    end
   end
 
   test "files that can't be converted are left as without the option" do
@@ -146,15 +165,6 @@ class FrontMediaFileUrlTest < ActionDispatch::IntegrationTest
       image = canvas(60, 40).draw_rect([ 255, 0, 0 ], 0, 0, 30, 40, fill: true)
       image = image.mutate { _1.set_type!(GObject::GINT_TYPE, "orientation", orientation) } if orientation
       image.jpegsave_buffer
-    end
-
-    # Three frames of a red box moving right.
-    def animation
-      frames = 3.times.map { |n| canvas(60, 40).draw_rect([ 255, 0, 0 ], 20 + n * 5, 10, 10, 20, fill: true) }
-      Vips::Image.arrayjoin(frames, across: 1).mutate do |image|
-        image.set_type!(GObject::GINT_TYPE, "page-height", 40)
-        image.set_type!(Vips::ARRAY_INT_TYPE, "delay", [ 70 ] * 3)
-      end.gifsave_buffer
     end
 
     def attach(data, filename, content_type)
