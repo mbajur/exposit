@@ -46,6 +46,7 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
     assert_select ".template-editor > dialog#template_help[aria-labelledby=template_help_title]" do
       assert_select "h2#template_help_title", "Help"
       assert_select ".template-help dt code", "{{ content }}"
+      assert_select ".template-help dt code", '{{ block.media | media_file_url: width: 800, format: "webp" }}'
       assert_select "button[type=button]", "Done"
     end
     assert_select "form .template-help", count: 0

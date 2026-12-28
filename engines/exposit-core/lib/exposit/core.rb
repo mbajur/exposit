@@ -9,6 +9,7 @@ require "positioning"
 require "image_processing"
 
 require "exposit/core/version"
+require "exposit/core/frame_resizing"
 require "exposit/core/engine"
 
 module Exposit

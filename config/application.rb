@@ -39,6 +39,9 @@ module Exposit
     # Permanent, publicly cacheable URLs instead of redirects to expiring ones.
     config.active_storage.resolve_model_to_route = :rails_storage_proxy
 
+    # A resized or converted image whose original is gone from storage is a 404, as the original itself is.
+    config.action_dispatch.rescue_responses["ActiveStorage::FileNotFoundError"] = :not_found
+
     # Don't generate system test files.
     config.generators.system_tests = nil
   end
