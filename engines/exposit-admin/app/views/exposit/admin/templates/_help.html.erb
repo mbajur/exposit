@@ -29,6 +29,20 @@
     <dd class="ml-0 mb-2">Checks that a rich text option isn't empty. Rich text comes out as formatted HTML, or empty.</dd>
   </dl>
 
+  <h3 class="text-sm mt-0 mb-1">Images</h3>
+  <dl class="mt-0 mb-4">
+    <dt><code>{{ block.media | media_file_url }}</code></dt>
+    <dd class="ml-0 mb-2">The address of an uploaded image or video, as it was uploaded. The options below apply to images only and can be combined.</dd>
+    <dt><code>{{ block.media | media_file_url: width: 800 }}</code></dt>
+    <dd class="ml-0 mb-2">Shrinks the image to fit <code>width</code>, <code>height</code> or both, in pixels. It's never enlarged.</dd>
+    <dt><code>{{ block.media | media_file_url: width: 400, height: 400, crop: true }}</code></dt>
+    <dd class="ml-0 mb-2">Fills exactly that size, cutting off what doesn't fit.</dd>
+    <dt><code>{{ block.media | media_file_url: width: 800, format: "webp" }}</code></dt>
+    <dd class="ml-0 mb-2">Converts the image to WebP, usually a smaller file. Transparency and GIF animation are kept. An unknown format is ignored.</dd>
+    <dt><code>{{ block.media | media_file_url: width: 800, quality: 70 }}</code></dt>
+    <dd class="ml-0 mb-2">Compression quality, from 1 to 100. <%= ::Template::MediaFilters::DEFAULT_QUALITY %> if not given, <%= ::Template::MediaFilters::DEFAULT_WEBP_QUALITY %> with <code>format: "webp"</code>.</dd>
+  </dl>
+
   <h3 class="text-sm mt-0 mb-1">Site, available everywhere</h3>
   <dl class="my-0">
     <dt><code>{{ site.title }}</code></dt>
