@@ -25,6 +25,8 @@ proxy:
   hosts:
     - exposit.mbajur.com
     - aw.mbajur.com
+    - adamwilkoszarski.com
+    - www.adamwilkoszarski.com
 
 # Where you keep your container images.
 registry:
