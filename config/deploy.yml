@@ -46,6 +46,7 @@ env:
     - RAILS_MASTER_KEY
     # Read by the PostgreSQL client, so the URLs below don't carry the password.
     - PGPASSWORD:POSTGRES_PASSWORD
+    - APPSIGNAL_PUSH_API_KEY
   clear:
     # The "db" accessory below, reached over Kamal's docker network. All four databases live there.
     DATABASE_URL: postgres://exposit@exposit-db/exposit_production
