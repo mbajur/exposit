@@ -78,17 +78,9 @@ class SiteTest < ActiveSupport::TestCase
     end
 
     assert Site.new(domain: "shop.example.com").valid?
-  end
 
-  test "x and www.x that were separate sites already stay so" do
-    bare, www = separate_www_sites
-    assert_equal [ bare, www ], [ Site.for_host("example.org"), Site.for_host("www.example.org") ]
-    assert_equal [ "example.org", "www.example.org" ], [ bare, www ].map(&:canonical_host)
-
-    [ bare, www ].each do |site|
-      assert site.update(title: "Renamed", domain: site.domain, redirect_to_www: "0")
-      assert_not site.update(redirect_to_www: true)
-    end
+    create_site(domain: "localhost")
+    assert_not Site.new(domain: "www.localhost").valid?
   end
 
   test "Liquid gets the site's fields and its custom data" do

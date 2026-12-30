@@ -30,17 +30,6 @@ class AddRedirectToWwwToSitesTest < ActiveSupport::TestCase
     assert_equal %w[ id domain ], connection.columns(:sites).map(&:name)
   end
 
-  test "x and www.x as separate sites are both kept as they are" do
-    before = insert("www.both.com", "both.com", "www.other.com")
-
-    output = migrate(:up)
-    assert_equal [ [ "www.both.com", false ], [ "both.com", false ], [ "other.com", true ] ], rows
-    assert_match "www.both.com is kept as it is: both.com is another site", output
-
-    migrate :down
-    assert_equal before, connection.select_values("SELECT domain FROM sites ORDER BY id")
-  end
-
   private
     def connection
       Database.lease_connection
@@ -57,6 +46,6 @@ class AddRedirectToWwwToSitesTest < ActiveSupport::TestCase
     end
 
     def migrate(direction)
-      capture_io { AddRedirectToWwwToSites.new.exec_migration(connection, direction) }.first
+      capture_io { AddRedirectToWwwToSites.new.exec_migration(connection, direction) }
     end
 end

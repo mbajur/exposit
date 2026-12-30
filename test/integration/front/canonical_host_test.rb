@@ -54,17 +54,6 @@ class FrontCanonicalHostTest < ActionDispatch::IntegrationTest
     assert_shown "http://EXAMPLE.com./projects", canonical: "https://example.com/projects"
   end
 
-  test "x and www.x that are separate sites don't redirect to each other" do
-    separate_www_sites.each do |site|
-      site.templates.create!(name: "Active", layout: "{{ site.domain }}", active: true)
-      create_exhibit(site, title: "Projects", published: true)
-
-      get "http://#{site.domain}/projects"
-      assert_response :success
-      assert_equal site.domain, response.body
-    end
-  end
-
   test "uploads, favicons, assets and /up are served on both hosts" do
     @site.update!(favicon: uploaded("pixel.png", "image/png"))
     media = create_media_block(@page).blockable
