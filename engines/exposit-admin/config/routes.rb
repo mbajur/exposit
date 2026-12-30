@@ -8,6 +8,7 @@ Exposit::Admin::Engine.routes.draw do
     resources :blocks, only: %i[ index new create edit update destroy ] do
       patch :move, on: :member
     end
+    resource :block_selection, only: %i[ show destroy ]
   end
 
   get "nodes/types", to: "nodes/types#index", as: :node_types

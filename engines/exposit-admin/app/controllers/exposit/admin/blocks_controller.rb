@@ -1,16 +1,13 @@
 module Exposit::Admin
   class BlocksController < ApplicationController
     include NodeTreeLayout
-
-    # exhibit_id: Exhibit, ... for every node type with blocks.
-    NODE_TYPES = Node.types.select(&:has_blocks?).index_by { :"#{_1.model_name.singular_route_key}_id" }.freeze
+    include NodeBlocks
 
     # What each blockable type's form (blocks/forms/_<blockable_name>) may set.
     PERMITTED_ATTRIBUTES = { "Media" => %i[ title description file ], "Text" => %i[ body ] }.freeze
 
     helper_method :block_errors
 
-    before_action :set_node
     before_action :set_block, only: %i[ edit update move destroy ]
 
     def index
@@ -68,11 +65,6 @@ module Exposit::Admin
     end
 
     private
-      def set_node
-        key, model = NODE_TYPES.find { |key, _| params.key?(key) }
-        @node = model.where(site: Current.site).find(params[key])
-      end
-
       def set_block
         @block = @node.blocks.find(params.expect(:id))
       end
@@ -91,10 +83,6 @@ module Exposit::Admin
         if blockable.respond_to?(:file) && blockable.attachment_changes.delete("file")
           blockable.association(:file_attachment).reload
         end
-      end
-
-      def blocks_path
-        polymorphic_path([ @node, :blocks ])
       end
 
       # The blockable's own errors ("File type must be…") rather than "Blockable is invalid".

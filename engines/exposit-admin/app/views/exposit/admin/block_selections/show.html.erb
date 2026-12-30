@@ -1,0 +1,9 @@
+<%= turbo_frame_tag "block_selection", target: "_top" do %>
+  <%= render layout: "exposit/admin/block_selections/menu", locals: { label: "#{@block_ids.size} selected" } do %>
+    <%# One button per action; each gets the ids the menu was made for. %>
+    <% if @block_ids.any? %>
+      <%= button_to "Remove", polymorphic_path([ @node, :block_selection ]), method: :delete, params: { ids: @block_ids.join(",") },
+            class: "block-selection__action", form: { data: { turbo_confirm: "Remove #{pluralize(@block_ids.size, "block")}?" } } %>
+    <% end %>
+  <% end %>
+<% end %>

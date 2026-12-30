@@ -1,0 +1,15 @@
+<%# Where the menu for the selected blocks goes. It lies over the panel, so the list never moves.
+    block_selection_controller.js loads it, starting from the first template the first time. %>
+<div class="block-selection" role="group" aria-label="Selected blocks" aria-live="polite" hidden
+     data-block-selection-target="bar" data-action="turbo:submit-start->block-selection#lock turbo:submit-end->block-selection#unlock"></div>
+
+<template data-block-selection-target="placeholder">
+  <%= turbo_frame_tag "block_selection", target: "_top",
+        data: { action: "turbo:frame-missing->block-selection#failed turbo:fetch-request-error->block-selection#failed" } do %>
+    <%= render layout: "exposit/admin/block_selections/menu", locals: { label: "Loading…" } do %><% end %>
+  <% end %>
+</template>
+
+<template data-block-selection-target="error">
+  <%= render layout: "exposit/admin/block_selections/menu", locals: { label: tag.span("Couldn't load the menu.", class: "text-danger") } do %><% end %>
+</template>

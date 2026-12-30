@@ -123,6 +123,107 @@
   top: calc(100% + 0.25rem);
 }
 
+/* Selected blocks: a frame and a tick over the thumbnail, whose height these follow. */
+.block--selected {
+  --thumbnail-height: 8rem;
+
+  &::before,
+  &::after {
+    position: absolute;
+    left: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  &::before {
+    top: 0;
+    width: 100%;
+    height: var(--thumbnail-height);
+    border: 3px solid #000;
+    content: "";
+  }
+
+  &::after {
+    top: calc(var(--thumbnail-height) - 1.5rem);
+    width: 1.5rem;
+    height: 1.5rem;
+    background: #000;
+    color: #fff;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    text-align: center;
+    content: "✓" / "Selected";
+  }
+}
+
+/* Their menu, at the bottom of the panel: over it, not in it, so that it neither scrolls nor moves the list. */
+.block-selection {
+  position: absolute;
+  right: 0;
+  bottom: 1rem;
+  z-index: 3;
+  width: calc(50% - 1rem); /* the panel's, less half the gap */
+  border: 1px solid #ddd;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+
+  turbo-frame {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding: 0.5rem 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* What's there is still for the selection before. */
+  turbo-frame[busy] form {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+/* Always there, so the last blocks can be scrolled out from under the menu. */
+.node-split__panel:has(.block-selection) {
+  padding-bottom: 5.5rem;
+}
+
+.block-selection__action,
+.block-selection__clear {
+  border: 0;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+}
+
+.block-selection__action {
+  padding: 0.5rem 0.875rem;
+  background: #000;
+  color: #fff;
+
+  &:hover {
+    background: #444;
+  }
+
+  &:disabled {
+    background: #666;
+  }
+}
+
+.block-selection__clear {
+  padding: 0.5rem 0;
+  background: none;
+  color: #777;
+
+  &:hover,
+  &:focus-visible {
+    color: #000;
+  }
+}
+
 /* Context menu */
 .contextmenu {
   position: fixed;
@@ -224,6 +325,7 @@ body:has(.node-split) {
 }
 
 .node-split {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
@@ -589,6 +691,30 @@ body:has(.template-editor) {
   .add-block__menu {
     top: 0;
     min-height: 100%;
+  }
+
+  .block--selected {
+    --thumbnail-height: 9.5rem;
+  }
+
+  .block-selection {
+    bottom: 0;
+    width: 100%;
+    border-width: 1px 0 0;
+    box-shadow: none;
+
+    turbo-frame {
+      padding-inline: 1rem;
+    }
+  }
+
+  .block-selection__action,
+  .block-selection__clear {
+    text-transform: lowercase;
+  }
+
+  .block-selection__action {
+    border-radius: 9999px;
   }
 
   /* Template editor: the code or the website */
