@@ -22,7 +22,7 @@ class Block < Exposit::Record
   end
 
   def to_liquid
-    { "id" => id, "type" => blockable_name, "position" => position, blockable_name => blockable.to_liquid }
+    BlockSerializer.new(self).to_h
   end
 
   private

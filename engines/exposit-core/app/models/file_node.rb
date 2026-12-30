@@ -18,7 +18,7 @@ class FileNode < Node
   end
 
   def to_liquid
-    super.merge("type" => "file", "file" => file_to_liquid)
+    FileNodeSerializer.new(self).to_h
   end
 
   # Node reloads itself partway through saving (nested set moves, path refreshes after a slug change),
@@ -29,17 +29,6 @@ class FileNode < Node
   end
 
   private
-    def file_to_liquid
-      return unless file.attached?
-
-      {
-        "url" => Rails.application.routes.url_helpers.rails_storage_proxy_path(file, only_path: true),
-        "filename" => file.filename.to_s,
-        "mime_type" => file.content_type,
-        "size" => file.byte_size
-      }
-    end
-
     def file_size
       errors.add(:file, "is too large (max #{MAX_SIZE / 1.gigabyte} GB)") if file.byte_size > MAX_SIZE
     end
