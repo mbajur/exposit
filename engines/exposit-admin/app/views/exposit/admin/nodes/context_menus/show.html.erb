@@ -6,7 +6,7 @@
     <% when :add_child %>
       <%= link_to label, node_child_types_path(@node), role: "menuitem", data: { turbo_frame: "node_panel" } %>
     <% when :preview %>
-      <%= link_to label, node_website_path(@node), role: "menuitem", target: "_blank", rel: "noopener" %>
+      <%= link_to label, node_website_url(@node), role: "menuitem", target: "_blank", rel: "noopener" %>
     <% when :up, :down %>
       <%= tag.button label, type: "button", role: "menuitem", disabled: @node.id == (entry == :up ? @siblings.first : @siblings.last),
             data: { action: "contextmenu#move", contextmenu_direction_param: entry } %>

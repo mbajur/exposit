@@ -1,5 +1,6 @@
 module Exposit::Front
   class NodesController < ApplicationController
+    before_action :redirect_to_canonical_host
     before_action :require_access_to_private_site
 
     def home
@@ -19,6 +20,21 @@ module Exposit::Front
       # Signed-in users can render the site with any template (the admin template preview).
       def preview_template
         site.templates.find_by(id: params[:preview_template]) if params[:preview_template] && user_signed_in?
+      end
+
+      # 301 for search engines; no-store as browsers would otherwise remember it, and loop once the
+      # setting is changed.
+      def redirect_to_canonical_host
+        return if Site.normalize_host(request.host) == site.canonical_host || needs_session_of_this_host?
+
+        no_store
+        redirect_to "#{request.protocol}#{site.canonical_host}#{request.port_string}#{request.fullpath}",
+          status: :moved_permanently, allow_other_host: true
+      end
+
+      # Signing in counts for one host only, so on the other one these would be lost.
+      def needs_session_of_this_host?
+        preview_template.present? || (site.private_site? && user_signed_in?)
       end
 
       # 503 rather than a redirect to sign in, so the admin isn't revealed.

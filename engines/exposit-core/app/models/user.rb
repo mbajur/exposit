@@ -1,5 +1,5 @@
 # No sign-up; create users from the console: site.users.create!(email:, password:).
-# Users belong to one site and can only sign in on its domain.
+# Users belong to one site and can only sign in on its domain, with or without www.
 class User < Exposit::Record
   devise :database_authenticatable, :rememberable
 

@@ -99,11 +99,11 @@ class AdminNodesTest < ActionDispatch::IntegrationTest
   test "the preview link follows the mount" do
     node = create_exhibit(@site, title: "Projects")
     get exposit_admin.node_context_menu_path(node)
-    assert_select "a[href='/projects']", /Preview/
+    assert_select "a[href='http://www.example.com/projects']", /Preview/
 
     node.update!(mount: "root")
     get exposit_admin.node_context_menu_path(node)
-    assert_select "a[href='/']", /Preview/
+    assert_select "a[href='http://www.example.com/']", /Preview/
   end
 
   test "every tree row has a button for the menu a right-click opens" do

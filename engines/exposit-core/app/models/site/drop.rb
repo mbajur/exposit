@@ -4,7 +4,8 @@ class Site::Drop < Liquid::Drop
   end
 
   def title  = @site.title
-  def domain = @site.domain
+  # Templates build absolute addresses with it.
+  def domain = @site.canonical_host
 
   # Read from the database only when a template asks for it.
   def favicon_url = @site.favicon_url
