@@ -21,7 +21,7 @@ servers:
 # Don't use this when deploying to multiple web servers (then you have to terminate SSL at your load balancer).
 #
 proxy:
-  ssl: false
+  ssl: true
   hosts:
     - exposit.mbajur.com
     - aw.mbajur.com
