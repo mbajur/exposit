@@ -24,7 +24,8 @@ class AdminSettingsTest < ActionDispatch::IntegrationTest
         assert_select "h1.sr-only", "General"
         assert_select "form[action=?]", exposit_admin.settings_general_path do
           assert_select "input[type=text][name='site[title]'][value='Test site']"
-          assert_select "input[type=text][name='site[domain]'][value='www.example.com']"
+          assert_select "input[type=text][name='site[domain]'][value='example.com']"
+          assert_select "input[type=checkbox][name='site[redirect_to_www]'][checked]"
           assert_select "input[type=checkbox][name='site[private_site]']:not([checked])"
         end
       end

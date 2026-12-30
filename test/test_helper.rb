@@ -9,6 +9,13 @@ module TestRecords
     Site.create!(domain: domain, title: "Test site", **attributes)
   end
 
+  # x and www.x as two sites, as the migration leaves them if they were.
+  def separate_www_sites
+    www = create_site(domain: "temporary.example.org")
+    www.update_columns(domain: "www.example.org")
+    [ Site.new(domain: "example.org", title: "Bare").tap { it.save!(validate: false) }, www ]
+  end
+
   def create_user(site, email: "admin@example.com", password: "password123")
     site.users.create!(email: email, password: password)
   end

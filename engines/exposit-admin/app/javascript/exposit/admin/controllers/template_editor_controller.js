@@ -10,6 +10,7 @@ const KEY_STEP = 2
 // the settings and help dialogs, and saving (button or ⌘S / Ctrl+S), which reloads the preview.
 export default class extends Controller {
   static targets = [ "frame", "divider", "settings", "status", "view" ]
+  static values = { websiteHost: String }
 
   connect() {
     this.#setWidth(Number(localStorage.getItem(WIDTH_KEY)) || DEFAULT_WIDTH)
@@ -110,6 +111,8 @@ export default class extends Controller {
       if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || link.target === "_blank") return
 
       const url = new URL(link.href, doc.baseURI)
+      // The admin can be open on the site's other host (with or without www), the only one signed in to.
+      if (url.hostname === this.websiteHostValue) url.hostname = location.hostname
       if (url.origin !== location.origin || url.pathname.startsWith("/admin")) return
 
       event.preventDefault()

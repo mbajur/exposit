@@ -22,8 +22,13 @@
 
     <%= form.group do %>
       <%= form.label :domain, "Domain" %>
-      <%= form.text_field :domain, autocomplete: "off", spellcheck: false %>
-      <%= form.hint do %>The site and this admin are served on this domain only, e.g. <code>example.com</code>. After changing it, sign in again on the new domain.<% end %>
+      <div class="flex items-center mb-2 max-md:flex-wrap">
+        <%= form.text_field :domain, autocomplete: "off", spellcheck: false, class: "flex-1 mb-0! mr-4 max-md:mr-0 max-md:flex-none" %>
+        <%= form.checkbox :redirect_to_www, class: "mr-2" %>
+        <%= form.checkbox_label :redirect_to_www, "Redirect to www" %>
+      </div>
+      <%= form.hint do %>The site and this admin are served on this domain, e.g. <code>example.com</code>. After changing it, sign in again on the new domain.<% end %>
+      <%= form.hint class: "mt-1" do %>With the redirect, visitors are sent to <code>www.example.com</code>; without it, from there to <code>example.com</code>. The www address must also point to the server.<% end %>
     <% end %>
 
     <%= form.group do %>
