@@ -13,10 +13,6 @@ module Exposit::Admin::NodesHelper
     [ [ node.slug_path, "slug" ], [ "/", "root" ] ]
   end
 
-  def node_website_path(node)
-    node.path == "/" ? exposit_front.root_path : exposit_front.node_path(node.path.delete_prefix("/"))
-  end
-
   # The entries of a node's menu and their labels. Goes by the node's type only, as the menu's placeholder is
   # made before the node is known.
   def node_menu_entries(node)

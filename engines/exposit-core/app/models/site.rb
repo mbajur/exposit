@@ -1,6 +1,8 @@
 class Site < Exposit::Record
   HOSTNAME = /\A(?=.{1,253}\z)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\z/
 
+  WWW = "www.".freeze
+
   FAVICON_TYPES = %w[ image/png image/jpeg image/vnd.microsoft.icon image/svg+xml image/gif image/webp ].freeze
   MAX_FAVICON_SIZE = 1.megabyte
 
@@ -17,7 +19,10 @@ class Site < Exposit::Record
   normalizes :title, with: ->(title) { title.strip }
   normalizes :domain, with: ->(domain) { normalize_host(domain) }
 
-  validates :domain, presence: true, uniqueness: true, format: { with: HOSTNAME, allow_blank: true }
+  before_validation :move_www_to_setting, if: :will_save_change_to_domain?
+
+  validates :domain, presence: true, format: { with: HOSTNAME, allow_blank: true }
+  validate :hosts_not_taken, if: :domain?
   validate :home_resource_belongs_to_site
   validate :home_resource_homepageable, if: -> { will_save_change_to_home_resource_id? || will_save_change_to_home_resource_type? }
   validate :favicon_type_and_size, if: -> { attachment_changes["favicon"] && favicon.attached? }
@@ -26,8 +31,16 @@ class Site < Exposit::Record
     host.to_s.strip.downcase.delete_suffix(".")
   end
 
+  # A site answers on its domain and on the www form of it.
   def self.for_host(host)
-    find_by(domain: normalize_host(host))
+    host = normalize_host(host)
+    find_by(domain: [ host, host.delete_prefix(WWW) ])
+  end
+
+  # The one host the website is shown on; its other one redirects here. The saved one, also while
+  # rejected settings are shown again.
+  def canonical_host
+    redirect_to_www_in_database ? "#{WWW}#{domain_in_database}" : domain_in_database
   end
 
   # The node shown at a path. The chosen home page comes before nodes mounted at "/".
@@ -48,6 +61,20 @@ class Site < Exposit::Record
   end
 
   private
+    # Typing www.x means the site should be at www.x. Not for www.com and the like.
+    def move_www_to_setting
+      bare = domain.to_s.delete_prefix(WWW)
+      return if bare == domain || bare.exclude?(".")
+
+      self.domain = bare
+      self.redirect_to_www = true
+    end
+
+    def hosts_not_taken
+      hosts = [ domain, "#{WWW}#{domain}", domain.delete_prefix(WWW) ]
+      errors.add(:domain, :taken) if Site.where.not(id: id).exists?(domain: hosts)
+    end
+
     def home_resource_belongs_to_site
       if home_resource && home_resource.site_id != id
         errors.add(:home_resource, "must be a page of this site")

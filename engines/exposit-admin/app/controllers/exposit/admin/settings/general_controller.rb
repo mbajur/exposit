@@ -20,7 +20,7 @@ module Exposit::Admin
         end
 
         def site_params
-          params.expect(site: [ :title, :domain, :private_site, :favicon ])
+          params.expect(site: [ :title, :domain, :redirect_to_www, :private_site, :favicon ])
         end
     end
   end
