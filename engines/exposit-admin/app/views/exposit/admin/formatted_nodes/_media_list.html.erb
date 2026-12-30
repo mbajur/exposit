@@ -1,4 +1,7 @@
-<section id="<%= dom_id node, :media %>">
+<%= tag.section id: dom_id(node, :media), data: {
+      controller: "block-selection", block_selection_url_value: polymorphic_path([ node, :block_selection ]), block_selection_selected_class: "block--selected",
+      action: "click->block-selection#click:capture pointerdown->block-selection#press:capture mousedown->block-selection#keepText contextmenu->block-selection#contextmenu keydown@window->block-selection#escape:capture turbo:render@document->block-selection#refresh"
+    } do %>
   <% blocks = Block.preload_contents(node.blocks) %>
   <%= render "exposit/admin/blocks/sortable_list", node: node, blocks: blocks %>
 
@@ -16,4 +19,6 @@
       <%= render "exposit/admin/blocks/upload", id: nil, filename: nil, state: "queued", message: nil %>
     </template>
   <% end %>
-</section>
+
+  <%= render "exposit/admin/block_selections/bar" %>
+<% end %>
