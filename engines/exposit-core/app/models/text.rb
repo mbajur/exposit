@@ -9,6 +9,6 @@ class Text < Exposit::Record
   validates :body, presence: true
 
   def to_liquid
-    { "id" => id, "body" => body.to_s, "body_text" => body.to_plain_text }
+    TextSerializer.new(self).to_h
   end
 end

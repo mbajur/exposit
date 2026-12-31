@@ -8,7 +8,7 @@ class Link < Node
   validate :url_is_absolute, if: :url
 
   def to_liquid
-    super.merge("url" => url, "password_protected" => password.present?)
+    LinkSerializer.new(self).to_h
   end
 
   private
