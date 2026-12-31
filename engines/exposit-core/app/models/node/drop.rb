@@ -6,6 +6,9 @@ class Node::Drop < Liquid::Drop
     custom_data created_at updated_at
   ].freeze
 
+  # How many blocks a template gets without the paginate tag, as in Shopify.
+  BLOCKS_LIMIT = 50
+
   class_attribute :type_fields, instance_accessor: false, default: []
 
   def self.fields
@@ -20,6 +23,7 @@ class Node::Drop < Liquid::Drop
   def initialize(node, tree)
     @node = node
     @tree = tree
+    @slices = {}
   end
 
   def id              = node.id
@@ -47,22 +51,33 @@ class Node::Drop < Liquid::Drop
   end
 
   # Published ones only, and so is their count.
-  def children
-    @children ||= tree.children_of(node.id)
-  end
+  def children       = @slices["children"] || all_children
+  def children_count = all_children.size
 
-  def children_count = children.size
-
-  # For the types that include HasBlocks.
-  def blocks
-    @blocks ||= node_with(:blocks).blocks.map(&:to_liquid)
-  end
-
+  # For the types that include HasBlocks. The count is of all the blocks.
+  def blocks       = @slices["blocks"] || first_blocks
   def blocks_count = node.blocks_count
 
   # For the types that include HasFormat.
   def format             = node.format_key
   def password_protected = node.password.present?
+
+  # For the paginate tag, which can page through the blocks and children. Nil for any other field.
+  def count_of(field)
+    case field
+    when "blocks" then all_blocks_loaded? ? first_blocks.size : node.blocks.count
+    when "children" then children_count
+    end
+  end
+
+  # The field holds only this part of its items while the block runs.
+  def with_slice_of(field, offset, limit)
+    before = @slices[field]
+    @slices[field] = field == "blocks" ? blocks_slice(offset, limit) : all_children.slice(offset, limit)
+    yield
+  ensure
+    @slices[field] = before
+  end
 
   def to_h
     self.class.fields.index_with { public_send(_1) }
@@ -74,6 +89,27 @@ class Node::Drop < Liquid::Drop
 
   private
     attr_reader :node, :tree
+
+    def all_children
+      @children ||= tree.children_of(node.id)
+    end
+
+    def first_blocks
+      @first_blocks ||= tree.first_blocks_of(node).map(&:to_liquid)
+    end
+
+    def all_blocks_loaded?
+      tree.loaded?(:blocks, node) && first_blocks.size < BLOCKS_LIMIT
+    end
+
+    # Reads only these from the database, unless they are among those loaded already.
+    def blocks_slice(offset, limit)
+      if all_blocks_loaded? || (tree.loaded?(:blocks, node) && offset + limit <= BLOCKS_LIMIT)
+        first_blocks.slice(offset, limit)
+      else
+        Block.preload_contents(node.blocks.offset(offset).limit(limit)).map(&:to_liquid)
+      end
+    end
 
     def node_with(content)
       tree.load(content, node)

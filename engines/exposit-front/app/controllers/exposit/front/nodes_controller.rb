@@ -54,11 +54,17 @@ module Exposit::Front
 
         assigns = liquid_assigns(node)
         html = if node.has_format?
-          template.render(assigns, format: node.format_key, options: node.format_options)
+          template.render(assigns, format: node.format_key, options: node.format_options, **pagination)
         else
-          template.render_layout(assigns)
+          template.render_layout(assigns, **pagination)
         end
         render html: with_liquid_assigns_logged(html, assigns).html_safe
+      end
+
+      # For the paginate tag. The other parameters stay in its links, as the template preview has one.
+      def pagination
+        param = ::Template::Pagination::PARAM
+        { page: params[param], url: url_for(only_path: true, params: request.query_parameters.except(param)) }
       end
 
       # uniform_notifier is only loaded in development (by Bullet).
