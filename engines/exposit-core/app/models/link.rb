@@ -7,10 +7,6 @@ class Link < Node
   before_validation { self.url = url.to_s.strip.presence }
   validate :url_is_absolute, if: :url
 
-  def to_liquid
-    LinkSerializer.new(self).to_h
-  end
-
   private
     def url_is_absolute
       uri = URI.parse(url)
