@@ -1,5 +1,7 @@
 module Exposit::Front
   class NodesController < ApplicationController
+    include VisitTracking
+
     before_action :redirect_to_canonical_host
     before_action :require_access_to_private_site
 

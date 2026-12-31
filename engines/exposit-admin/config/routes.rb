@@ -30,6 +30,12 @@ Exposit::Admin::Engine.routes.draw do
     patch :activate, on: :member
   end
 
+  resource :stats, only: :show do
+    get :pages
+    get :referrers
+    get :countries
+  end
+
   get "settings", to: redirect("settings/general"), as: :settings
   namespace :settings do
     resource :general, only: %i[ show update ], controller: "general"

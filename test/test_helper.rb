@@ -2,6 +2,10 @@ ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
 
+# Not the files downloaded in development.
+CountryDatabase.directory = Rails.root.join("tmp/no-country-database")
+Exposit::Core::Cloudflare.downloaded_list = Rails.root.join("tmp/no-cloudflare-ranges.txt")
+
 # Records are built in tests rather than loaded from fixtures: nodes are a nested set
 # (lft/rgt) with positions, which are awkward to keep consistent by hand.
 module TestRecords
@@ -19,6 +23,22 @@ module TestRecords
 
   def create_link(site, title: "Link", url: "https://example.com", **attributes)
     Link.create!(site: site, title: title, url: url, **attributes)
+  end
+
+  def create_visit(site, date, visitor, path: "/", referrer: nil, country: nil)
+    site.visits.create!(visited_on: date, visitor_token: visitor, path: path, referrer: referrer, country: country)
+  end
+
+  # The fixture has 203.0.113.0/24 in PL and 2001:db8::/32 in NO.
+  def with_country_database(month: "2026-12")
+    before = CountryDatabase.directory
+    Dir.mktmpdir do |directory|
+      CountryDatabase.directory = Pathname(directory)
+      FileUtils.cp file_fixture("countries.mmdb"), "#{directory}/dbip-country-lite-#{month}.mmdb" if month
+      yield CountryDatabase.directory
+    end
+  ensure
+    CountryDatabase.directory = before
   end
 
   def uploaded(name, content_type)

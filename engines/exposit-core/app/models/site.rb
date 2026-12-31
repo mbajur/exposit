@@ -11,6 +11,8 @@ class Site < Exposit::Record
   has_many :texts, dependent: :restrict_with_error
   has_many :templates, dependent: :restrict_with_error
   has_many :users, dependent: :restrict_with_error
+  has_many :visits, class_name: "Ahoy::Visit", dependent: :delete_all
+  has_many :monthly_visit_totals, dependent: :delete_all
 
   belongs_to :home_resource, polymorphic: true, optional: true
 
@@ -37,6 +39,11 @@ class Site < Exposit::Record
     find_by(domain: [ host, host.delete_prefix(WWW) ])
   end
 
+  # Whether it's one of the two this site answers on.
+  def host?(host)
+    [ domain, "#{WWW}#{domain}" ].include?(self.class.normalize_host(host))
+  end
+
   # The one host the website is shown on; its other one redirects here. The saved one, also while
   # rejected settings are shown again.
   def canonical_host
@@ -54,6 +61,10 @@ class Site < Exposit::Record
     return unless (blob = favicon_attachment&.blob)
 
     Rails.application.routes.url_helpers.site_favicon_path(blob.signed_id, blob.filename)
+  end
+
+  def stats
+    Site::Stats.new(self)
   end
 
   def to_liquid
