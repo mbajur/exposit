@@ -89,22 +89,7 @@ class Node < Exposit::Record
   end
 
   def to_liquid
-    {
-      "id" => id,
-      "type" => type.underscore,
-      "title" => title,
-      "slug" => slug,
-      "path" => path,
-      "parent_id" => parent_id,
-      "position" => position,
-      "published" => published?,
-      "hide_from_index" => hide_from_index?,
-      "description" => description.to_s,
-      "description_text" => description.to_plain_text,
-      "custom_data" => custom_data.to_h.slice(*custom_data_attributes.map(&:to_s)),
-      "created_at" => created_at&.iso8601,
-      "updated_at" => updated_at&.iso8601
-    }
+    NodeSerializer.new(self).to_h
   end
 
   def can_have_children?

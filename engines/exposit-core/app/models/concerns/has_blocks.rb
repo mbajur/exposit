@@ -10,8 +10,4 @@ module HasBlocks
   class_methods do
     def has_blocks? = true
   end
-
-  def to_liquid
-    super.merge("blocks" => blocks.map(&:to_liquid), "blocks_count" => blocks.size)
-  end
 end

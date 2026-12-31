@@ -10,8 +10,4 @@ module HasFormat
   class_methods do
     def has_format? = true
   end
-
-  def to_liquid
-    super.merge("format" => format_key)
-  end
 end

@@ -5,7 +5,7 @@ class Exhibit < Node
   def self.homepageable? = true
 
   def to_liquid
-    super.merge("password_protected" => password.present?)
+    ExhibitSerializer.new(self).to_h
   end
 
   def can_have_children?
