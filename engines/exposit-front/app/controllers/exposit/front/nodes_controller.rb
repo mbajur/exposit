@@ -72,46 +72,15 @@ module Exposit::Front
       end
 
       def liquid_assigns(node)
-        nodes = navigation_tree
-        # An unpublished page (shown to a signed-in user) isn't in the tree.
-        current = find_in_tree(nodes, node.id) || node_liquid(node)
+        tree = Node::DropTree.new(node)
 
         {
           site: site.to_liquid,
           settings: site.to_liquid,
-          current: current,
-          page: current,
-          nodes: nodes
+          current: tree.page,
+          page: tree.page,
+          nodes: tree.roots
         }
-      end
-
-      def navigation_tree
-        nodes = site.nodes.published.order(:position).with_rich_text_description.to_a
-        with_blocks = nodes.select(&:has_blocks?)
-        ActiveRecord::Associations::Preloader.new(records: with_blocks, associations: :blocks).call
-        Block.preload_contents(with_blocks.flat_map(&:blocks))
-        ActiveRecord::Associations::Preloader.new(records: nodes.grep(FileNode), associations: { file_attachment: :blob }).call
-        @published_by_parent = nodes.group_by(&:parent_id)
-        children_liquid(nil)
-      end
-
-      # children and children_count cover published children only, so the count always matches
-      # what a template can loop over; both come from the tree already in memory.
-      def node_liquid(node)
-        children = children_liquid(node.id)
-        node.to_liquid.merge("children" => children, "children_count" => children.size)
-      end
-
-      def children_liquid(parent_id)
-        @published_by_parent.fetch(parent_id, []).map { node_liquid(it) }
-      end
-
-      def find_in_tree(nodes, id)
-        nodes.each do |node|
-          return node if node["id"] == id
-          found = find_in_tree(node["children"], id) and return found
-        end
-        nil
       end
   end
 end
