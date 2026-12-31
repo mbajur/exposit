@@ -1,0 +1,5 @@
+<%= render "all", title: "Countries", what_label: "country", count_label: "visits", rows: @countries do |code| %>
+  <%= stats_country_name(code) %>
+<% end %>
+
+<%= render "country_credit" %>

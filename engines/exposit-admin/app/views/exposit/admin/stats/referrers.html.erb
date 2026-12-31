@@ -1,0 +1,3 @@
+<%= render "all", title: "Referrers", what_label: "referrer", count_label: "refers", rows: @referrers do |address| %>
+  <%= stats_referrer_link(address) %>
+<% end %>
