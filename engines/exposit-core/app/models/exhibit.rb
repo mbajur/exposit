@@ -4,10 +4,6 @@ class Exhibit < Node
 
   def self.homepageable? = true
 
-  def to_liquid
-    ExhibitSerializer.new(self).to_h
-  end
-
   def can_have_children?
     true
   end

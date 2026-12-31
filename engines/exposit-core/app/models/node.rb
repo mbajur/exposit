@@ -88,8 +88,9 @@ class Node < Exposit::Record
     shown unless shown == self
   end
 
+  # A front page's nodes share one DropTree instead, to load their content together.
   def to_liquid
-    NodeSerializer.new(self).to_h
+    Node::DropTree.new(self).page
   end
 
   def can_have_children?

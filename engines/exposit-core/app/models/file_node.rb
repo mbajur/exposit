@@ -17,10 +17,6 @@ class FileNode < Node
     @_model_name ||= ActiveModel::Name.new(self, nil, "File")
   end
 
-  def to_liquid
-    FileNodeSerializer.new(self).to_h
-  end
-
   # Node reloads itself partway through saving (nested set moves, path refreshes after a slug change),
   # and Active Storage drops an upload it hasn't stored yet on reload.
   def reload(*)

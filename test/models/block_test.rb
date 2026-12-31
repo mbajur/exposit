@@ -30,12 +30,10 @@ class BlockTest < ActiveSupport::TestCase
     create_media_block(@exhibit)
     @exhibit.blocks.create!(blockable: Text.new(site: @site, body: "<p>Hello</p>"))
 
-    assert_equal 2, @exhibit.to_liquid["blocks_count"]
+    assert_equal 2, @exhibit.reload.to_liquid["blocks_count"]
     assert_equal 2, @exhibit.reload.blocks_count
 
     node = Node.find(@exhibit.id)
-    Block.preload_contents(node.blocks)
-    node.description
     assert_no_queries { assert_equal 2, node.to_liquid["blocks_count"] }
     assert_equal 0, create_exhibit(@site, title: "Empty").to_liquid["blocks_count"]
   end
@@ -47,8 +45,8 @@ class BlockTest < ActiveSupport::TestCase
       create_media_block(node)
       liquid = node.reload.to_liquid
 
-      assert_not_includes liquid.keys, "media"
-      assert_not_includes liquid.keys, "media_count"
+      assert_not_includes liquid.to_h.keys, "media"
+      assert_not_includes liquid.to_h.keys, "media_count"
       assert_equal "pixel.png", liquid["blocks"].sole["media"].filename
     end
   end
