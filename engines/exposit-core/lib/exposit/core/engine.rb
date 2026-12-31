@@ -16,6 +16,11 @@ module Exposit
         end
       end
 
+      initializer "exposit_core.cloudflare" do |app|
+        Cloudflare.downloaded_list = app.root.join("storage/cloudflare-ranges.txt")
+        app.config.middleware.insert_before ActionDispatch::RemoteIp, Cloudflare::VisitorAddress
+      end
+
       # Active Storage has loaded its processor by now, unless libvips isn't installed.
       config.after_initialize do
         ::ImageProcessing::Vips::Processor.include(FrameResizing) if defined?(::ImageProcessing::Vips::Processor)

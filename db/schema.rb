@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -49,6 +49,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "ahoy_visits", force: :cascade do |t|
+    t.integer "site_id", null: false
+    t.date "visited_on", null: false
+    t.string "visitor_token", null: false
+    t.string "path", null: false
+    t.string "referrer"
+    t.string "country", limit: 2
+    t.index ["site_id", "visited_on"], name: "index_ahoy_visits_on_site_id_and_visited_on"
+  end
+
   create_table "blocks", force: :cascade do |t|
     t.integer "node_id", null: false
     t.integer "position", null: false
@@ -66,6 +76,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
     t.integer "site_id", null: false
     t.string "title"
     t.index ["site_id"], name: "index_media_on_site_id"
+  end
+
+  create_table "monthly_visit_totals", force: :cascade do |t|
+    t.integer "site_id", null: false
+    t.date "month", null: false
+    t.date "first_visited_on", null: false
+    t.integer "visits", default: 0, null: false
+    t.integer "uniques", default: 0, null: false
+    t.integer "referrals", default: 0, null: false
+    t.index ["site_id", "month"], name: "index_monthly_visit_totals_on_site_id_and_month", unique: true
   end
 
   create_table "nodes", force: :cascade do |t|
@@ -140,8 +160,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "ahoy_visits", "sites"
   add_foreign_key "blocks", "nodes"
   add_foreign_key "media", "sites"
+  add_foreign_key "monthly_visit_totals", "sites"
   add_foreign_key "nodes", "sites"
   add_foreign_key "templates", "sites"
   add_foreign_key "texts", "sites"

@@ -492,6 +492,39 @@ body:has(.template-editor) {
   text-decoration: underline;
 }
 
+/* Statistics */
+.stats-panel {
+  padding: 0.75rem 0.625rem 0.5rem;
+  border-radius: 4px;
+  background: #f3f3f3;
+}
+
+.stats-table {
+  max-width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.3em;
+    vertical-align: top;
+  }
+
+  /* Addresses */
+  td:first-child {
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    padding-block: 0.5em;
+    background: #f3f3f3;
+  }
+
+  /* Pale blue with thin white diagonals. */
+  tbody tr:nth-child(even) {
+    background: #cff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' fill='%23fff'%3E%3Cpath d='M1 0h1v1H1zM0 1h1v1H0zM2 2h1v1H2z'/%3E%3C/svg%3E");
+  }
+}
+
 /* Outside phones the panel is always next to its list. */
 .node-split__back {
   display: none;
