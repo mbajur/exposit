@@ -43,6 +43,24 @@
     <dd class="ml-0 mb-2">Compression quality, from 1 to 100. <%= ::Template::MediaFilters::DEFAULT_QUALITY %> if not given, <%= ::Template::MediaFilters::DEFAULT_WEBP_QUALITY %> with <code>format: "webp"</code>.</dd>
   </dl>
 
+  <h3 class="text-sm mt-0 mb-1">Splitting into pages</h3>
+  <pre class="mt-0 mb-2 whitespace-pre-wrap"><code>{% paginate page.blocks by 24 %}
+  {% for block in page.blocks %}…{% endfor %}
+  {{ paginate | default_pagination }}
+{% endpaginate %}</code></pre>
+  <dl class="mt-0 mb-4">
+    <dt><code>{% paginate page.blocks by 24 %}…{% endpaginate %}</code></dt>
+    <dd class="ml-0 mb-2">Inside it <code>page.blocks</code> holds only the blocks of the page opened with <code>?page=2</code>. <code>page.blocks_count</code> is still the number of all. Also works with <code>page.children</code>, <code>nodes</code> and lists made with <code>assign</code>.</dd>
+    <dt><code>{% for block in page.blocks %}</code></dt>
+    <dd class="ml-0 mb-2">Without <code>paginate</code>, <code>blocks</code> holds the first <%= ::Node::Drop::BLOCKS_LIMIT %> blocks at most, of any exhibit. To show more, use <code>paginate</code>, with up to <%= ::Template::Pagination::PAGE_SIZES.max %> to a page.</dd>
+    <dt><code>{% paginate page.blocks by options.per_page %}</code></dt>
+    <dd class="ml-0 mb-2">The size can be an option. Without a size, or with one that isn't a whole number above 0, it's <%= ::Template::Pagination::DEFAULT_PAGE_SIZE %>.</dd>
+    <dt><code>{{ paginate | default_pagination }}</code></dt>
+    <dd class="ml-0 mb-2">Links to the other pages, or nothing if there is only one. The texts can be changed with <code>previous: "Newer", next: "Older"</code>, and <code>anchor: "photos"</code> makes the links lead to the element with that <code>id</code>. To style them, use the classes <code>page</code>, <code>current</code>, <code>prev</code>, <code>next</code> and <code>deco</code> (the “…”).</dd>
+    <dt><code>{{ paginate.current_page }} / {{ paginate.pages }}</code></dt>
+    <dd class="ml-0 mb-2">For links of your own there are also <code>items</code>, <code>page_size</code>, <code>current_offset</code>, <code>previous</code>, <code>next</code> and <code>parts</code>. The last three have a <code>title</code>, <code>url</code> and <code>is_link</code>, as in Shopify.</dd>
+  </dl>
+
   <h3 class="text-sm mt-0 mb-1">Site, available everywhere</h3>
   <dl class="my-0">
     <dt><code>{{ site.title }}</code></dt>

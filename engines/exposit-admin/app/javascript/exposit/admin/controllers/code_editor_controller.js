@@ -8,7 +8,9 @@ const CUSTOM_TAGS = [
   { label: "option_text", type: "keyword", info: 'Text option of a format: {% option_text "name", default: "…", label: "…" %}' },
   { label: "option_rich_text", type: "keyword", info: 'Rich text option of a format: {% option_rich_text "name", default: "<p>…</p>", label: "…" %}' },
   { label: "option_enum", type: "keyword", info: 'Choice option of a format: {% option_enum "name", "a", "b", default: "a", label: "…" %}' },
-  { label: "option_bool", type: "keyword", info: 'Yes/no option of a format: {% option_bool "name", default: "false", label: "…" %}' }
+  { label: "option_bool", type: "keyword", info: 'Yes/no option of a format: {% option_bool "name", default: "false", label: "…" %}' },
+  { label: "paginate", type: "keyword", detail: "block", info: "Splits blocks over several pages: {% paginate page.blocks by 24 %}…{% endpaginate %}" },
+  { label: "endpaginate", type: "keyword" }
 ]
 
 export default class extends Controller {

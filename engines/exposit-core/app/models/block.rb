@@ -10,6 +10,12 @@ class Block < Exposit::Record
   before_validation -> { blockable.site ||= node.site }, if: -> { node && blockable }
   validate :blockable_in_same_site
 
+  # At most `limit` blocks of each node, in order, with one query for all the nodes.
+  def self.first_of_each(nodes, limit)
+    numbered = where(node: nodes).select(:id, "ROW_NUMBER() OVER (PARTITION BY node_id ORDER BY position, id) AS number")
+    where(id: unscoped.from(numbered, :blocks).where("number <= ?", limit).select(:id)).order(:position, :id)
+  end
+
   # Loads the blocks' content and whatever each content type needs to render. Returns the blocks.
   def self.preload_contents(blocks)
     blocks = blocks.to_a

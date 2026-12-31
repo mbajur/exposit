@@ -11,6 +11,7 @@ class Node::DropTree
   def initialize(page)
     @page = page
     @drops = {}
+    @first_blocks = {}
     @loaded = Hash.new { |loaded, content| loaded[content] = Set.new }
   end
 
@@ -24,6 +25,16 @@ class Node::DropTree
 
   def children_of(id)
     nodes_by_parent.fetch(id, []).map { drop(it) }
+  end
+
+  # In order, at most Node::Drop::BLOCKS_LIMIT.
+  def first_blocks_of(node)
+    load(:blocks, node)
+    @first_blocks.fetch(node.id, [])
+  end
+
+  def loaded?(content, node)
+    @loaded[content].include?(node)
   end
 
   # content is :description, :blocks or :file.
@@ -63,9 +74,8 @@ class Node::DropTree
       when :description
         preload_associations(nodes, :rich_text_description)
       when :blocks
-        nodes = nodes.select(&:has_blocks?)
-        preload_associations(nodes, :blocks)
-        Block.preload_contents(nodes.flat_map(&:blocks))
+        blocks = Block.first_of_each(nodes.select(&:has_blocks?), Node::Drop::BLOCKS_LIMIT)
+        @first_blocks.merge!(Block.preload_contents(blocks).group_by(&:node_id))
       when :file
         preload_associations(nodes.grep(FileNode), file_attachment: :blob)
       end

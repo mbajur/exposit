@@ -4,6 +4,8 @@ class Template < Exposit::Record
   LIQUID = Liquid::Environment.build do |env|
     env.register_filter(Template::MediaFilters)
     env.register_filter(Template::DebugFilters)
+    env.register_filter(Template::PaginationFilters)
+    env.register_tag("paginate", Template::PaginateTag)
     env.register_tag("format", Template::FormatTag)
     env.register_tag("option_text", Template::OptionTextTag)
     env.register_tag("option_rich_text", Template::OptionRichTextTag)
@@ -45,17 +47,19 @@ class Template < Exposit::Record
     formats[key.presence] || formats[DEFAULT_FORMAT]
   end
 
-  def render(assigns = {}, format: nil, options: {})
+  # page and url are for the paginate tag: the requested page number, and the address without it.
+  def render(assigns = {}, format: nil, options: {}, page: nil, url: nil)
+    registers = { page:, url: }
     assigns = assigns.deep_stringify_keys
     content = if (definition = format_for(format))
-      context = Liquid::Context.build(environment: LIQUID, environments: [ assigns.merge("options" => definition.options_to_liquid(options)) ])
+      context = Liquid::Context.build(environment: LIQUID, environments: [ assigns.merge("options" => definition.options_to_liquid(options)) ], registers: registers)
       definition.render_body(context)
     end
-    liquid.render(assigns.merge("content" => content.to_s))
+    liquid.render(assigns.merge("content" => content.to_s), registers: registers)
   end
 
-  def render_layout(assigns = {})
-    liquid.render(assigns.deep_stringify_keys.merge("content" => ""))
+  def render_layout(assigns = {}, page: nil, url: nil)
+    liquid.render(assigns.deep_stringify_keys.merge("content" => ""), registers: { page:, url: })
   end
 
   private
