@@ -3,7 +3,7 @@ require "test_helper"
 class NodeDropTest < ActiveSupport::TestCase
   COMMON_KEYS = %w[
     id type title slug path parent_id position published hide_from_index description description_text
-    custom_data created_at updated_at blocks blocks_count
+    custom_data created_at updated_at blocks blocks_count cover
   ].freeze
   TREE_KEYS = %w[ children children_count ].freeze
 
@@ -79,7 +79,7 @@ class NodeDropTest < ActiveSupport::TestCase
     create_media_block(node)
     drop = FileNode.find(node.id).to_liquid
 
-    %w[ description description_text custom_data children blocks file ].each do |field|
+    %w[ description description_text custom_data children blocks cover file ].each do |field|
       first = drop[field]
       assert_no_queries { assert_same first, drop[field] }
     end

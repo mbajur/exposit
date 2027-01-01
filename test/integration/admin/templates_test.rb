@@ -47,6 +47,7 @@ class AdminTemplatesTest < ActionDispatch::IntegrationTest
       assert_select "h2#template_help_title", "Help"
       assert_select ".template-help dt code", "{{ content }}"
       assert_select ".template-help dt code", '{{ block.media | media_file_url: width: 800, format: "webp" }}'
+      assert_select ".template-help dt code", "{{ page.cover | media_file_url: width: 1600 }}"
       assert_select ".template-help pre code", /{% paginate page\.blocks by 24 %}.+{% endpaginate %}/m
       assert_select "button[type=button]", "Done"
     end

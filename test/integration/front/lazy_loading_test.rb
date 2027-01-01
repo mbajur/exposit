@@ -46,6 +46,7 @@ class FrontLazyLoadingTest < ActionDispatch::IntegrationTest
   test "each kind of content used in a loop takes the same queries however many nodes and blocks there are" do
     loops = {
       "covers" => "{% for child in page.children %}{{ child.blocks.first.media | media_file_url: width: 10 }}{% endfor %}",
+      "covers alone" => "{% for node in nodes %}{{ node.cover.url }}{{ node.cover.description }}{% for child in node.children %}{{ child.cover.url }}{% endfor %}{% endfor %}",
       "blocks" => "{% for node in nodes %}{% for block in node.blocks %}{{ block.media.description }}{{ block.text.body }}{% endfor %}{% endfor %}",
       "descriptions" => "{% for child in page.children %}{{ child.description }}{% endfor %}",
       "files" => "{% for child in page.children %}{{ child.file.url }}{% endfor %}",

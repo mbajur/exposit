@@ -43,6 +43,16 @@
     <dd class="ml-0 mb-2">Compression quality, from 1 to 100. <%= ::Template::MediaFilters::DEFAULT_QUALITY %> if not given, <%= ::Template::MediaFilters::DEFAULT_WEBP_QUALITY %> with <code>format: "webp"</code>.</dd>
   </dl>
 
+  <h3 class="text-sm mt-0 mb-1">Cover</h3>
+  <dl class="mt-0 mb-4">
+    <dt><code>{{ page.cover | media_file_url: width: 1600 }}</code></dt>
+    <dd class="ml-0 mb-2">The first photo among the page's blocks, skipping texts and videos. It's the same as <code>block.media</code>, so <code>page.cover.url</code> or <code>page.cover.title</code> work too. Inside <code>paginate</code> it's still the first photo of the whole page.</dd>
+    <dt><code>{% if page.cover %}</code></dt>
+    <dd class="ml-0 mb-2">Checks that there is one.</dd>
+    <dt><code>{% for child in page.children %}{{ child.cover.url }}{% endfor %}</code></dt>
+    <dd class="ml-0 mb-2">For a list with thumbnails. Loads only the covers, unlike <code>child.blocks.first.media</code>, which loads the blocks of every listed page.</dd>
+  </dl>
+
   <h3 class="text-sm mt-0 mb-1">Splitting into pages</h3>
   <pre class="mt-0 mb-2 whitespace-pre-wrap"><code>{% paginate page.blocks by 24 %}
   {% for block in page.blocks %}…{% endfor %}
