@@ -87,6 +87,7 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     get exposit_admin.stats_path
 
     assert_select "#admin-menu a[aria-current=page][href=?]", exposit_admin.stats_path, text: "Stats"
+    assert_equal [ "Index", "Template", "Stats", "Settings", "Website ↗" ], css_select("#admin-menu a").map(&:text)
   end
 
   test "the totals include archived months and the ones still raw, of this site only" do
