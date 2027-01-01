@@ -1,0 +1,15 @@
+<%# The heading and the tabs of each statistics page. Looks like formatted_nodes/_tabbed. %>
+<% content_for :title, tab == :show ? "Statistics" : "Statistics – #{tab}" %>
+
+<div class="flex justify-between items-end mb-6 pb-2 border-b border-line max-md:block max-md:-mx-4 max-md:px-4 max-md:pt-4 max-md:pb-0">
+  <h1 class="m-0 text-2xl">Statistics</h1>
+
+  <nav class="flex lowercase text-muted max-md:flex-wrap" aria-label="Statistics sections" style="gap:.1rem">
+    <% tabs = { show: [ "Overview", stats_path ], pages: [ "Pages", pages_stats_path ], referrers: [ "Referrers", referrers_stats_path ], countries: [ "Countries", countries_stats_path ] } %>
+    <% tabs.each_with_index do |(key, (label, path)), index| %>
+      <span class="inline-flex max-md:py-3"><%= link_to label, path, class: admin_tab_class(key == tab), aria: { current: ("page" if key == tab) } %><%= "," if index < tabs.size - 1 %></span>
+    <% end %>
+  </nav>
+</div>
+
+<%= yield %>

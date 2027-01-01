@@ -1,0 +1,25 @@
+<%# A bar for each day. Numbers too wide for their bars are turned on their side. %>
+<% most = days.values.max %>
+<% sideways = "[writing-mode:vertical-rl]"
+   number_class = if most > 999 then "max-xl:#{sideways}" elsif most > 9 then "max-md:#{sideways}" end %>
+<section class="mb-10">
+  <%= render "heading", id: "stats_days", text: "Days", note: "past #{days.size} days, #{pluralize(number_with_delimiter(days.values.sum), "visit")}" %>
+
+  <ol class="flex gap-1 max-md:gap-px list-none m-0 mt-4 p-0 text-[11px] max-md:text-[10px] text-center tabular-nums" aria-labelledby="stats_days">
+    <% days.each_with_index do |(date, visits), index| %>
+      <% today = date == Date.current %>
+      <li class="flex-1 min-w-0">
+        <span class="sr-only"><%= "Today, " if today %><%= date.strftime("%A, %-d %B") %>: <%= pluralize(number_with_delimiter(visits), "visit") %></span>
+        <div aria-hidden="true">
+          <div class="flex flex-col items-center justify-end h-48 border-b border-line-strong">
+            <span class="mb-1 <%= number_class %>"><%= number_with_delimiter(visits) %></span>
+            <div class="w-full <%= date.on_weekend? ? "bg-muted" : "bg-black" %>" style="height: <%= stats_bar_height(visits, most) %>px"></div>
+          </div>
+          <div class="mt-1 <%= today ? "font-bold" : "text-subdued" %>"><%= date.strftime("%a").first %><span class="max-lg:hidden"><%= date.strftime("%a")[1..] %></span></div>
+          <%# Phones have room for one date a week, today's being one. %>
+          <div class="mt-0.5 <%= today ? "font-bold" : "text-subdued" %> <%= "max-md:invisible" unless (days.size - 1 - index) % 7 == 0 %>"><%= date.day %></div>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+</section>

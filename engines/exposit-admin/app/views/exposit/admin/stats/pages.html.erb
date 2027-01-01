@@ -1,3 +1,3 @@
-<%= render "all", title: "Popular pages", what_label: "page", count_label: "visits", rows: @pages do |path| %>
-  <%= stats_page_link(path) %>
+<%= render layout: "tabbed", locals: { tab: :pages } do %>
+  <%= render "all", heading: "Pages", what_label: "page", rows: @pages do |path| %><%= stats_page_link(path) %><% end %>
 <% end %>

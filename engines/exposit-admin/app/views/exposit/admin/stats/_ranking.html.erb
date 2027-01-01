@@ -1,0 +1,31 @@
+<%# `rows`, [ what, visits ] pairs with the most visited first, each underlined as far as its share of the
+    first one's visits. The block shows the "what". With `more_path`, a link to all of them. %>
+<% id = "stats_#{heading.downcase}" %>
+<section class="min-w-0">
+  <%= render "heading", id: id, text: heading, note: "past #{Site::Stats::RECENT_DAYS} days" %>
+
+  <% if rows.any? %>
+    <table class="table-fixed w-full" aria-labelledby="<%= id %>">
+      <thead class="text-sm text-subdued">
+        <tr class="border-b border-line">
+          <th scope="col" class="py-1.5 pr-4 text-left font-normal"><%= what_label %></th>
+          <th scope="col" class="w-24 py-1.5 text-right font-normal">visits</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.each do |what, visits| %>
+          <tr class="border-b border-line">
+            <td class="relative py-2 pr-4 max-md:py-3 align-top wrap-anywhere"><%= yield what %><%= stats_row_bar(visits, rows.first.last) %></td>
+            <td class="py-2 max-md:py-3 align-top text-right tabular-nums"><%= number_with_delimiter(visits) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <% if local_assigns[:more_path] %>
+      <p class="m-0 mt-2 max-md:mt-0"><%= link_to "all #{heading.downcase}", more_path, class: "inline-block max-md:py-3 text-subdued no-underline hover:underline focus-visible:underline" %></p>
+    <% end %>
+  <% else %>
+    <p class="m-0 mt-2 text-sm text-subdued">None in the past <%= Site::Stats::RECENT_DAYS %> days.</p>
+  <% end %>
+</section>

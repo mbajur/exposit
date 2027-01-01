@@ -1,30 +1,26 @@
 module Exposit::Admin::StatsHelper
   GRAPH_HEIGHT = 150
-  EMPTY_BAR_HEIGHT = 20
 
-  # The colour of a day's bar in the graph.
-  def stats_bar_class(date, visits)
-    if visits.zero? then "bg-[#f3f3f3]"
-    elsif date == Date.current then "bg-[#0c0]"
-    elsif date.on_weekend? then "bg-[#ccc]"
-    else "bg-[#6adceb]"
-    end
+  # In pixels. Any visits at all are seen.
+  def stats_bar_height(visits, most)
+    visits.zero? ? 0 : (GRAPH_HEIGHT * visits.fdiv(most)).ceil
   end
 
-  def stats_bar_height(visits, most)
-    EMPTY_BAR_HEIGHT + (visits.zero? ? 0 : (GRAPH_HEIGHT * visits.fdiv(most)).round)
+  # A line at the bottom of a table's cell, as long as the row's share of the most visits. The cell is to be "relative".
+  def stats_row_bar(visits, most)
+    tag.span(class: "absolute left-0 -bottom-px h-0.5 bg-black", style: "width: #{(100 * visits.fdiv(most)).round(1)}%", aria: { hidden: true })
   end
 
   # A visited page's address, linked while there is a page at it: it may have been renamed or deleted since.
   def stats_page_link(path)
-    stats_live_paths.include?(path) ? link_to(path, path_website_url(path), target: "_blank", rel: "noopener", class: "text-black no-underline hover:underline") : path
+    stats_live_paths.include?(path) ? link_to(path, path_website_url(path), target: "_blank", rel: "noopener", class: "text-black no-underline hover:underline focus-visible:underline") : path
   end
 
   # Referrers are whatever visitors' browsers, or anyone else, claimed.
   def stats_referrer_link(address, label = address)
     return label unless address.match?(%r{\Ahttps?://}i)
 
-    link_to label, address, title: address, target: "_blank", rel: "noopener noreferrer", class: "text-black no-underline hover:underline"
+    link_to label, address, title: address, target: "_blank", rel: "noopener noreferrer", class: "text-black no-underline hover:underline focus-visible:underline"
   end
 
   def stats_referrer_host(address)

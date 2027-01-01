@@ -1,5 +1,4 @@
-<%= render "all", title: "Countries", what_label: "country", count_label: "visits", rows: @countries do |code| %>
-  <%= stats_country_name(code) %>
+<%= render layout: "tabbed", locals: { tab: :countries } do %>
+  <%= render "all", heading: "Countries", what_label: "country", rows: @countries do |code| %><%= stats_country_name(code) %><% end %>
+  <p class="text-sm"><%= render "country_credit" %></p>
 <% end %>
-
-<%= render "country_credit" %>
