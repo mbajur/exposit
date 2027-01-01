@@ -32,9 +32,9 @@ class FrontVisitsTest < ActionDispatch::IntegrationTest
   test "the home page and other forms of an address are the same page" do
     @page.update!(home: true)
 
-    [ "/", "/projects/", "//projects" ].each { view it }
+    [ "/", "//", "/projects/", "//projects", "/projects" ].each { view it }
 
-    assert_equal %w[ / /projects /projects ], Ahoy::Visit.order(:id).pluck(:path)
+    assert_equal %w[ / /projects ], Ahoy::Visit.order(:id).pluck(:path)
   end
 
   test "sets no cookies, also for visitors who have old ones of Ahoy's" do
@@ -47,13 +47,43 @@ class FrontVisitsTest < ActionDispatch::IntegrationTest
     assert_equal 1, Ahoy::Visit.count
   end
 
-  test "every page view counts, and a visitor is one all month" do
+  test "a visitor's pages count each, and the visitor is one all month" do
+    create_exhibit(@site, title: "Info", published: true)
+
     view "/projects", headers: { "REMOTE_ADDR" => "203.0.113.7" }
-    view "/projects", headers: { "REMOTE_ADDR" => "203.0.113.7" }
+    view "/info", headers: { "REMOTE_ADDR" => "203.0.113.7" }
     view "/projects", headers: { "REMOTE_ADDR" => "198.51.100.7" }
 
-    assert_equal 3, Ahoy::Visit.count
+    assert_equal %w[ /projects /info /projects ], Ahoy::Visit.order(:id).pluck(:path)
     assert_equal 2, Ahoy::Visit.distinct.count(:visitor_token)
+  end
+
+  test "a page counts again half an hour after it was counted, refreshed meanwhile or not" do
+    travel_to Time.utc(2026, 12, 15, 12)
+    view "/projects"
+    [ 1.second, 10.minutes, 19.minutes + 58.seconds ].each do |time|
+      travel time
+      view "/projects", referrer: "https://example.org/"
+      assert_response :success
+      assert_nil Ahoy::Visit.sole.referrer
+    end
+
+    travel 1.second
+    view "/projects", referrer: "https://example.org/"
+    assert_equal [ nil, "https://example.org/" ], Ahoy::Visit.order(:id).pluck(:referrer)
+
+    travel 29.minutes
+    view "/projects"
+    assert_equal 2, Ahoy::Visit.count
+  end
+
+  test "a view that couldn't be saved counts the next time" do
+    Ahoy::Visit.define_singleton_method(:create!) { |*| raise ActiveRecord::ConnectionNotEstablished, "gone" }
+    assert_raises(ActiveRecord::ConnectionNotEstablished) { view "/projects" } # Ahoy reports it in production
+    Ahoy::Visit.singleton_class.remove_method(:create!)
+    view "/projects"
+
+    assert_equal 1, Ahoy::Visit.count
   end
 
   test "the country is that of the visitor's address, behind Cloudflare or not, and no header's" do
@@ -62,13 +92,14 @@ class FrontVisitsTest < ActionDispatch::IntegrationTest
       view "/projects", headers: { "X-Forwarded-For" => "188.114.96.11", "CF-Connecting-IP" => "2001:db8::7" }
       view "/projects", headers: { "X-Forwarded-For" => "198.51.100.7" }
     end
-    view "/projects", headers: { "X-Forwarded-For" => "203.0.113.7" }
+    view "/projects", headers: { "X-Forwarded-For" => "203.0.113.7", "User-Agent" => "#{CHROME} Other" }
 
     assert_equal [ "PL", "NO", nil, nil ], Ahoy::Visit.order(:id).pluck(:country)
   end
 
   test "a request can't choose its visitor token" do
-    view "/projects", headers: { "Ahoy-Visitor" => "chosen", "Ahoy-Visit" => "chosen" }
+    @page.update!(home: true)
+    view "/", headers: { "Ahoy-Visitor" => "chosen", "Ahoy-Visit" => "chosen" }
     post "/ahoy/events", params: { events_json: [ { name: "$view", properties: { page: "/projects" } } ].to_json, visit_token: "chosen", visitor_token: "chosen" },
       headers: { "User-Agent" => CHROME, "Sec-Fetch-Site" => "same-origin" }
 
@@ -122,7 +153,7 @@ class FrontVisitsTest < ActionDispatch::IntegrationTest
     end
 
     view "/projects", headers: { "Sec-Fetch-Site" => nil, "Origin" => "http://example.com" }
-    view "/projects", headers: { "Origin" => "null" } # with a no-referrer policy
+    view "/projects", headers: { "Origin" => "null", "REMOTE_ADDR" => "203.0.113.7" } # with a no-referrer policy
     assert_equal 2, Ahoy::Visit.count
   end
 
@@ -153,7 +184,7 @@ class FrontVisitsTest < ActionDispatch::IntegrationTest
     end
 
     with_bot_list("[]") do
-      assert_difference(-> { Ahoy::Visit.count }) { view "/projects" }
+      assert_difference(-> { Ahoy::Visit.count }) { view "/projects", headers: { "REMOTE_ADDR" => "203.0.113.7" } }
     end
   end
 

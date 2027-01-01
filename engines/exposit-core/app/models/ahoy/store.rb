@@ -1,5 +1,6 @@
 # What Ahoy calls with what browsers send to its endpoints. A page view comes as the event "$view" and is stored
-# as an Ahoy::Visit. Ahoy's own visits need cookies, so nothing is recorded for them, nor for other events.
+# as an Ahoy::Visit, unless one of the same visitor and page was within the last half hour (Ahoy::RecentView).
+# Ahoy's own visits need cookies, so nothing is recorded for them, nor for other events.
 #
 # Anyone can send anything, so of the event only the page, if there is one at that path, and the referrer are
 # used. The site, the visitor and the time are those of the request.
@@ -23,15 +24,21 @@ class Ahoy::Store < Ahoy::BaseStore
   private
     def record_view(site, path, referrer)
       date = Date.current
+      visitor_token = Ahoy::Visit.visitor_token(site: site, date: date, ip: request.remote_ip, user_agent: request.user_agent)
 
-      Ahoy::Visit.create!(
-        site: site,
-        visited_on: date,
-        visitor_token: Ahoy::Visit.visitor_token(site: site, date: date, ip: request.remote_ip, user_agent: request.user_agent),
-        path: path,
-        referrer: Ahoy::Visit.external_referrer(referrer, site: site),
-        country: CountryDatabase.country(request.remote_ip)
-      )
+      # Together, so that a view which can't be saved isn't taken for counted.
+      Ahoy::Visit.transaction do
+        next unless Ahoy::RecentView.claim(visitor_token: visitor_token, path: path)
+
+        Ahoy::Visit.create!(
+          site: site,
+          visited_on: date,
+          visitor_token: visitor_token,
+          path: path,
+          referrer: Ahoy::Visit.external_referrer(referrer, site: site),
+          country: CountryDatabase.country(request.remote_ip)
+        )
+      end
     end
 
     # Sent by a page of this host, not by another website. In place of Rails' CSRF protection, for which every

@@ -1,4 +1,5 @@
-# One view of a public page. Deleted after about two months (MonthlyVisitTotal.archive_old_visits).
+# One view of a public page, not counting a visitor's further ones within half an hour (Ahoy::RecentView).
+# Deleted after about two months (MonthlyVisitTotal.archive_old_visits).
 class Ahoy::Visit < Exposit::Record
   self.table_name = "ahoy_visits"
 
