@@ -109,8 +109,8 @@ class FrontBlocksLimitTest < ActionDispatch::IntegrationTest
         ActiveSupport::Notifications.subscribed(on_records, "instantiation.active_record") { get [ "/work", page && "page=#{page}" ].compact.join("?") }
       end
       assert_response :success
-      assert_not_includes response.body, "Liquid error"
-      response.body
+      assert_not_includes rendered_page, "Liquid error"
+      rendered_page
     end
 
     def queries_on(table) = @queries.count { it.start_with?("SELECT") && it.include?(%(FROM "#{table}")) }

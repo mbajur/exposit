@@ -1,19 +1,18 @@
 require "test_helper"
 
 class FrontVisitsTest < ActionDispatch::IntegrationTest
-  CHROME = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36".freeze
   GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)".freeze
 
   setup do
     @site = create_site(domain: "example.com")
-    @site.templates.create!(name: "Active", layout: "<h1>{{ page.title }}</h1>", active: true)
+    @template = @site.templates.create!(name: "Active", layout: "<h1>{{ page.title }}</h1>", active: true)
     @page = create_exhibit(@site, title: "Projects", published: true)
     host! "example.com"
   end
 
   test "stores the site, day, page, referrer and a token, and nothing else" do
     travel_to Time.utc(2026, 12, 31, 23, 59) do
-      visit "/projects?utm_source=x", "Referer" => "https://news.example.org/a/b?user=1#top"
+      view "/projects", referrer: "https://news.example.org/a/b?user=1#top"
     end
 
     assert_response :success
@@ -24,33 +23,34 @@ class FrontVisitsTest < ActionDispatch::IntegrationTest
     assert_match(/\A\h{64}\z/, recorded.visitor_token)
   end
 
+  test "the page and the referrer are those of the event, not of the request" do
+    view "/projects", headers: { "Referer" => "https://elsewhere.example/x" }
+
+    assert_equal [ [ "/projects", nil ] ], Ahoy::Visit.pluck(:path, :referrer)
+  end
+
   test "the home page and other forms of an address are the same page" do
     @page.update!(home: true)
 
-    visit "/"
-    visit "/projects/"
-    visit "//projects"
+    [ "/", "/projects/", "//projects" ].each { view it }
 
     assert_equal %w[ / /projects /projects ], Ahoy::Visit.order(:id).pluck(:path)
   end
 
-  test "sets no cookies, also for visitors who come back or have an old one of Ahoy's" do
-    visit "/projects"
-    assert_nil response.headers["Set-Cookie"]
+  test "sets no cookies, also for visitors who have old ones of Ahoy's" do
+    cookies["ahoy_visitor"] = cookies["ahoy_visit"] = "old"
 
-    visit "/projects"
-    assert_nil response.headers["Set-Cookie"]
-    assert_empty cookies.to_hash
-
-    visit "/missing"
-    assert_nil response.headers["Set-Cookie"]
-    assert_equal 2, Ahoy::Visit.count
+    [ -> { get "/projects" }, -> { view "/projects" }, -> { view "/missing" }, -> { post "/ahoy/visits" } ].each do |request|
+      request.call
+      assert_nil response.headers["Set-Cookie"]
+    end
+    assert_equal 1, Ahoy::Visit.count
   end
 
   test "every page view counts, and a visitor is one all month" do
-    visit "/projects", "REMOTE_ADDR" => "203.0.113.7"
-    visit "/projects", "REMOTE_ADDR" => "203.0.113.7"
-    visit "/projects", "REMOTE_ADDR" => "198.51.100.7"
+    view "/projects", headers: { "REMOTE_ADDR" => "203.0.113.7" }
+    view "/projects", headers: { "REMOTE_ADDR" => "203.0.113.7" }
+    view "/projects", headers: { "REMOTE_ADDR" => "198.51.100.7" }
 
     assert_equal 3, Ahoy::Visit.count
     assert_equal 2, Ahoy::Visit.distinct.count(:visitor_token)
@@ -58,135 +58,190 @@ class FrontVisitsTest < ActionDispatch::IntegrationTest
 
   test "the country is that of the visitor's address, behind Cloudflare or not, and no header's" do
     with_country_database do
-      visit "/projects", "X-Forwarded-For" => "203.0.113.7", "CF-IPCountry" => "DE"
-      visit "/projects", "X-Forwarded-For" => "188.114.96.11", "CF-Connecting-IP" => "2001:db8::7"
-      visit "/projects", "X-Forwarded-For" => "198.51.100.7"
+      view "/projects", headers: { "X-Forwarded-For" => "203.0.113.7", "CF-IPCountry" => "DE" }
+      view "/projects", headers: { "X-Forwarded-For" => "188.114.96.11", "CF-Connecting-IP" => "2001:db8::7" }
+      view "/projects", headers: { "X-Forwarded-For" => "198.51.100.7" }
     end
-    visit "/projects", "X-Forwarded-For" => "203.0.113.7"
+    view "/projects", headers: { "X-Forwarded-For" => "203.0.113.7" }
 
     assert_equal [ "PL", "NO", nil, nil ], Ahoy::Visit.order(:id).pluck(:country)
   end
 
   test "a request can't choose its visitor token" do
-    visit "/projects", "Ahoy-Visitor" => "chosen", "Ahoy-Visit" => "chosen"
+    view "/projects", headers: { "Ahoy-Visitor" => "chosen", "Ahoy-Visit" => "chosen" }
+    post "/ahoy/events", params: { events_json: [ { name: "$view", properties: { page: "/projects" } } ].to_json, visit_token: "chosen", visitor_token: "chosen" },
+      headers: { "User-Agent" => CHROME, "Sec-Fetch-Site" => "same-origin" }
 
-    assert_match(/\A\h{64}\z/, Ahoy::Visit.sole.visitor_token)
+    assert_equal 2, Ahoy::Visit.count
+    assert_equal 1, Ahoy::Visit.distinct.count(:visitor_token)
+    assert_match(/\A\h{64}\z/, Ahoy::Visit.first.visitor_token)
   end
 
-  test "only pages shown count" do
-    media = create_media_block(@page).blockable
-    @site.update!(favicon: uploaded("pixel.png", "image/png"))
+  test "only existing pages count" do
+    create_exhibit(create_site(domain: "other.com"), title: "Theirs", published: true)
 
-    assert_no_difference -> { Ahoy::Visit.count } do
-      [ "/missing", "/wp-login.php", "/up", "/robots.txt", media.path, @site.favicon_url, "/admin/users/sign_in" ].each { visit it }
+    [ "/", "/missing", "/theirs", "/admin", "/up", "https://example.com/projects", "/projects?a=1", "/projects\n", "/projects\0", "/%FF",
+      "/\xFF", "/#{"a" * 6000}", "", nil, 1, [ "/projects" ], { a: "/projects" } ].each do |page|
+      # JSON can't have \xFF, but requests can.
+      properties = page.to_s.valid_encoding? ? { page: page }.to_json : %({"page":"/\xFF"})
+      send_events %([{"name":"$view","properties":#{properties}}])
 
-      visit "http://www.example.com/projects"
-      assert_response :moved_permanently
-      visit "http://other.example/projects"
-      assert_response :not_found
-      head "http://example.com/projects", headers: { "User-Agent" => CHROME }
-      assert_response :success
+      assert_includes [ 200, 400 ], response.status, page.inspect
+      assert_empty Ahoy::Visit.all, page.inspect
     end
   end
 
-  test "a website that can't be shown doesn't count" do
-    @site.templates.active.update!(active: false)
-    visit "/projects"
-    assert_response :service_unavailable
+  test "anything else sent is left alone" do
+    view "/projects", name: "$click"
+    send_events [ { name: "$view", properties: "/projects" } ]
+    send_events [ { name: "$view" } ]
+    send_events [ {} ]
+    assert_response :success
 
-    @site.update!(private_site: true)
-    visit "/projects"
-    assert_response :service_unavailable
+    [ "{", "1", "[1]", "{}" ].each { send_events it }
+    post "/ahoy/visits", params: { landing_page: "http://example.com/projects", visit_token: "a", visitor_token: "b" }, headers: { "User-Agent" => CHROME }
+    assert_response :success
+    view "/projects", referrer: "https://example.org/#{"a" * 9000}"
+    assert_response :content_too_large
 
     assert_empty Ahoy::Visit.all
   end
 
-  test "bots and prefetches don't count" do
-    [ GOOGLEBOT, "curl/8.7.1", "", nil ].each { visit "/projects", "User-Agent" => it }
-    [ [ "Sec-Purpose", "prefetch" ], [ "Sec-Purpose", "prefetch;prerender" ], [ "Purpose", "prefetch" ],
-      [ "X-Moz", "prefetch" ], [ "X-Sec-Purpose", "prefetch" ] ].each { |name, value| visit "/projects", name => value }
+  test "a request counts once, with a referrer that is a website's" do
+    event = { name: "$view", properties: { page: "/projects", referrer: { a: 1 } } }
+    send_events [ event ] * 10
+
+    assert_nil Ahoy::Visit.sole.referrer
+  end
+
+  test "only the website's own pages can send views" do
+    [ { "Sec-Fetch-Site" => "cross-site", "Origin" => "https://evil.example" }, { "Sec-Fetch-Site" => "same-site", "Origin" => "http://www.example.com" },
+      { "Sec-Fetch-Site" => nil, "Origin" => "null" }, { "Sec-Fetch-Site" => nil, "Origin" => nil } ].each do |headers|
+      view "/projects", headers: headers
+      assert_empty Ahoy::Visit.all, headers.inspect
+    end
+
+    view "/projects", headers: { "Sec-Fetch-Site" => nil, "Origin" => "http://example.com" }
+    view "/projects", headers: { "Origin" => "null" } # with a no-referrer policy
+    assert_equal 2, Ahoy::Visit.count
+  end
+
+  test "hosts of no website, and private websites, have no visits" do
+    view "/projects", to: "http://unknown.example/ahoy/events"
+    @site.update!(private_site: true)
+    view "/projects"
+
+    assert_empty Ahoy::Visit.all
+  end
+
+  test "bots don't count" do
+    [ GOOGLEBOT, "curl/8.7.1", "", nil ].each { view "/projects", headers: { "User-Agent" => it } }
 
     assert_empty Ahoy::Visit.all
   end
 
   test "bots only the list knows don't count, and with or without it browsers do" do
     bot = "#{CHROME} ExampleShot/1.0"
-    visit "/projects", "User-Agent" => bot
+    view "/projects", headers: { "User-Agent" => bot }
     assert_equal 1, Ahoy::Visit.count
 
     with_bot_list do
       assert_no_difference(-> { Ahoy::Visit.count }) do
-        [ bot, GOOGLEBOT, "", nil ].each { visit "/projects", "User-Agent" => it }
-        assert_response :success
+        [ bot, GOOGLEBOT, "", nil ].each { view "/projects", headers: { "User-Agent" => it } }
       end
-      assert_difference(-> { Ahoy::Visit.count }) { visit "/projects" }
+      assert_difference(-> { Ahoy::Visit.count }) { view "/projects" }
     end
 
     with_bot_list("[]") do
-      assert_difference(-> { Ahoy::Visit.count }) { visit "/projects" }
-      assert_response :success
+      assert_difference(-> { Ahoy::Visit.count }) { view "/projects" }
     end
   end
 
-  test "signed-in users don't count, previewing a template or not" do
-    sign_in create_user(@site)
-    draft = @site.templates.create!(name: "Draft", layout: "Draft")
+  # As in production, where a request without a token could lose its session.
+  test "signed-in users don't count, and stay signed in" do
+    with_forgery_protection do
+      sign_in create_user(@site)
+      view "/projects"
+      assert_response :success
+      assert_empty Ahoy::Visit.all
 
-    visit "/projects"
-    assert_response :success
-    visit "/projects?preview_template=#{draft.id}"
-    assert_equal "Draft", response.body
+      get exposit_admin.stats_path
+      assert_response :success
 
-    assert_empty Ahoy::Visit.all
+      sign_out :user
+      view "/projects"
+      assert_equal 1, Ahoy::Visit.count
+    end
   end
 
   test "each site has its own visits" do
     other = create_site(domain: "other.com")
-    other.templates.create!(name: "Active", layout: "Other", active: true)
     create_exhibit(other, title: "Projects", published: true)
 
-    visit "/projects"
-    visit "http://other.com/projects", "Referer" => "http://example.com/projects"
+    view "/projects", referrer: "http://www.example.com/"
+    view "/projects", to: "http://other.com/ahoy/events", referrer: "http://example.com/projects"
 
     assert_equal [ nil ], @site.visits.pluck(:referrer)
     assert_equal [ "http://example.com/projects" ], other.visits.pluck(:referrer)
     assert_not_equal @site.visits.sole.visitor_token, other.visits.sole.visitor_token
   end
 
-  test "a failure is reported and the page still shown" do
-    failing = ->(*) { raise ActiveRecord::ConnectionNotEstablished, "gone" }
+  test "opening a page doesn't count by itself, and can't fail over it" do
+    get "/projects", headers: { "User-Agent" => CHROME }
 
-    error = assert_error_reported(ActiveRecord::ConnectionNotEstablished) do
-      stub_visit_creation(failing) { visit "/projects" }
-    end
-
-    assert error.handled?
     assert_response :success
-    assert_equal "<h1>Projects</h1>", response.body
+    assert_empty Ahoy::Visit.all
   end
 
-  test "takes one query" do
-    visit "/projects"
-    queries = capture_sql_of { visit "/projects" }.grep(/ahoy|users/i)
+  test "every public page has the script, whatever its template" do
+    { "<html><body>x</body></html>\n" => "<html><body>x|</body></html>\n",
+      "<html><BODY>x</BODY >" => "<html><BODY>x|</BODY >",
+      "<html>x</html>" => "<html>x</html>|",
+      "x" => "x|",
+      "" => "|",
+      "<body>x</body><!-- </body> -->" => "<body>x</body><!-- </body> -->|",
+      "<body><script>'</body>'</script>x</body>" => "<body><script>'</body>'</script>x|</body>" }.each do |layout, expected|
+      @template.update!(layout: layout)
+      get "/projects"
 
-    assert_equal 1, queries.size, queries.join("\n")
+      assert_equal expected, response.body.sub(VISITS_SCRIPT, "|"), layout
+      assert_nil response.headers["Link"], "a preload would break import maps of templates"
+    end
+  end
+
+  test "the scripts are served from here" do
+    get "/projects"
+    get css_select("script").sole["src"]
+    assert_response :success
+    assert_equal "text/javascript", response.media_type
+
+    get response.body[%r{^import "(/assets/ahoy-\h+\.js)"$}, 1]
+    assert_response :success
+    assert_includes response.body, "Ahoy.js"
+  end
+
+  test "pages that aren't the website's don't have the script" do
+    get exposit_admin.new_user_session_path
+    assert_response :success
+    assert_no_match %r{front/visits|/ahoy-}, response.body
+
+    sign_in create_user(@site)
+    get exposit_admin.stats_path
+    assert_response :success
+    assert_no_match %r{front/visits|/ahoy-}, response.body
+
+    @site.update!(private_site: true)
+    sign_out :user
+    get "/projects"
+    assert_response :service_unavailable
+    assert_no_match %r{front/visits|/ahoy-}, response.body
   end
 
   private
-    def visit(url, headers = {})
-      get url, headers: { "User-Agent" => CHROME }.merge(headers)
-    end
-
-    def stub_visit_creation(replacement)
-      Ahoy::Visit.define_singleton_method(:create!, replacement)
+    def with_forgery_protection
+      ActionController::Base.allow_forgery_protection = true
       yield
     ensure
-      Ahoy::Visit.singleton_class.remove_method(:create!)
-    end
-
-    def capture_sql_of(&block)
-      queries = []
-      ActiveSupport::Notifications.subscribed(->(*, payload) { queries << payload[:sql] }, "sql.active_record", &block)
-      queries
+      ActionController::Base.allow_forgery_protection = false
     end
 end

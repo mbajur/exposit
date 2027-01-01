@@ -43,7 +43,7 @@ class FrontCoverTest < ActionDispatch::IntegrationTest
     show = ->(media) { "{% assign m = #{media} %}#{fields}|{{ m | media_file_url: width: 1600, format: 'webp' }}" }
 
     assert_equal render_with(show.("page.blocks.first.media")), render_with(show.("page.cover"))
-    assert_match(/webp\z/, response.body)
+    assert_match(/webp\z/, rendered_page)
   end
 
   test "every type of node has one, in formats and layouts" do
@@ -197,8 +197,8 @@ class FrontCoverTest < ActionDispatch::IntegrationTest
         ActiveSupport::Notifications.subscribed(on_records, "instantiation.active_record") { get [ path, page && "page=#{page}" ].compact.join("?") }
       end
       assert_response :success
-      assert_not_includes response.body, "Liquid error"
-      response.body
+      assert_not_includes rendered_page, "Liquid error"
+      rendered_page
     end
 
     # The content table each query reads.

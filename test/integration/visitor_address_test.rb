@@ -3,7 +3,6 @@ require "test_helper"
 # What reaches the app in production: kamal-proxy with its own SSL replaces X-Forwarded-For by the address that
 # connected to it, and Thruster, on the same machine, adds kamal-proxy's.
 class VisitorAddressTest < ActionDispatch::IntegrationTest
-  CHROME = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36".freeze
   PROXY = "172.18.0.2".freeze
   CLOUDFLARE = "188.114.96.11".freeze
   VISITOR = "203.0.113.7".freeze
@@ -54,7 +53,7 @@ class VisitorAddressTest < ActionDispatch::IntegrationTest
 
   test "visitors are counted by it" do
     [ [ CLOUDFLARE, VISITOR ], [ "172.68.1.1", VISITOR ], [ CLOUDFLARE, "198.51.100.7" ], [ VISITOR, "198.51.100.7" ] ].each do |from, claimed|
-      get "/projects", headers: { "User-Agent" => CHROME, **headers_for(from:, claimed:) }
+      view "/projects", headers: headers_for(from:, claimed:)
     end
 
     first, through_another, someone_else, directly = Ahoy::Visit.order(:id).pluck(:visitor_token)
