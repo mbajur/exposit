@@ -109,6 +109,25 @@ class FrontVisitsTest < ActionDispatch::IntegrationTest
     assert_empty Ahoy::Visit.all
   end
 
+  test "bots only the list knows don't count, and with or without it browsers do" do
+    bot = "#{CHROME} ExampleShot/1.0"
+    visit "/projects", "User-Agent" => bot
+    assert_equal 1, Ahoy::Visit.count
+
+    with_bot_list do
+      assert_no_difference(-> { Ahoy::Visit.count }) do
+        [ bot, GOOGLEBOT, "", nil ].each { visit "/projects", "User-Agent" => it }
+        assert_response :success
+      end
+      assert_difference(-> { Ahoy::Visit.count }) { visit "/projects" }
+    end
+
+    with_bot_list("[]") do
+      assert_difference(-> { Ahoy::Visit.count }) { visit "/projects" }
+      assert_response :success
+    end
+  end
+
   test "signed-in users don't count, previewing a template or not" do
     sign_in create_user(@site)
     draft = @site.templates.create!(name: "Draft", layout: "Draft")
