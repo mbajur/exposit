@@ -52,8 +52,10 @@ class VisitorAddressTest < ActionDispatch::IntegrationTest
   end
 
   test "visitors are counted by it" do
+    travel_to Time.utc(2026, 12, 15, 12)
     [ [ CLOUDFLARE, VISITOR ], [ "172.68.1.1", VISITOR ], [ CLOUDFLARE, "198.51.100.7" ], [ VISITOR, "198.51.100.7" ] ].each do |from, claimed|
       view "/projects", headers: headers_for(from:, claimed:)
+      travel 1.hour
     end
 
     first, through_another, someone_else, directly = Ahoy::Visit.order(:id).pluck(:visitor_token)

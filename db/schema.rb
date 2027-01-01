@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_210000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -47,6 +47,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "ahoy_recent_views", primary_key: "digest", id: :string, force: :cascade do |t|
+    t.datetime "counted_at", null: false
   end
 
   create_table "ahoy_visits", force: :cascade do |t|

@@ -16,6 +16,9 @@ production:
   archive_old_visits:
     command: "MonthlyVisitTotal.archive_old_visits"
     schedule: every day at 4:20am
+  delete_old_recent_views:
+    command: "Ahoy::RecentView.delete_old"
+    schedule: every hour at minute 57
   update_country_database:
     command: "CountryDatabase.update"
     schedule: every hour at minute 42
