@@ -1,0 +1,25 @@
+<% most = months.map(&:visits).max %>
+<section class="min-w-0">
+  <%= render "heading", id: "stats_months", text: "Months", note: "since the first visit" %>
+
+  <table class="w-full" aria-labelledby="stats_months">
+    <thead class="text-sm text-subdued">
+      <tr class="border-b border-line">
+        <th scope="col" class="w-2/5 py-1.5 text-left font-normal">month</th>
+        <% %w[ visits unique referrals ].each do |label| %>
+          <th scope="col" class="w-1/5 py-1.5 pl-3 text-right font-normal"><%= label %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% months.each do |month| %>
+        <tr class="border-b border-line">
+          <td class="relative py-2 whitespace-nowrap"><%= tag.time month.month.strftime("%b %Y"), datetime: month.month.strftime("%Y-%m") %><%= stats_row_bar(month.visits, most) %></td>
+          <% [ month.visits, month.uniques, month.referrals ].each do |number| %>
+            <td class="py-2 pl-3 text-right tabular-nums"><%= number_with_delimiter(number) %></td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

@@ -1,80 +1,35 @@
-<%# Laid out like Indexhibit's statistics. %>
-<% content_for :title, "Statistics" %>
-<% most = @stats.days.values.max %>
-
-<h1 class="sr-only">Statistics</h1>
-
-<div class="stats-panel mb-8 max-md:mt-4">
-  <dl class="flex flex-wrap m-0 max-md:gap-y-4 md:py-3">
-    <% [
-      [ "statistics since", @stats.since ? tag.time(@stats.since.strftime("%-d %B %Y"), datetime: @stats.since.iso8601) : "no visits yet" ],
-      [ "total page visits", number_with_delimiter(@stats.total_visits) ],
-      [ "total referrals", number_with_delimiter(@stats.total_referrals) ],
-      [ "average uniques per month", number_with_precision(@stats.average_uniques, precision: 2, delimiter: ",") ]
-    ].each do |label, value| %>
-      <div class="flex-1 pr-4 max-md:flex-none max-md:w-1/2">
-        <dt><%= label %></dt>
-        <dd class="m-0 mt-1 font-semibold"><%= value %></dd>
-      </div>
-    <% end %>
-  </dl>
-
-  <div class="mt-3 mb-1 px-2.5 pt-5 pb-3 rounded bg-white">
-    <h2 class="sr-only">Visits in the last <%= @stats.days.size %> days</h2>
-    <ol class="flex items-end list-none m-0 mb-6 p-0 text-[9px] text-center">
-      <% @stats.days.each_with_index do |(date, visits), index| %>
-        <li class="flex-1 min-w-0">
-          <span class="sr-only"><%= date.strftime("%A, %-d %B") %>: <%= pluralize(number_with_delimiter(visits), "visit") %></span>
-          <div aria-hidden="true">
-            <%# Numbers too wide for a phone's bars are turned on their side. %>
-            <div class="flex justify-center pt-[3px] <%= "max-md:[writing-mode:vertical-rl] max-md:items-center max-md:justify-start" if most > 99 %> <%= stats_bar_class(date, visits) %>"
-                 style="height: <%= stats_bar_height(visits, most) %>px"><%= visits %></div>
-            <%# Phones have room for every other day, today being one. %>
-            <div class="mt-1 <%= "max-md:invisible" if index.even? %>"><%= date.strftime("%d") %></div>
-          </div>
-        </li>
+<%= render layout: "tabbed", locals: { tab: :show } do %>
+  <% if @stats.since %>
+    <dl class="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6 m-0 mb-10">
+      <% [
+        [ "visits", number_with_delimiter(@stats.total_visits) ],
+        [ "referrals", number_with_delimiter(@stats.total_referrals) ],
+        [ "average unique visitors a month", number_with_precision(@stats.average_uniques, precision: 1, delimiter: ",", strip_insignificant_zeros: true) ],
+        [ "counting since", tag.time(@stats.since.strftime("%-d %b %Y"), datetime: @stats.since.iso8601) ]
+      ].each do |label, value| %>
+        <div class="flex flex-col justify-between">
+          <dt class="text-sm text-subdued"><%= label %></dt>
+          <dd class="m-0 mt-1 text-2xl font-bold"><%= value %></dd>
+        </div>
       <% end %>
-    </ol>
+    </dl>
 
-    <div class="flex flex-wrap items-start gap-x-10 gap-y-8">
-      <table class="stats-table md:table-fixed w-[380px]">
-        <caption class="sr-only">Visits by month</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="w-2/5 text-left">year</th>
-            <th scope="col" class="w-1/5 text-center">total</th>
-            <th scope="col" class="w-1/5 text-center">unique</th>
-            <th scope="col" class="w-1/5 text-center">refers</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @stats.months.each do |month| %>
-            <tr>
-              <td><time><%= month.month.strftime("%Y-%m") %></time></td>
-              <td class="text-center"><%= number_with_delimiter(month.visits) %></td>
-              <td class="text-center"><%= number_with_delimiter(month.uniques) %></td>
-              <td class="text-center"><%= number_with_delimiter(month.referrals) %></td>
-            </tr>
-          <% end %>
-          <% if @stats.months.empty? %>
-            <tr><td colspan="4">No visits yet</td></tr>
-          <% end %>
-        </tbody>
-      </table>
+    <%= render "days", days: @stats.days %>
 
-      <%= render "top", caption: "Popular pages", period: "past month", rows: @pages, more_path: pages_stats_path do |path| %>
-        <%= stats_page_link(path) %>
-      <% end %>
-
-      <%= render "top", caption: "Top 10 referrers", period: "(past 30)", rows: @referrers, more_path: referrers_stats_path do |address| %>
-        <%= stats_referrer_link(address, stats_referrer_host(address)) %>
-      <% end %>
-
-      <%= render "top", caption: "Top 10 countries", period: "(past 30)", rows: @countries, more_path: countries_stats_path do |code| %>
-        <%= stats_country_name(code) %>
-      <% end %>
+    <div class="grid md:grid-cols-2 gap-x-8 gap-y-10">
+      <%= render "ranking", heading: "Pages", what_label: "page", rows: @pages, more_path: pages_stats_path do |path| %><%= stats_page_link(path) %><% end %>
+      <%= render "ranking", heading: "Referrers", what_label: "website", rows: @referrers, more_path: referrers_stats_path do |address| %><%= stats_referrer_link(address, stats_referrer_host(address)) %><% end %>
+      <%= render "ranking", heading: "Countries", what_label: "country", rows: @countries, more_path: countries_stats_path do |code| %><%= stats_country_name(code) %><% end %>
+      <%= render "months", months: @stats.months %>
     </div>
+  <% else %>
+    <div class="max-w-[30em] leading-normal text-subdued text-sm">
+      <p class="mt-0">No visits yet. Once the website has some, you will see here how many there are each day and month, which pages are looked at, and which websites and countries the visitors come from.</p>
+    </div>
+  <% end %>
+
+  <p class="flex flex-wrap gap-x-6 gap-y-1 mt-10 mb-8 text-sm">
     <%= render "country_credit" %>
-    <p class="m-0 mt-1 text-xs"><%= link_to "Bots left out with crawler-user-agents", "https://github.com/monperrus/crawler-user-agents", target: "_blank", rel: "noopener noreferrer", class: "text-muted" %></p>
-  </div>
-</div>
+    <%= link_to "Bots left out with crawler-user-agents", "https://github.com/monperrus/crawler-user-agents", target: "_blank", rel: "noopener noreferrer", class: "inline-block max-md:py-3 text-subdued" %>
+  </p>
+<% end %>

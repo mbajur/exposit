@@ -22,15 +22,38 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     get exposit_admin.stats_path
 
     assert_response :success
-    assert_equal [ "no visits yet", "0", "0", "0.00" ], summary
-    assert_equal 28, css_select("ol li").size
-    assert_select "ol li div.bg-\\[\\#f3f3f3\\][style='height: 20px']", text: "0", count: 28
-    assert_equal [ [ "No visits yet" ], [ "None yet" ], [ "None yet" ], [ "None yet" ] ], tables.map(&:flatten)
+    assert_select "h1", text: "Statistics"
+    assert_select "p", text: /\ANo visits yet\./
+    assert_select "dl, ol, table, h2", count: 0
 
     [ exposit_admin.pages_stats_path, exposit_admin.referrers_stats_path, exposit_admin.countries_stats_path ].each do |path|
       get path
-      assert_equal [ [ [ "None yet" ] ] ], tables
+      assert_response :success
+      assert_select "p", text: "None in the past 30 days."
+      assert_select "table", count: 0
     end
+  end
+
+  test "without any visits lately" do
+    @site.monthly_visit_totals.create!(month: "2026-09-01", first_visited_on: "2026-09-12", visits: 10, uniques: 4, referrals: 7)
+
+    get exposit_admin.stats_path
+
+    assert_equal [ "10", "7", "4", "12 Sep 2026" ], summary
+    assert_equal [ [ "0", 0 ] ] * 28, bars.map { it[1..2] }
+    assert_equal [ [ [ "Sep 2026", "10", "4", "7" ] ] ], tables
+    assert_select "p", text: "None in the past 30 days.", count: 3
+  end
+
+  test "a single visit" do
+    create_visit @site, "2026-12-31", "a"
+
+    get exposit_admin.stats_path
+
+    assert_equal [ "1", "0", "1", "31 Dec 2026" ], summary
+    assert_equal [ "1", 150 ], bars.last[1..2]
+    assert_select "span", text: "past 28 days, 1 visit"
+    assert_equal [ [ [ "/", "1" ] ], [ [ "unknown", "1" ] ], [ [ "Dec 2026", "1", "1", "0" ] ] ], tables
   end
 
   test "credits the list of bots" do
@@ -39,10 +62,32 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", "https://github.com/monperrus/crawler-user-agents"
   end
 
+  test "credits the country data, as its licence asks, where countries are shown" do
+    create_visit @site, "2026-12-31", "a", country: "NO"
+
+    [ exposit_admin.stats_path, exposit_admin.countries_stats_path ].each do |path|
+      get path
+      assert_select "a[href=?]", "https://db-ip.com", text: "IP Geolocation by DB-IP"
+    end
+  end
+
+  test "tabs lead to the parts" do
+    paths = [ exposit_admin.stats_path, exposit_admin.pages_stats_path, exposit_admin.referrers_stats_path, exposit_admin.countries_stats_path ]
+
+    paths.each do |path|
+      get path
+      assert_equal paths, css_select("nav[aria-label='Statistics sections'] a").map { it["href"] }
+      assert_select "nav[aria-label='Statistics sections'] a[aria-current=page]", count: 1 do |(link)|
+        assert_equal path, link["href"]
+      end
+    end
+  end
+
   test "is in the menu" do
     get exposit_admin.stats_path
 
     assert_select "#admin-menu a[aria-current=page][href=?]", exposit_admin.stats_path, text: "Stats"
+    assert_equal [ "Index", "Template", "Stats", "Settings", "Website ↗" ], css_select("#admin-menu a").map(&:text)
   end
 
   test "the totals include archived months and the ones still raw, of this site only" do
@@ -55,8 +100,10 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
 
     get exposit_admin.stats_path
 
-    assert_equal [ "12 September 2026", "1,003", "8", "14.00" ], summary
-    assert_equal [ %w[ 2026-12 2 1 1 ], %w[ 2026-11 1 1 0 ], %w[ 2026-09 1,000 40 7 ] ], tables.first
+    assert_equal [ "1,003", "8", "14", "12 Sep 2026" ], summary
+    assert_equal [ [ "Dec 2026", "2", "1", "1" ], [ "Nov 2026", "1", "1", "0" ], [ "Sep 2026", "1,000", "40", "7" ] ], tables.last
+    assert_select "td time[datetime='2026-09']", text: "Sep 2026"
+    assert_equal [ "0.2%", "0.1%", "100.0%" ], row_bars(css_select("table").last)
   end
 
   test "the graph shows the last 28 days, oldest first" do
@@ -67,14 +114,11 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
 
     get exposit_admin.stats_path
 
-    bars = css_select("ol li").map do |li|
-      bar = li.at_css("[style]")
-      [ li.at_css("[aria-hidden] > :last-child").text, bar.text, bar["style"][/\d+/].to_i, bar["class"][/#\h+/], li.at_css(".sr-only").text ]
-    end
-    assert_equal [ "04", "1", 58, "#6adceb", "Friday, 4 December: 1 visit" ], bars.first
-    assert_equal [ "05", "0", 20, "#f3f3f3", "Saturday, 5 December: 0 visits" ], bars.second
-    assert_equal [ "26", "2", 95, "#ccc", "Saturday, 26 December: 2 visits" ], bars[22]
-    assert_equal [ "31", "4", 170, "#0c0", "Thursday, 31 December: 4 visits" ], bars.last
+    assert_equal [ "Fri4", "1", 38, "bg-black", "Friday, 4 December: 1 visit" ], bars.first
+    assert_equal [ "Sat5", "0", 0, "bg-muted", "Saturday, 5 December: 0 visits" ], bars.second
+    assert_equal [ "Sat26", "2", 75, "bg-muted", "Saturday, 26 December: 2 visits" ], bars[22]
+    assert_equal [ "Thu31", "4", 150, "bg-black", "Today, Thursday, 31 December: 4 visits" ], bars.last
+    assert_equal 28, bars.size
   end
 
   test "popular pages of the past 30 days, linked while they exist" do
@@ -86,7 +130,8 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     9.times { create_visit @site, "2026-12-01", "a", path: "/long-ago" }
 
     get exposit_admin.stats_path
-    assert_equal [ %w[ /projects 3 ], %w[ /deleted 2 ], %w[ / 1 ] ], tables.second[0..2]
+    assert_equal [ %w[ /projects 3 ], %w[ /deleted 2 ], %w[ / 1 ] ], tables.first
+    assert_equal [ "100.0%", "66.7%", "33.3%" ], row_bars(css_select("table").first)
     assert_select "td a[href=?]", "http://example.com/projects", text: "/projects"
     assert_select "td a[href=?]", "http://example.com/", text: "/"
     assert_select "td a", text: "/deleted", count: 0
@@ -97,15 +142,15 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_select "td a", count: 1
   end
 
-  test "ten rows, and all of them behind more" do
+  test "ten rows, and all of them behind a link" do
     12.times do |i|
       create_visit @site, "2026-12-31", "a", path: "/page-#{i}", referrer: "https://host#{i}.org/x"
     end
 
     get exposit_admin.stats_path
-    assert_equal [ 11, 11 ], tables[1..2].map(&:size)
-    assert_select "a[href=?]", exposit_admin.pages_stats_path, text: "more: popular pages"
-    assert_select "a[href=?]", exposit_admin.referrers_stats_path, text: "more: top 10 referrers"
+    assert_equal [ 10, 10 ], tables[0..1].map(&:size)
+    assert_select "a[href=?]", exposit_admin.pages_stats_path, text: "all pages"
+    assert_select "a[href=?]", exposit_admin.referrers_stats_path, text: "all referrers"
 
     [ exposit_admin.pages_stats_path, exposit_admin.referrers_stats_path ].each do |path|
       get path
@@ -135,7 +180,7 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     rows = [ %w[ Norway 3 ], %w[ unknown 2 ], %w[ QQ 1 ] ]
 
     get exposit_admin.stats_path
-    assert_equal [ *rows, [ "", "more: top 10 countries" ] ], tables.fourth
+    assert_equal rows, tables.second
 
     get exposit_admin.countries_stats_path
     assert_equal [ rows ], tables
@@ -144,6 +189,19 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
   private
     def summary
       css_select("dl dd").map { it.text.strip }
+    end
+
+    # Label, number, height, colour and what is read out of each day in the graph.
+    def bars
+      css_select("ol li").map do |li|
+        bar = li.at_css("[style]")
+        [ li.css("[aria-hidden] > :not(:first-child)").map { it.text.strip }.join, bar.previous_element.text, bar["style"][/\d+/].to_i, bar["class"][/bg-\w+/], li.at_css(".sr-only").text ]
+      end
+    end
+
+    # How long the line under each row of a table is.
+    def row_bars(table)
+      table.css("td [aria-hidden]").map { it["style"][/[\d.]+%/] }
     end
 
     # The text of each table's rows, less the header's.

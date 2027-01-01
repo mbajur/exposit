@@ -1,29 +1,7 @@
-<%# All `rows`, [ what, visits ] pairs, of a table on the statistics screen. The block shows the "what". %>
-<% content_for :title, title %>
+<div class="max-w-3xl mb-8">
+  <%= render "ranking", heading: heading, what_label: what_label, rows: rows do |what| %><%= yield what %><% end %>
 
-<p class="mt-0 max-md:mt-4"><%= link_to "← stats", stats_path, class: "text-muted no-underline" %></p>
-<h1 class="text-base font-normal"><%= title %>, past <%= Site::Stats::RECENT_DAYS %> days</h1>
-
-<table class="stats-table table-fixed w-full mb-8">
-  <thead>
-    <tr>
-      <th scope="col" class="text-left"><%= what_label %></th>
-      <th scope="col" class="w-24 text-right"><%= count_label %></th>
-    </tr>
-  </thead>
-  <tbody>
-    <% rows.each do |what, visits| %>
-      <tr>
-        <td><%= yield what %></td>
-        <td class="text-right"><%= number_with_delimiter(visits) %></td>
-      </tr>
-    <% end %>
-    <% if rows.empty? %>
-      <tr><td colspan="2">None yet</td></tr>
-    <% end %>
-  </tbody>
-</table>
-
-<% if rows.size == Exposit::Admin::StatsController::MAX_ROWS %>
-  <p>Only the first <%= number_with_delimiter(rows.size) %> are shown.</p>
-<% end %>
+  <% if rows.size == Exposit::Admin::StatsController::MAX_ROWS %>
+    <p class="text-sm text-subdued">Only the first <%= number_with_delimiter(rows.size) %> are shown.</p>
+  <% end %>
+</div>
