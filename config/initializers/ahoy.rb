@@ -8,7 +8,13 @@ Ahoy.geocode = false
 Ahoy.api = false
 Ahoy.api_only = true
 
+# Bots that Ahoy, which looks first, doesn't know.
+Ahoy.exclude_method = ->(_controller, request) { BotList.include?(request.user_agent) }
+
 # Loads the patterns bots are told by, which takes a third of a second, before the first visitor comes.
 Rails.application.config.after_initialize do
-  DeviceDetector.new("Mozilla/5.0").then { [ it.bot?, it.name, it.os_name, it.device_type ] } if Rails.application.config.eager_load
+  if Rails.application.config.eager_load
+    DeviceDetector.new("Mozilla/5.0").then { [ it.bot?, it.name, it.os_name, it.device_type ] }
+    BotList.include?("Mozilla/5.0")
+  end
 end

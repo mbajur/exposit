@@ -33,6 +33,12 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "credits the list of bots" do
+    get exposit_admin.stats_path
+
+    assert_select "a[href=?]", "https://github.com/monperrus/crawler-user-agents"
+  end
+
   test "is in the menu" do
     get exposit_admin.stats_path
 

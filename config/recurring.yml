@@ -19,6 +19,9 @@ production:
   update_country_database:
     command: "CountryDatabase.update"
     schedule: every hour at minute 42
+  update_bot_list:
+    command: "BotList.update"
+    schedule: every hour at minute 27
   update_cloudflare_ranges:
     command: "Exposit::Core::Cloudflare.update"
     schedule: every day at 4:50am

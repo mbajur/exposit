@@ -1,0 +1,17 @@
+[
+  {
+    "pattern": "ExampleShot\\/",
+    "url": "https://example.com/shot",
+    "instances": ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 ExampleShot/1.0"],
+    "description": "Looks like a browser but for its last word",
+    "tags": ["monitoring"]
+  },
+  {
+    "pattern": "^[eE]xample-fetch",
+    "instances": ["example-fetch/2.1", "Example-fetch"]
+  },
+  {
+    "pattern": "Example[\\s\\S]*example\\.org",
+    "instances": []
+  }
+]

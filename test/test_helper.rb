@@ -5,6 +5,7 @@ require "rails/test_help"
 # Not the files downloaded in development.
 CountryDatabase.directory = Rails.root.join("tmp/no-country-database")
 Exposit::Core::Cloudflare.downloaded_list = Rails.root.join("tmp/no-cloudflare-ranges.txt")
+BotList.file = Rails.root.join("tmp/no-bot-list.json")
 
 # Records are built in tests rather than loaded from fixtures: nodes are a nested set
 # (lft/rgt) with positions, which are awkward to keep consistent by hand.
@@ -39,6 +40,24 @@ module TestRecords
     end
   ensure
     CountryDatabase.directory = before
+  end
+
+  # The fixture's entries, and as many others as it takes for a list.
+  def bot_list(*more)
+    others = Array.new(BotList::COUNT.min) { { pattern: "other-bot-#{it};" } }
+    (JSON.parse(file_fixture("bots.json").read) + others + more).to_json
+  end
+
+  def with_bot_list(content = bot_list)
+    before = BotList.file
+    Dir.mktmpdir do |directory|
+      BotList.file = Pathname(directory).join("bots.json")
+      BotList.file.binwrite(content) if content
+      yield BotList.file
+    end
+  ensure
+    BotList.file = before
+    BotList.include?("") # forgets the patterns
   end
 
   def uploaded(name, content_type)
