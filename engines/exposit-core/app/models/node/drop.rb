@@ -58,6 +58,9 @@ class Node::Drop < Liquid::Drop
   def blocks       = @slices["blocks"] || first_blocks
   def blocks_count = node.blocks_count
 
+  # The first photo of all the blocks, also inside the paginate tag. Nil if there is none.
+  def cover = tree.cover_of(node)
+
   # For the types that include HasFormat.
   def format             = node.format_key
   def password_protected = node.password.present?
@@ -65,7 +68,7 @@ class Node::Drop < Liquid::Drop
   # For the paginate tag, which can page through the blocks and children. Nil for any other field.
   def count_of(field)
     case field
-    when "blocks" then all_blocks_loaded? ? first_blocks.size : node.blocks.count
+    when "blocks" then tree.all_blocks_loaded?(node) ? first_blocks.size : node.blocks.count
     when "children" then children_count
     end
   end
@@ -98,16 +101,14 @@ class Node::Drop < Liquid::Drop
       @first_blocks ||= tree.first_blocks_of(node).map(&:to_liquid)
     end
 
-    def all_blocks_loaded?
-      tree.loaded?(:blocks, node) && first_blocks.size < BLOCKS_LIMIT
-    end
-
     # Reads only these from the database, unless they are among those loaded already.
     def blocks_slice(offset, limit)
-      if all_blocks_loaded? || (tree.loaded?(:blocks, node) && offset + limit <= BLOCKS_LIMIT)
+      if tree.all_blocks_loaded?(node) || (tree.loaded?(:blocks, node) && offset + limit <= BLOCKS_LIMIT)
         first_blocks.slice(offset, limit)
       else
-        Block.preload_contents(node.blocks.offset(offset).limit(limit)).map(&:to_liquid)
+        blocks = Block.preload_contents(node.blocks.offset(offset).limit(limit))
+        tree.remember_first_photo(node, blocks) if offset.zero?
+        blocks.map(&:to_liquid)
       end
     end
 

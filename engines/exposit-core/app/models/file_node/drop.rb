@@ -1,5 +1,5 @@
 class FileNode::Drop < Node::Drop
-  self.type_fields = %w[ blocks blocks_count file ]
+  self.type_fields = %w[ blocks blocks_count cover file ]
 
   def type = "file"
 

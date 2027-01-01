@@ -17,6 +17,8 @@ class Media < Exposit::Record
   validates :file, presence: true
   validate :file_type_and_size, if: -> { file.attached? }
 
+  scope :images, -> { joins(file_attachment: :blob).where(active_storage_blobs: { content_type: IMAGE_TYPES }) }
+
   # Analyze inline instead of in AnalyzeJob so dimensions are there when the response renders.
   # Must come after has_one_attached, whose after_commit does the upload.
   after_commit :analyze_file, on: %i[ create update ], if: -> { file.attached? && !file.analyzed? }

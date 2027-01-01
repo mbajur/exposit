@@ -16,6 +16,13 @@ class Block < Exposit::Record
     where(id: unscoped.from(numbered, :blocks).where("number <= ?", limit).select(:id)).order(:position, :id)
   end
 
+  # The first photo of each node that has one, in the usual order, with one query for all the nodes.
+  def self.first_photo_of_each(nodes)
+    images = Media.images.where("media.id = blocks.blockable_id")
+    first_photo = media.where(images.arel.exists).where("blocks.node_id = nodes.id").order(:position, :id).limit(1)
+    where(id: Node.where(id: nodes).select(first_photo.select(:id).arel))
+  end
+
   # Loads the blocks' content and whatever each content type needs to render. Returns the blocks.
   def self.preload_contents(blocks)
     blocks = blocks.to_a
@@ -25,6 +32,10 @@ class Block < Exposit::Record
     texts = blocks.select(&:text?).map(&:text)
     ActiveRecord::Associations::Preloader.new(records: texts, associations: :rich_text_body).call
     blocks
+  end
+
+  def photo?
+    media? && media.image?
   end
 
   def to_liquid
