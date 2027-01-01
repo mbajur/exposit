@@ -90,7 +90,7 @@ class FrontCanonicalHostTest < ActionDispatch::IntegrationTest
     sign_in_on "www.example.com"
     get url
     assert_response :success
-    assert_equal "Draft example.com", response.body
+    assert_equal "Draft example.com", rendered_page
     assert_moved "http://www.example.com/projects?preview_template=0", "http://example.com/projects?preview_template=0"
   end
 

@@ -95,9 +95,9 @@ class FrontPaginateTest < ActionDispatch::IntegrationTest
     assert_equal "/work?a%5B%5D=1&b=x+y /work?a%5B%5D=1&b=x+y&page=3", render_with(links, query: "b=x+y&page=2&a[]=1")
 
     render_with links, query: "page=2&q=%22%27%3E%3Cscript%3Ealert(1)%3C/script%3E&%3Cb%3E=1"
-    assert_no_match(/["'<>]/, response.body)
+    assert_no_match(/["'<>]/, rendered_page)
     render_with "{% paginate page.blocks by 3 %}{{ paginate | default_pagination }}{% endpaginate %}", query: "page=2&copy=1&q=%22%3E%3Cscript%3E"
-    assert_select "script", count: 0
+    assert_no_match "<script", rendered_page
     assert_select ".next a[href=?]", "/work?copy=1&q=%22%3E%3Cscript%3E&page=3"
   end
 
@@ -113,7 +113,7 @@ class FrontPaginateTest < ActionDispatch::IntegrationTest
     get "/work?preview_template=#{preview.id}"
     get css_select(".next a").first["href"]
 
-    assert_match(/\Apreview b4 b5 b6 /, response.body)
+    assert_match(/\Apreview b4 b5 b6 /, rendered_page)
     assert_select ".prev a[href=?]", "/work?preview_template=#{preview.id}"
   end
 
@@ -186,13 +186,6 @@ class FrontPaginateTest < ActionDispatch::IntegrationTest
     assert_equal "2|7", render_with(broken)
   end
 
-  test "another page's view counts for the same path" do
-    @template.update!(layout: tag(3))
-    [ "/work", "/work?page=2" ].each { get it, headers: { "User-Agent" => "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36" } }
-
-    assert_equal [ "/work", "/work" ], @site.visits.pluck(:path)
-  end
-
   private
     def tag(size) = "{% paginate page.blocks by #{size} %}#{LIST}{% endpaginate %}"
 
@@ -213,8 +206,8 @@ class FrontPaginateTest < ActionDispatch::IntegrationTest
         ActiveSupport::Notifications.subscribed(on_records, "instantiation.active_record") { get [ path, query ].compact.join("?") }
       end
       assert_response :success
-      assert_not_includes response.body, "Liquid error" unless errors
-      response.body
+      assert_not_includes rendered_page, "Liquid error" unless errors
+      rendered_page
     end
 
     def queries_on(table) = @queries.count { it.include?(%(FROM "#{table}")) }

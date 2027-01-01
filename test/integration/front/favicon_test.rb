@@ -24,7 +24,7 @@ class FrontFaviconTest < ActionDispatch::IntegrationTest
     @template.update!(layout: "{{ site.title }}")
 
     assert_no_queries_match(/active_storage/) { get @exhibit.path }
-    assert_equal "Test site", response.body
+    assert_equal "Test site", rendered_page
   end
 
   test "each type is served inline as an image, with scripts blocked" do

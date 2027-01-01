@@ -1,7 +1,5 @@
 module Exposit::Front
   class NodesController < ApplicationController
-    include VisitTracking
-
     before_action :redirect_to_canonical_host
     before_action :require_access_to_private_site
 
@@ -58,7 +56,7 @@ module Exposit::Front
         else
           template.render_layout(assigns, **pagination)
         end
-        render html: with_liquid_assigns_logged(html, assigns).html_safe
+        render html: insert_at_end(html, liquid_assigns_log(assigns), visits_script).html_safe
       end
 
       # For the paginate tag. The other parameters stay in its links, as the template preview has one.
@@ -67,16 +65,25 @@ module Exposit::Front
         { page: params[param], url: url_for(only_path: true, params: request.query_parameters.except(param)) }
       end
 
+      # Before </body> if only </html> follows. Otherwise, as templates can be anything, after all there is, where
+      # browsers run scripts as well.
+      def insert_at_end(html, *scripts)
+        index = html.index(%r{</body\s*>\s*(</html\s*>\s*)?\z}i) || html.length
+        html.dup.insert(index, scripts.join)
+      end
+
+      # Counts the visit (exposit/front/visits.js). Turbo isn't to run it again with each page. Not announced in a
+      # preload header, after which some browsers ignore a template's import map.
+      def visits_script
+        helpers.javascript_include_tag "exposit/front/visits", type: "module", data: { turbo_eval: false }, preload_links_header: false
+      end
+
       # uniform_notifier is only loaded in development (by Bullet).
-      def with_liquid_assigns_logged(html, assigns)
-        return html unless defined?(UniformNotifier::JavascriptConsole)
+      def liquid_assigns_log(assigns)
+        return unless defined?(UniformNotifier::JavascriptConsole)
 
         json = JSON.pretty_generate(assigns.as_json).gsub("</", "<\\/")
-        script = UniformNotifier::JavascriptConsole.inline_notify(title: "Liquid assigns for #{request.path}", body: json)
-        return html unless script
-
-        index = html.rindex(%r{</body>}i) || html.length
-        html.dup.insert(index, script)
+        UniformNotifier::JavascriptConsole.inline_notify(title: "Liquid assigns for #{request.path}", body: json)
       end
 
       def liquid_assigns(node)

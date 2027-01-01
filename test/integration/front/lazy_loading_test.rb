@@ -32,7 +32,7 @@ class FrontLazyLoadingTest < ActionDispatch::IntegrationTest
   test "the page's own blocks don't load those of other nodes" do
     render_with "{% for node in nodes %}{{ node.title }}{% endfor %}{% for block in page.blocks %}{{ block.id }} {% endfor %}"
 
-    assert_equal @work.blocks.ids, response.body.scan(/\d+/).map(&:to_i)
+    assert_equal @work.blocks.ids, rendered_page.scan(/\d+/).map(&:to_i)
     assert_equal @work.blocks.count, instantiated("Block")
   end
 
@@ -70,7 +70,7 @@ class FrontLazyLoadingTest < ActionDispatch::IntegrationTest
     surf = @work.children.first
     render_with "{% for node in nodes %}{% for child in node.children %}{% if child == page and child == current %}{{ child.id }}{% endif %}{% endfor %}{% endfor %}", path: surf.path
 
-    assert_equal surf.id.to_s, response.body
+    assert_equal surf.id.to_s, rendered_page
   end
 
   test "an unpublished page has its content and published children, but isn't in nodes" do
@@ -82,7 +82,7 @@ class FrontLazyLoadingTest < ActionDispatch::IntegrationTest
       {% for child in page.children %}{{ child.title }} {{ child.blocks.size }}{% endfor %}|{{ nodes | map: "title" }}
     LIQUID
 
-    assert_equal "Work false About Work 2|#{@work.children.first.title} 2|Info", response.body
+    assert_equal "Work false About Work 2|#{@work.children.first.title} 2|Info", rendered_page
   end
 
   test "filters work on nodes as on hashes" do
@@ -97,7 +97,7 @@ class FrontLazyLoadingTest < ActionDispatch::IntegrationTest
       "{% if current.id == nodes.first.id and current.type == page.type %}same{% endif %}" => "same"
     }.each do |layout, expected|
       render_with layout
-      assert_equal expected, response.body, layout
+      assert_equal expected, rendered_page, layout
     end
   end
 

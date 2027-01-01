@@ -81,4 +81,23 @@ end
 
 class ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
+
+  CHROME = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36".freeze
+  VISITS_SCRIPT = %r{<script src="/assets/exposit/front/visits-\h+\.js" type="module" data-turbo-eval="false"></script>}
+
+  # What the template made of a public page, without the script that is added to all of them.
+  def rendered_page
+    response.body.sub(VISITS_SCRIPT, "")
+  end
+
+  # What ahoy.js sends for a page a browser shows.
+  def view(page, referrer: nil, name: "$view", headers: {}, **options)
+    event = { name:, properties: { page:, referrer: }.compact, time: Time.current.to_f, id: SecureRandom.uuid, js: true }
+    send_events([ event ], headers: headers, **options)
+  end
+
+  def send_events(events, to: "/ahoy/events", headers: {})
+    json = events.is_a?(String) ? events : events.to_json
+    post to, params: { events_json: json }, headers: { "User-Agent" => CHROME, "Sec-Fetch-Site" => "same-origin" }.merge(headers)
+  end
 end
