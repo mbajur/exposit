@@ -64,4 +64,26 @@ class AdminFormatOptionsTest < ActionDispatch::IntegrationTest
     assert_select "lexxy-editor[name='options[intro]'][value='<p>Unsaved</p>']"
     assert_empty @exhibit.reload.format_options
   end
+
+  test "says which format and template the settings come from" do
+    get exposit_admin.edit_exhibit_options_path(@exhibit)
+    assert_select "p", /No format is picked for this page, so it uses the default format\s+of the active template, Options\./
+    assert_select "p a[href='#{exposit_admin.edit_template_path(@site.templates.active)}']", "Options"
+
+    @exhibit.update!(format_key: "default")
+    get exposit_admin.edit_exhibit_options_path(@exhibit)
+    assert_select "p", /This page uses the default format/
+
+    @exhibit.update!(format_key: "gone")
+    get exposit_admin.edit_exhibit_options_path(@exhibit)
+    assert_select "p", /doesn't define the gone format picked for this page, so it uses the default format/
+  end
+
+  test "says so when the format has no settings" do
+    @site.templates.active.update!(layout: '{% format "default" %}{% endformat %}{{ content }}')
+
+    get exposit_admin.edit_exhibit_options_path(@exhibit)
+    assert_select "p", /The format doesn't define any settings/
+    assert_select "form[action='#{exposit_admin.exhibit_options_path(@exhibit)}']", 0
+  end
 end

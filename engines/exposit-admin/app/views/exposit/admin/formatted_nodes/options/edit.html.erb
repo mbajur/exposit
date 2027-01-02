@@ -10,12 +10,24 @@
       so there are no options available.
     </p>
   <% else %>
-    <p class="text-sm text-muted">
-      Format <code><%= @format.key %></code>
-      <% if @format.key != @format_key %>(<%= @format_key ? %("#{@format_key}" isn't defined, so the default is used) : "template default" %>)<% end %>
+    <% options = @format.option_definitions %>
+    <p class="text-sm leading-normal text-black/60 max-w-lg wrap-anywhere">
+      <% if @format_key.nil? %>
+        No format is picked for this page, so it uses the <code><%= @format.key %></code> format
+      <% elsif @format.key != @format_key %>
+        The active template doesn't define the <code><%= @format_key %></code> format picked for this page, so it uses the <code><%= @format.key %></code> format
+      <% else %>
+        This page uses the <code><%= @format.key %></code> format
+      <% end %>
+      of the active template, <%= link_to @template.name, edit_template_path(@template) %>.
+      <% if options.any? %>
+        The format's code in the template defines which settings are listed here; the values you save apply to this page only.
+      <% else %>
+        The format doesn't define any settings, so there is nothing to change here.
+      <% end %>
     </p>
 
-    <% if (options = @format.option_definitions).any? %>
+    <% if options.any? %>
       <%= form_with scope: :options, url: polymorphic_path([ @node, :options ]), method: :patch do |form| %>
         <% if @errors.present? %>
           <ul class="text-danger" role="alert">
@@ -48,8 +60,6 @@
           <%= form.submit "Update format settings" %>
         </div>
       <% end %>
-    <% else %>
-      <p>The <code><%= @format.key %></code> format doesn't declare any options.</p>
     <% end %>
   <% end %>
 <% end %>
